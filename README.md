@@ -20,14 +20,24 @@ The 264 elements with no confirmed IFC 4.3 class yet carry the property set lx_M
 
 ## Light-weight copy for students' laptops
 
-`merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is `merced_sr99_lexo_ifc43_preliminary_r2.ifc` with two changes, made on 1 December 2026 by editing text lines, with no IFC library:
+`merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is `merced_sr99_lexo_ifc43_preliminary_r2.ifc` with three changes, made on 1 December 2026 by editing text lines, with no IFC library:
 
 - The tree ec.iv (building Hawk_Buffer, storey Tree) has 10,000 triangles instead of 234,576. Its height, 16.82 m, is kept, so the hawk still sits at its top; the crown is about 0.2 m narrower on each side and the leaves are sparser. The tree was 18.4 MB of the 30.7 MB file. A side view of the tree before and after is in [`light/tree_side_view.png`](light/tree_side_view.png). The tree's quantity GrossSurfaceArea still reads 69.46 m², the value of the full tree.
 - Coordinates are rounded to 0.1 mm.
+- Each mesh whose faces are all triangles is written as one IfcTriangulatedFaceSet, in place of an IfcPolygonalFaceSet with one IfcIndexedPolygonalFace line for each triangle: 345 face sets, with the same coordinates. No geometry is lost.
 
-Every element, GlobalId, building, storey and property set is kept. The file is 11.4 MB, with 174,768 entities in place of 399,344. In the cadwork BIM Viewer 31 on an i7-1165G7 laptop with 32 GB, it opened in 5.9 s and 6.3 s, where r2 opened in 12.0 s and 12.4 s. It has not been opened in Lexocad.
+Every element, GlobalId, building, storey and property set is kept. The file is 6.8 MB, with 67,395 entities in place of 399,344. In the cadwork BIM Viewer 31 on an i7-1165G7 laptop with 32 GB, it opened in 4.2 s, 4.9 s and 5.2 s, where r2 opened in 12.0 s and 12.4 s.
 
-Use r2 for edits; the light copy is for viewing. After a change to r2, rebuild the light copy with `python -I light/build_light.py merced_sr99_lexo_ifc43_preliminary_r2.ifc merced_sr99_lexo_ifc43_preliminary_r2_light.ifc 10000`. The script finds the tree by its entity numbers in r2 (#20335 and #254912), so check them after a new Lexocad export.
+A save from Lexocad makes the file larger again. On 1 December 2026 the instructor opened the light file in Lexocad 31.0.50081 and exported it with the IFC4.3 option. The export was 18.3 MB. The same export of the light file without the third change, 11.4 MB, was 18.1 MB. In both exports Lexocad wrote most meshes as faceted shells (IfcFace), split Carls_hawks into two elements, SurfaceModel_Carls_hawks and Tessellation_Carls_hawks, and wrote new type objects. The export of the 6.8 MB file lost G28-01 (Bridge_2026, storey Median). The export of the 11.4 MB file kept G28-01 and split G24-02 (Embankment 1950, storey Ramp 1) into two elements.
+
+Use r2 for edits; the light copy is for viewing. After a change to r2, rebuild the light copy with two commands:
+
+```
+python -I light/build_light.py merced_sr99_lexo_ifc43_preliminary_r2.ifc merced_sr99_lexo_ifc43_preliminary_r2_light.ifc 10000
+python -I light/triangulate.py merced_sr99_lexo_ifc43_preliminary_r2_light.ifc merced_sr99_lexo_ifc43_preliminary_r2_light.ifc
+```
+
+`build_light.py` finds the tree by its entity numbers in r2 (#20335 and #254912), so check them after a new Lexocad export.
 
 ## RW3 wall forms
 
