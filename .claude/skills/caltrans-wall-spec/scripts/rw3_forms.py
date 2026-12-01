@@ -1,0 +1,620 @@
+"""Build the wall-form components for one stem pour of Retaining Wall 3 and write them as IFC 4.3.
+
+    python -I rw3_forms.py CACHE.pkl OUT.ifc [OUT_elements.pkl]
+
+CACHE.pkl comes from rw3_extract2.py (meshes of the stem, footing and excavated ground, read from
+merced_sr99_lexo_ifc43_preliminary_r2.ifc). The forms are placed in that file's own frame.
+Local axes of the unit: s along the wall (north-west), y from the stem's exposed face towards the
+fill, z up from the top of footing.
+"""
+import sys, math, uuid, pickle, datetime
+import numpy as np
+sys.path.insert(0, __import__("os").path.dirname(__file__))
+import rw3_geo as g
+import rw3_design as D
+
+IN = 0.0254
+K = np.array([0.0, 0.0, 1.0])
+P = D.P
+SRC_FILE = "merced_sr99_lexo_ifc43_preliminary_r2.ifc"
+STEM_ID, FOOT_ID, TERRAIN_ID = 7390, 8832, 384518
+FACE = {"front": "front (exposed) face", "back": "back (fill) face"}
+
+
+# ------------------------------------------------------------------ site geometry from the model
+class Site:
+    def __init__(self, prods):
+        self.prods = prods
+        t, n, resid, npts = g.frame(prods)
+        self.T = np.array([t[0], t[1], 0.0]); self.N = np.array([n[0], n[1], 0.0])
+        v, f = prods[STEM_ID]["meshes"][0]
+        # origin: front-bottom vertex of the stem at the first station with base at 52.000
+        s = (v[:, :2] - g.O[:2]) @ t; y = (v[:, :2] - g.O[:2]) @ n
+        cand = np.where((np.abs(v[:, 2] - 52.0) < 1e-6) & (np.abs(s) < 0.02) & (np.abs(y) < 0.02))[0]
+        self.O = v[cand[0]].copy()
+        s = (v[:, :2] - self.O[:2]) @ t; y = (v[:, :2] - self.O[:2]) @ n; z = v[:, 2] - self.O[2]
+        sel = (s > -0.01) & (s < 18.5) & (y > -0.01) & (y < 0.7)
+        st = {}
+        for si, yi, zi in zip(s[sel], y[sel], z[sel]):
+            st.setdefault(round(si / 0.05), []).append((si, yi, zi))
+        rows = []
+        for key in sorted(st):
+            pts = np.array(st[key])
+            if len(pts) < 6:
+                continue
+            tow = pts[:, 2].max()
+            top = pts[np.abs(pts[:, 2] - tow) < 1e-3]
+            base = pts[np.abs(pts[:, 2]) < 1e-3]
+            mid = pts[(pts[:, 2] > 1) & (pts[:, 2] < tow - 1e-3)]
+            corb = mid[np.argmax(mid[:, 2])]; neck = mid[np.argmin(mid[:, 2])]
+            rows.append([pts[:, 0].mean(), tow, base[:, 1].max(), top[:, 1].max(), tow - corb[2], neck[1], tow - neck[2]])
+        rows = np.array(rows)
+        self.st_s, self.st_tow = rows[:, 0], rows[:, 1]
+        self.B0, self.CORB_Y = rows[:, 2].mean(), rows[:, 3].mean()
+        self.CORB_DROP, self.NECK_Y, self.NECK_DROP = rows[:, 4].mean(), rows[:, 5].mean(), rows[:, 6].mean()
+        self.spread = rows[:, 2:].std(0).max()
+        self.frame_resid = resid
+        self.terrain = prods[TERRAIN_ID]["meshes"][0]
+        # footing section under the unit, from the footing mesh
+        fv, ff = prods[FOOT_ID]["meshes"][0]
+        fs = (fv[:, :2] - self.O[:2]) @ t; fy = (fv[:, :2] - self.O[:2]) @ n; fz = fv[:, 2] - self.O[2]
+        m = (fs > 0.5) & (fs < 16)
+        self.TOE, self.HEEL = fy[m].min(), fy[m].max()
+        self.FT_BOT = np.sort(np.unique(np.round(fz[m], 3)))[1]
+        self.KEY_BOT = fz[m].min()
+        key = m & (np.abs(fz - self.KEY_BOT) < 1e-3)
+        self.KEY_Y0, self.KEY_Y1 = fy[key].min(), fy[key].max()
+
+    def tow(self, s):
+        return float(np.interp(s, self.st_s, self.st_tow))
+
+    def batter(self, s):
+        return (self.B0 - self.NECK_Y) / (self.tow(s) - self.NECK_DROP)
+
+    def W(self, s, y, z):
+        return self.O + s * self.T + y * self.N + z * K
+
+    def V(self, ds, dy, dz):
+        return ds * self.T + dy * self.N + dz * K
+
+    def ground(self, s, y):
+        z = g.top_z(self.terrain, self.W(s, y, 0)[:2])
+        return None if z is None else z - self.O[2]
+
+
+# ------------------------------------------------------------------ element list
+class Model:
+    def __init__(self):
+        self.el = []
+
+    def box(self, group, name, cls, ptype, a, b, xdim, ydim, xdir, desc=None, shape="rect", tag=None):
+        a, b, xdir = np.asarray(a, float), np.asarray(b, float), np.asarray(xdir, float)
+        L = float(np.linalg.norm(b - a))
+        ax = (b - a) / L
+        xd = xdir - ax * (xdir @ ax)
+        xd = xd / np.linalg.norm(xd)
+        self.el.append(dict(group=group, name=name, cls=cls, ptype=ptype, a=a, ax=ax, xd=xd, yd=np.cross(ax, xd),
+                            L=L, xdim=xdim, ydim=ydim, desc=desc, shape=shape, tag=tag))
+        return self.el[-1]
+
+    def prism(self, group, name, cls, ptype, pts, ext, desc=None, tag=None):
+        """Planar polygon pts (world points, in order) extruded by the vector ext."""
+        pts = [np.asarray(p, float) for p in pts]
+        ext = np.asarray(ext, float)
+        t = float(np.linalg.norm(ext)); ax = ext / t
+        xd = pts[1] - pts[0]; xd = xd - ax * (xd @ ax); xd = xd / np.linalg.norm(xd)
+        yd = np.cross(ax, xd)
+        uv = np.array([[(p - pts[0]) @ xd, (p - pts[0]) @ yd] for p in pts])
+        lo, hi = uv.min(0), uv.max(0)
+        c = pts[0] + xd * (lo[0] + hi[0]) / 2 + yd * (lo[1] + hi[1]) / 2
+        self.el.append(dict(group=group, name=name, cls=cls, ptype=ptype, a=c, ax=ax, xd=xd, yd=yd, L=t, xdim=hi[0] - lo[0],
+                            ydim=hi[1] - lo[1], desc=desc, shape="poly", tag=tag, poly=uv - (lo + hi) / 2))
+        return self.el[-1]
+
+
+SZ = {k: (v["b"] / 1000.0, v["d"] / 1000.0) for k, v in D.SEC.items()}      # (thickness, depth) in m
+
+
+def build(site):
+    M = Model()
+    W, V = site.W, site.V
+    T, N = site.T, site.N
+    ply = P["ply_t"]
+    sb_, sd_ = SZ[P["stud"]]
+    wb_, wd_ = SZ[P["waler"]]
+    gb_, gd_ = SZ[P["sb"]]
+    kk = SZ[P["kicker"]][0]
+    c24, c26 = SZ["2x4"], SZ["2x6"]
+    Lu = 6 * P["sheet_w"]                      # 14.6304 m pour unit
+    Hf = P["form_h"]
+    tf = ply + sd_ + wd_                       # face of concrete to outer face of walers
+    rows = [P["waler_first"] + P["waler_s"] * k for k in range(14)]
+    tie_cols = [P["tie_first"] + P["tie_s"] * j for j in range(24)]
+    stud_s = [min(max(i * P["stud_s"], sb_ / 2), Lu - sb_ / 2) for i in range(73)]
+    sb_s = [min(max(m * P["sb_s"], P["sb_gap"] / 2 + gb_), Lu - P["sb_gap"] / 2 - gb_) for m in range(7)]
+    plate_t = sb_                              # sole plate, 2x6 laid flat
+    FT = 12 * IN
+    pieces3 = [(0, 16 * FT), (16 * FT, 32 * FT), (32 * FT, Lu)]
+    pieces4 = [(0, 8 * FT), (8 * FT, 24 * FT), (24 * FT, 40 * FT), (40 * FT, Lu)]
+
+    # ---------------- front (exposed, vertical) face: outward is -y
+    ff = FACE["front"]
+    for r in range(7):
+        for c in range(6):
+            s0 = c * P["sheet_w"]; zc = (r + 0.5) * P["sheet_h"]
+            M.box("sheathing", "Wall form sheathing 19 mm Plyform", "IFCPLATE", "SHEET",
+                  W(s0, -ply / 2, zc), W(s0 + P["sheet_w"], -ply / 2, zc), ply, P["sheet_h"], N, ff)
+    for i, s in enumerate(stud_s):
+        cut = 16 * FT if i % 2 == 0 else 12 * FT
+        for z0, z1 in ((plate_t, cut), (cut, Hf)):
+            M.box("studs", "Wall form stud 2x6", "IFCMEMBER", "STUD", W(s, -(ply + sd_ / 2), z0), W(s, -(ply + sd_ / 2), z1),
+                  sd_, sb_, N, ff)
+    for a0, a1 in pieces3:
+        M.box("studs", "Wall form sole plate 2x6", "IFCMEMBER", "PLATE", W(a0, -(ply + sd_ / 2), plate_t / 2),
+              W(a1, -(ply + sd_ / 2), plate_t / 2), sd_, plate_t, N, ff)
+    yw = -(ply + sd_ + wd_ / 2)
+    for k, z in enumerate(rows):
+        for sign, pcs in ((+1, pieces3), (-1, pieces4)):
+            zz = z + sign * (P["waler_gap"] / 2 + wb_ / 2)
+            for a0, a1 in pcs:
+                M.box("walers", "Wall form waler 2x8, one of a pair", "IFCMEMBER", "MEMBER", W(a0, yw, zz), W(a1, yw, zz),
+                      wd_, wb_, N, ff + ", row %d" % (k + 1))
+    ysb = -(tf + gd_ / 2)
+    for m, s in enumerate(sb_s):
+        for sign, cut in ((+1, 16 * FT), (-1, 12 * FT)):
+            ss = s + sign * (P["sb_gap"] / 2 + gb_ / 2)
+            for z0, z1 in ((0.0, cut), (cut, Hf)):
+                M.box("strongbacks", "Wall form strongback 2x12, one of a pair", "IFCMEMBER", "MEMBER", W(ss, ysb, z0), W(ss, ysb, z1),
+                      gd_, gb_, N, ff)
+
+    # ---------------- back (fill side, battered) face: outward is +y
+    fb = FACE["back"]
+    def bk(s):
+        b = site.batter(s)
+        q = math.sqrt(1 + b * b)
+        return b, q, V(0, -b, 1) / q, V(0, 1, b) / q            # batter, secant, up-slope unit, outward unit
+    def lam_neck(s):
+        b, q, u, o = bk(s)
+        return (site.tow(s) - site.NECK_DROP) * q
+    dn = site.NECK_DROP - site.CORB_DROP; dyc = site.CORB_Y - site.NECK_Y
+    cl = math.hypot(dyc, dn)                                    # length of the 45 degree chamfer under the corbel
+    dv = np.array([dyc, dn]) / cl; nv = np.array([dv[1], -dv[0]])   # along the chamfer; outward and down
+    t0 = ply * math.sqrt(2.0)                                   # soffit strip starts at the outer face of the main sheathing
+    h_side = site.CORB_DROP + 0.15                              # corbel side strip, to 150 mm above top of wall
+    for c in range(6):
+        s0 = c * P["sheet_w"]; s1 = s0 + P["sheet_w"]; sm = (s0 + s1) / 2
+        b, q, u, o = bk(sm)
+        fp = lambda s, lam: W(s, site.B0, 0) + lam * u
+        for r in range(6):
+            l0, l1 = r * P["sheet_h"], (r + 1) * P["sheet_h"]
+            M.box("sheathing", "Wall form sheathing 19 mm Plyform", "IFCPLATE", "SHEET", fp(s0, (l0 + l1) / 2) + ply / 2 * o,
+                  fp(s1, (l0 + l1) / 2) + ply / 2 * o, ply, l1 - l0, o, fb + ", battered")
+        # top strip: ripped on a taper so that its top edge follows the underside of the corbel
+        ln = lambda s: (site.tow(s) - site.NECK_DROP) * q
+        M.prism("sheathing", "Wall form sheathing 19 mm Plyform, top strip ripped to the corbel", "IFCPLATE", "SHEET",
+                [fp(s0, 6 * P["sheet_h"]), fp(s1, 6 * P["sheet_h"]), fp(s1, ln(s1)), fp(s0, ln(s0))], ply * o, fb + ", battered")
+        # corbel: 45 degree soffit strip and vertical side strip, both parallel to the top-of-wall grade
+        def soffit(s):
+            cc = np.array([site.NECK_Y, site.tow(s) - site.NECK_DROP]) + dv * (t0 + cl) / 2 + nv * ply / 2
+            return W(s, cc[0], cc[1])
+        M.box("sheathing", "Wall form corbel soffit sheathing 19 mm Plyform", "IFCPLATE", "SHEET", soffit(s0), soffit(s1), ply, cl - t0,
+              V(0, nv[0], nv[1]), fb + ", corbel")
+        side = lambda s: W(s, site.CORB_Y + ply / 2, site.tow(s) - site.CORB_DROP + h_side / 2)
+        M.box("sheathing", "Wall form corbel side sheathing 19 mm Plyform", "IFCPLATE", "SHEET", side(s0), side(s1), ply, h_side, N,
+              fb + ", corbel")
+    for i, s in enumerate(stud_s):
+        b, q, u, o = bk(s)
+        cut = 16 * FT if i % 2 == 0 else 10 * FT
+        base = W(s, site.B0, 0) + (ply + sd_ / 2) * o
+        for l0, l1 in ((plate_t * q, cut), (cut, lam_neck(s) - 0.010)):
+            M.box("studs", "Wall form stud 2x6", "IFCMEMBER", "STUD", base + l0 * u, base + l1 * u, sd_, sb_, o, fb + ", battered")
+    b0, q0, u0, o0 = bk(Lu / 2)
+    for a0, a1 in pieces3:
+        M.box("studs", "Wall form sole plate 2x6", "IFCMEMBER", "PLATE", W(a0, site.B0 + ply + sd_ / 2, plate_t / 2),
+              W(a1, site.B0 + ply + sd_ / 2, plate_t / 2), sd_, plate_t, N, fb)
+    cw = ply + sd_ + wd_ / 2
+    for k, z in enumerate(rows[:13]):
+        for sign, pcs in ((+1, pieces3), (-1, pieces4)):
+            for a0, a1 in pcs:
+                def wp(s):
+                    # pair centred on the horizontal tie at mid-depth of the waler
+                    b, q, u, o = bk(s)
+                    return W(s, site.B0, 0) + (z * q - cw * b + sign * (P["waler_gap"] / 2 + wb_ / 2)) * u + cw * o
+                M.box("walers", "Wall form waler 2x8, one of a pair", "IFCMEMBER", "MEMBER", wp(a0), wp(a1), wd_, wb_, o0,
+                      fb + ", row %d" % (k + 1))
+    for m, s in enumerate(sb_s):
+        b, q, u, o = bk(s)
+        for sign, cut in ((+1, 16 * FT), (-1, 12 * FT)):
+            base = W(s + sign * (P["sb_gap"] / 2 + gb_ / 2), site.B0, 0) + (tf + gd_ / 2) * o
+            for l0, l1 in ((0.0, cut), (cut, Hf * q)):
+                M.box("strongbacks", "Wall form strongback 2x12, one of a pair", "IFCMEMBER", "MEMBER", base + l0 * u, base + l1 * u,
+                      gd_, gb_, o, fb + ", battered")
+    # corbel side-form cleats (between studs, clear of the ties) and spreaders across the top of the form
+    for j in range(24):
+        s = 4 * IN + 24 * IN * j
+        yc = site.CORB_Y + ply + c24[1] / 2
+        M.box("studs", "Wall form corbel cleat 2x4", "IFCMEMBER", "STUD", W(s, yc, site.tow(s) - site.NECK_DROP), W(s, yc, Hf),
+              c24[1], c24[0], N, fb + ", corbel")
+    for j in range(12):
+        s = 4 * IN + 48 * IN * j + c24[0] / 2 + c24[1] / 2 + 0.002
+        z = Hf + c24[0] / 2
+        M.box("studs", "Wall form top spreader 2x4", "IFCMEMBER", "MEMBER", W(s, -(ply + sd_), z),
+              W(s, site.CORB_Y + ply + c24[1], z), c24[1], c24[0], T, "across the top of the form")
+
+    # ---------------- ties and hold-downs
+    rod = 0.5 * IN
+    for k, z in enumerate(rows[:13]):
+        for s in tie_cols:
+            b, q, u, o = bk(s)
+            yb_out = site.B0 - b * z + tf * q
+            M.box("ties", "Wall form tie 13 mm rod", "IFCMEMBER", "TIEBAR", W(s, -(tf + 0.05), z), W(s, yb_out + 0.05, z), rod, rod, T,
+                  "through both faces, row %d" % (k + 1), shape="circle")
+    zt = rows[0] + P["waler_gap"] / 2 + wb_ + 0.04
+    for j in range(12):
+        s = 24 * IN + 48 * IN * j
+        M.box("ties", "Wall form hold-down 13 mm rod", "IFCMEMBER", "TIEBAR", W(s, -(tf + 0.03), -0.10), W(s, -(tf + 0.03), zt), rod, rod, T,
+              ff + ", bottom waler to footing", shape="circle")
+        b, q, u, o = bk(s)
+        yb = site.B0 - b * zt + tf * q + 0.03
+        M.box("ties", "Wall form hold-down 13 mm rod", "IFCMEMBER", "TIEBAR", W(s, yb, -0.10), W(s, yb, zt), rod, rod, T,
+              fb + ", bottom waler to footing", shape="circle")
+
+    # ---------------- kickers, lacing, pads, stakes
+    pad_t, pad_w = SZ[P["pad"]]
+    info = []
+    def kicker_set(face, s, head_u, foot_u, head_l, foot_l, away):
+        """head/foot are (y, z). away = +1/-1: direction of y away from the wall."""
+        res = {}
+        for lvl, head, foot, Lp in (("upper", head_u, foot_u, 48 * IN), ("lower", head_l, foot_l, 24 * IN)):
+            a, b_ = W(s, head[0], head[1]), W(s, foot[0], foot[1])
+            e = M.box("kickers", "Wall form kicker 6x6, " + lvl, "IFCMEMBER", "BRACE", a, b_, kk, kk, T, face)
+            ax = e["ax"]
+            c = b_ + ax * pad_t / 2
+            M.box("kickers", "Wall form kicker pad 6x12", "IFCMEMBER", "USERDEFINED", c - T * Lp / 2, c + T * Lp / 2, pad_t, pad_w, ax,
+                  face + ", set square to the kicker", tag="SILL PAD")
+            for ds in (-Lp / 4, Lp / 4):
+                yb_ = foot[0] + away * (pad_t * abs(ax @ N) + pad_w / 2 * abs(ax[2]) + 0.02 + c24[1] / 2)
+                zg = site.ground(s + ds, yb_)
+                zg = foot[1] if zg is None else zg
+                M.box("kickers", "Wall form stake 2x4", "IFCMEMBER", "USERDEFINED", W(s + ds, yb_, zg + 0.20), W(s + ds, yb_, zg - 0.70),
+                      c24[1], c24[0], T, face + ", behind the pad", tag="STAKE")
+            res[lvl] = (a, b_, ax, e["L"])
+        (au, bu, axu, Lup), (al, bl, axl, Llo) = res["upper"], res["lower"]
+        mid = (au + bu) / 2
+        # vertical web: a 2x6 each side of the kickers, from the upper kicker's mid-length down to the lower kicker
+        ym = (mid - site.O) @ N
+        tpar = (ym - (al - site.O) @ N) / (axl @ N)
+        zl = (al + tpar * axl)[2] - site.O[2]
+        zm = mid[2] - site.O[2]
+        sm_ = (mid - site.O) @ T
+        for sign in (+1, -1):
+            ss = sm_ + sign * (kk / 2 + c26[0] / 2)
+            M.box("kickers", "Wall form kicker lacing 2x6, web", "IFCMEMBER", "BRACE", W(ss, ym, zl - 0.15), W(ss, ym, zm + 0.15),
+                  c26[1], c26[0], N, face + ", upper kicker mid-length to lower kicker")
+        info.append(dict(face=face, s=s, Lup=Lup, Llo=Llo, thu=math.degrees(math.asin(abs(axu[2]))), thl=math.degrees(math.asin(abs(axl[2]))),
+                         web=zm - zl + 0.30))
+        return au, bu, axu
+
+    G = P["geom"]
+    uppers = {"front": [], "back": []}
+    def back_head(s, h):
+        b, q, u, o = bk(s)
+        p = W(s, site.B0, 0) + h * q * u + (tf + gd_ / 2) * o
+        return np.array([(p - site.O) @ N, p[2] - site.O[2]])
+    def back_foot_upper(s):
+        hu = back_head(s, P["h2"])
+        slope = site.ground(s, 6.0) - site.ground(s, 5.0)
+        phi = math.pi / 2 - math.atan(slope)                         # kicker square to the slope
+        lo, hi = 2.0, 10.0
+        for _ in range(60):
+            L = (lo + hi) / 2
+            if hu[1] - L * math.sin(phi) > site.ground(s, hu[0] + L * math.cos(phi)):
+                lo = L
+            else:
+                hi = L
+        return np.array([hu[0] + lo * math.cos(phi), hu[1] - lo * math.sin(phi)])
+    ends = (sb_s[0], sb_s[-1])
+    lin = lambda s, p0, p1: p0 + (p1 - p0) * (s - ends[0]) / (ends[1] - ends[0])
+    fu_y, fl_y, bl_y = G["f_foot_u"][0], G["f_foot_l"][0], G["b_foot_l"][0]
+    feet = {     # feet found at the two end strongbacks; those between lie on the straight line through them
+        "fu": [np.array([fu_y, site.ground(e_, fu_y)]) for e_ in ends], "fl": [np.array([fl_y, site.ground(e_, fl_y)]) for e_ in ends],
+        "bu": [back_foot_upper(e_) for e_ in ends], "bl": [np.array([bl_y, site.ground(e_, bl_y)]) for e_ in ends],
+    }
+    dev = 0.0
+    for m, s in enumerate(sb_s):
+        ft = {k: lin(s, v[0], v[1]) for k, v in feet.items()}
+        dev = max([dev] + [abs(v[1] - site.ground(s, v[0])) for v in ft.values()])
+        # front: feet on the excavated bench
+        r = kicker_set(ff, s, (-(tf + gd_ / 2), P["h2"]), ft["fu"], (-(tf + gd_ / 2), P["h1"]), ft["fl"], -1)
+        uppers["front"].append(r)
+        # back: feet on the cut slope behind the heel
+        r = kicker_set(fb, s, back_head(s, P["h2"]), ft["bu"], back_head(s, P["h1"]), ft["bl"], +1)
+        uppers["back"].append(r)
+    # lacing runner along each line of upper kickers, 0.30 m above mid-length, and sway braces in the end bays
+    for face, lst in uppers.items():
+        pts = []
+        Lmid = np.linalg.norm(lst[3][1] - lst[3][0])
+        frac = 0.5 - 0.30 / Lmid
+        for (a, b_, ax) in lst:
+            perp = np.cross(T, ax); perp = perp if perp[2] > 0 else -perp     # upward normal of the kicker
+            L = np.linalg.norm(b_ - a)
+            pts.append((a + ax * L * frac + perp * (kk / 2 + c26[0] / 2 + 0.002), ax, perp, a, b_))
+        for i0, i1 in ((0, 2), (2, 4), (4, 6)):
+            pa, pb = pts[i0][0], pts[i1][0]
+            sa, sb2 = (pa - site.O) @ T, (pb - site.O) @ T
+            a0 = 0.0 if i0 == 0 else sa
+            a1 = Lu if i1 == 6 else sb2
+            M.box("kickers", "Wall form kicker lacing 2x6, runner", "IFCMEMBER", "BRACE", pa + (pb - pa) * (a0 - sa) / (sb2 - sa),
+                  pa + (pb - pa) * (a1 - sa) / (sb2 - sa), c26[1], c26[0], pts[3][1], FACE[face] + ", along the upper kickers at mid-length")
+        for i0, i1 in ((0, 1), (6, 5)):
+            (_, ax0, perp0, a_0, b_0), (_, ax1, perp1, a_1, b_1) = pts[i0], pts[i1]
+            q0 = b_0 + (a_0 - b_0) * 0.22 - perp0 * (kk / 2 + c26[0] / 2 + 0.002)
+            q1 = b_1 + (a_1 - b_1) * 0.72 - perp1 * (kk / 2 + c26[0] / 2 + 0.002)
+            M.box("kickers", "Wall form kicker lacing 2x6, sway brace", "IFCMEMBER", "BRACE", q0, q1, c26[0], c26[1], perp0,
+                  FACE[face] + ", under the upper kickers, end bay")
+    return M, dict(Lu=Lu, Hf=Hf, rows=rows, tie_cols=tie_cols, stud_s=stud_s, sb_s=sb_s, tf=tf, kick=info, foot_dev=dev)
+
+
+# ------------------------------------------------------------------ IFC text
+_B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
+_NS = uuid.UUID("6f2a3c1e-7b54-4d0a-9c1b-52a1f0e3d9a7")
+def guid(key):
+    n = uuid.uuid5(_NS, key).int
+    return "".join(_B64[(n >> sh) & 63] for sh in range(126, -1, -6))
+
+def f(x):
+    x = float(x)
+    if abs(x) < 5e-7:
+        return "0."
+    s = ("%.6f" % x).rstrip("0")
+    return s if not s.endswith(".") else s
+
+def pt(v):
+    return "(" + ",".join(f(c) for c in v) + ")"
+
+GROUPS = {   # storey name, material, colour
+    "sheathing":   ("Sheathing", "ply", (0.86, 0.74, 0.47)),
+    "studs":       ("Studs and plates", "dfl", (0.76, 0.60, 0.38)),
+    "walers":      ("Walers", "dfl", (0.63, 0.46, 0.27)),
+    "ties":        ("Form ties and hold-downs", "steel", (0.35, 0.38, 0.42)),
+    "strongbacks": ("Strongbacks", "dfl", (0.48, 0.34, 0.20)),
+    "kickers":     ("Kickers", "dfl", (0.85, 0.42, 0.13)),
+    "context":     ("Context RW3 pour unit", "conc", (0.72, 0.73, 0.74)),
+}
+MATERIALS = {"ply": "B-B Plyform Class I, 19 mm (3/4 in)", "dfl": "Douglas Fir-Larch No. 2, S4S", "steel": "Steel coil rod, 13 mm (1/2 in)",
+             "conc": "Concrete (permanent wall, context only)"}
+
+
+def write_ifc(path, site, M, meta, psets):
+    L = []
+    n = [0]
+    def e(txt):
+        n[0] += 1
+        L.append("#%d=%s;" % (n[0], txt))
+        return "#%d" % n[0]
+    now = datetime.datetime(2026, 11, 30, 12, 0, 0)
+    ts = int(now.replace(tzinfo=datetime.timezone.utc).timestamp())
+    person = e("IFCPERSON($,'unknown','user',$,$,$,$,$)")
+    org = e("IFCORGANIZATION($,'unknown','organization',$,$)")
+    po = e("IFCPERSONANDORGANIZATION(%s,%s,$)" % (person, org))
+    app = e("IFCAPPLICATION(%s,'0.1','rw3_wall_forms (text-authored IFC, no CAD round trip)','RW3_WALL_FORMS')" % org)
+    oh = e("IFCOWNERHISTORY(%s,%s,$,.ADDED.,%d,$,$,%d)" % (po, app, ts, ts))
+    u1 = e("IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)")
+    u2 = e("IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)")
+    ua = e("IFCUNITASSIGNMENT((%s,%s))" % (u1, u2))
+    o3 = e("IFCCARTESIANPOINT((0.,0.,0.))")
+    dz = e("IFCDIRECTION((0.,0.,1.))")
+    dx = e("IFCDIRECTION((1.,0.,0.))")
+    wcs = e("IFCAXIS2PLACEMENT3D(%s,%s,%s)" % (o3, dz, dx))
+    north = e("IFCDIRECTION((0.,1.))")
+    ctx = e("IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-06,%s,%s)" % (wcs, north))
+    body = e("IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Body','Model',*,*,*,*,%s,$,.MODEL_VIEW.,$)" % ctx)
+    proj = e("IFCPROJECT('%s',%s,'MER99 RW3 wall forms','Wall forms (falsework) for one stem pour of Retaining Wall 3, in the frame of %s',$,$,$,(%s),%s)"
+             % (guid("project"), oh, SRC_FILE, ctx, ua))
+    # same map conversion as the corridor file, so the two files share one frame in a viewer that reads it
+    crs = e("IFCPROJECTEDCRS('WKT',$,$,$,$,$,$)")
+    e("IFCMAPCONVERSION(%s,%s,-1998633.2030029296875,-589448.28802490234375,0.,1.,0.,1.)" % (ctx, crs))
+    def placement(rel):
+        return e("IFCLOCALPLACEMENT(%s,%s)" % (rel, wcs))
+    p_site = placement("$")
+    site_e = e("IFCSITE('%s',%s,'Site','',$,%s,$,'',.ELEMENT.,$,$,$,$,$)" % (guid("site"), oh, p_site))
+    p_bld = placement(p_site)
+    bld = e("IFCBUILDING('%s',%s,'Wall forms Retaining Wall 3 NB east (falsework)','One typical stem pour, %.2f m long, at the tallest clean section of RW3',$,%s,$,'',.ELEMENT.,$,$,$)"
+            % (guid("building"), oh, meta["Lu"], p_bld))
+    e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-proj"), oh, proj, site_e))
+    e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-site"), oh, site_e, bld))
+    storeys, st_pl = {}, {}
+    for key, (nm, mat, col) in GROUPS.items():
+        st_pl[key] = placement(p_bld)
+        storeys[key] = e("IFCBUILDINGSTOREY('%s',%s,'%s','',$,%s,$,'',.ELEMENT.,0.)" % (guid("storey-" + key), oh, nm, st_pl[key]))
+    e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-bld"), oh, bld, ",".join(storeys.values())))
+    styles = {}
+    for key, (nm, mat, col) in GROUPS.items():
+        c = e("IFCCOLOURRGB($,%s,%s,%s)" % (f(col[0]), f(col[1]), f(col[2])))
+        sh = e("IFCSURFACESTYLESHADING(%s,0.)" % c)
+        styles[key] = e("IFCSURFACESTYLE('%s',.BOTH.,(%s))" % (nm, sh))
+    mats = {k: e("IFCMATERIAL('%s',$,$)" % v) for k, v in MATERIALS.items()}
+    o2 = e("IFCCARTESIANPOINT((0.,0.))")
+    pos2 = e("IFCAXIS2PLACEMENT2D(%s,$)" % o2)
+    profiles = {}
+    def profile(shape, xd, yd):
+        key = (shape, round(xd, 6), round(yd, 6))
+        if key not in profiles:
+            if shape == "circle":
+                profiles[key] = e("IFCCIRCLEPROFILEDEF(.AREA.,$,%s,%s)" % (pos2, f(xd / 2)))
+            else:
+                profiles[key] = e("IFCRECTANGLEPROFILEDEF(.AREA.,$,%s,%s,%s)" % (pos2, f(xd), f(yd)))
+        return profiles[key]
+    by_group, by_pset = {}, {}
+    for i, el in enumerate(M.el):
+        if el["shape"] == "poly":
+            pp = [e("IFCCARTESIANPOINT(%s)" % pt(q_)) for q_ in el["poly"]]
+            pl_ = e("IFCPOLYLINE((%s))" % ",".join(pp + pp[:1]))
+            prof = e("IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,%s)" % pl_)
+        else:
+            prof = profile(el["shape"], el["xdim"], el["ydim"])
+        p = e("IFCCARTESIANPOINT(%s)" % pt(el["a"]))
+        a = e("IFCDIRECTION(%s)" % pt(el["ax"]))
+        r = e("IFCDIRECTION(%s)" % pt(el["xd"]))
+        ap = e("IFCAXIS2PLACEMENT3D(%s,%s,%s)" % (p, a, r))
+        lp = e("IFCLOCALPLACEMENT(%s,%s)" % (st_pl[el["group"]], ap))
+        sol = e("IFCEXTRUDEDAREASOLID(%s,%s,%s,%s)" % (prof, wcs, dz, f(el["L"])))
+        e("IFCSTYLEDITEM(%s,(%s),$)" % (sol, styles[el["group"]]))
+        rep = e("IFCSHAPEREPRESENTATION(%s,'Body','SweptSolid',(%s))" % (body, sol))
+        pds = e("IFCPRODUCTDEFINITIONSHAPE($,$,(%s))" % rep)
+        desc = "'%s'" % el["desc"] if el["desc"] else "$"
+        ot = "'%s'" % el["tag"] if el["tag"] else "$"
+        ptype = "." + el["ptype"] + "."
+        ent = e("%s('%s',%s,'%s',%s,%s,%s,%s,$,%s)" % (el["cls"], guid("el-%d-%s" % (i, el["name"])), oh, el["name"], desc, ot, lp, pds, ptype))
+        el["id"] = ent
+        by_group.setdefault(el["group"], []).append(ent)
+        by_pset.setdefault(pset_key(el), []).append(ent)
+    # context: stem (lofted between the unit's end sections) and footing (slab + key)
+    ctx_ids = []
+    Lu = meta["Lu"]
+    def stem_sec(s):
+        tw = site.tow(s)
+        return [(0, 0), (0, tw), (site.CORB_Y, tw), (site.CORB_Y, tw - site.CORB_DROP), (site.NECK_Y, tw - site.NECK_DROP), (site.B0, 0)]
+    pts = [site.W(0, y, z) for y, z in stem_sec(0)] + [site.W(Lu, y, z) for y, z in stem_sec(Lu)]
+    faces = [(5, 6, 1), (5, 1, 2), (5, 2, 3), (5, 3, 4), (11, 7, 12), (11, 8, 7), (11, 9, 8), (11, 10, 9)]
+    for i in range(6):
+        j = (i + 1) % 6
+        faces += [(i + 1, j + 1, j + 7), (i + 1, j + 7, i + 7)]
+    pl = e("IFCCARTESIANPOINTLIST3D((%s))" % ",".join(pt(p) for p in pts))
+    fids = [e("IFCINDEXEDPOLYGONALFACE((%d,%d,%d))" % fc) for fc in faces]
+    fs = e("IFCPOLYGONALFACESET(%s,.T.,(%s),$)" % (pl, ",".join(fids)))
+    e("IFCSTYLEDITEM(%s,(%s),$)" % (fs, styles["context"]))
+    rep = e("IFCSHAPEREPRESENTATION(%s,'Body','Tessellation',(%s))" % (body, fs))
+    pds = e("IFCPRODUCTDEFINITIONSHAPE($,$,(%s))" % rep)
+    lp = placement(st_pl["context"])
+    ctx_ids.append(e("IFCWALL('%s',%s,'RW3 stem, this pour (context copy)','Copied from %s, element 1VkYhYBzP5he5oBHdiNsSb',$,%s,%s,$,.RETAININGWALL.)"
+                     % (guid("ctx-stem"), oh, SRC_FILE, lp, pds)))
+    sols = []
+    for (y0, y1, z0, z1) in ((site.TOE, site.HEEL, site.FT_BOT, 0.0), (site.KEY_Y0, site.KEY_Y1, site.KEY_BOT, site.FT_BOT)):
+        prof = profile("rect", y1 - y0, z1 - z0)
+        p = e("IFCCARTESIANPOINT(%s)" % pt(site.W(0, (y0 + y1) / 2, (z0 + z1) / 2)))
+        a = e("IFCDIRECTION(%s)" % pt(site.T)); r = e("IFCDIRECTION(%s)" % pt(site.N))
+        ap = e("IFCAXIS2PLACEMENT3D(%s,%s,%s)" % (p, a, r))
+        sol = e("IFCEXTRUDEDAREASOLID(%s,%s,%s,%s)" % (prof, ap, dz, f(Lu)))
+        e("IFCSTYLEDITEM(%s,(%s),$)" % (sol, styles["context"]))
+        sols.append(sol)
+    rep = e("IFCSHAPEREPRESENTATION(%s,'Body','SweptSolid',(%s))" % (body, ",".join(sols)))
+    pds = e("IFCPRODUCTDEFINITIONSHAPE($,$,(%s))" % rep)
+    lp = placement(st_pl["context"])
+    ctx_ids.append(e("IFCFOOTING('%s',%s,'RW3 footing under this pour (context copy)','Copied from %s, element 1$REUiTPb67xnr_k7MXT4k',$,%s,%s,$,.STRIP_FOOTING.)"
+                     % (guid("ctx-footing"), oh, SRC_FILE, lp, pds)))
+    by_group["context"] = ctx_ids
+    for key, ids in by_group.items():
+        e("IFCRELCONTAINEDINSPATIALSTRUCTURE('%s',%s,$,$,(%s),%s)" % (guid("cont-" + key), oh, ",".join(ids), storeys[key]))
+        e("IFCRELASSOCIATESMATERIAL('%s',%s,$,$,(%s),%s)" % (guid("mat-" + key), oh, ",".join(ids), mats[GROUPS[key][1]]))
+    for key, ids in by_pset.items():
+        props = []
+        for nm, val in psets[key]:
+            if isinstance(val, float):
+                props.append(e("IFCPROPERTYSINGLEVALUE('%s',$,IFCREAL(%s),$)" % (nm, f(val))))
+            else:
+                props.append(e("IFCPROPERTYSINGLEVALUE('%s',$,IFCLABEL('%s'),$)" % (nm, val)))
+        ps = e("IFCPROPERTYSET('%s',%s,'MER99_WallForm',$,(%s))" % (guid("pset-" + key), oh, ",".join(props)))
+        e("IFCRELDEFINESBYPROPERTIES('%s',%s,$,$,(%s),%s)" % (guid("rel-pset-" + key), oh, ",".join(ids), ps))
+    head = ["ISO-10303-21;", "HEADER;", "FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');",
+            "FILE_NAME('%s','%s',(''),(''),'','rw3_wall_forms 0.1','');" % (path.replace("\\", "/").split("/")[-1], now.strftime("%Y-%m-%dT%H:%M:%S")),
+            "FILE_SCHEMA(('IFC4X3_ADD2'));", "ENDSEC;", "DATA;"]
+    with open(path, "w", encoding="ascii", newline="\n") as fh:
+        fh.write("\n".join(head + L + ["ENDSEC;", "END-ISO-10303-21;"]) + "\n")
+    return n[0]
+
+
+def pset_key(el):
+    nm = el["name"]
+    for key in ("sheathing", "stud 2x6", "sole plate", "waler", "tie 13", "hold-down", "strongback", "kicker 6x6, upper", "kicker 6x6, lower",
+                "kicker pad", "stake", "lacing", "corbel cleat", "top spreader"):
+        if key in nm:
+            return key
+    raise KeyError(nm)
+
+
+def psets_from_design(d):
+    """Property set values per component, from the design check (governing demand/capacity ratio of each)."""
+    def gov(group):
+        best, second = (0.0, ""), 0.0
+        for r in d["rows"]:
+            if r["group"].startswith(group):
+                if r["r_p"] > best[0]:
+                    best = (r["r_p"], "%s (%s)" % (r["item"], r["basis"]))
+                if r["r_l"] is not None:
+                    second = max(second, r["r_l"])
+        return best, second
+    common = [("Status", "Preliminary design for teaching. Not checked or sealed by a registered engineer."),
+              ("CalcNote", "rw3_wall_forms/README.md"), ("DesignPressure", "%.0f kPa fresh concrete, ACI 347R-14" % d["p"]),
+              ("DesignWind", "%.2f kPa on the form face, either direction (assumed)" % P["wind"])]
+    def mk(component, size, material, spacing, group=None):
+        out = [("Component", component), ("Size", size), ("Material", material), ("Spacing", spacing)]
+        if group:
+            (ratio, basis), second = gov(group)
+            out += [("DemandCapacityRatio", float(round(ratio, 2))), ("GoverningCheck", basis)]
+            if second:
+                out += [("OlderCaltransStressRatio", float(round(second, 2)))]
+        return out + common
+    dfl = MATERIALS["dfl"]
+    return {
+        "sheathing": mk("Sheathing", "19 mm (3/4 in) x 1.22 x 2.44 m, face grain across the studs", MATERIALS["ply"], "studs at 203 mm", "Sheathing"),
+        "stud 2x6": mk("Stud", "2x6 (38 x 140 mm)", dfl, "203 mm on centre", "Stud"),
+        "sole plate": mk("Sole plate", "2x6 (38 x 140 mm) laid flat", dfl, "continuous, anchored to the footing"),
+        "waler": mk("Waler, double", "2 - 2x8 (38 x 184 mm), 25 mm apart", dfl, "610 mm on centre, first row 305 mm above the footing", "Waler"),
+        "tie 13": mk("Form tie", "threaded rod system, safe working load at least %.0f kN" % P["tie_swl"], MATERIALS["steel"],
+                     "610 mm x 610 mm", "Form tie"),
+        "hold-down": mk("Hold-down", "threaded rod to an anchor in the footing, safe working load at least 20 kN", MATERIALS["steel"],
+                        "1.22 m on centre, each face", "Hold-down"),
+        "strongback": mk("Strongback, double", "2 - 2x12 (38 x 286 mm), 140 mm apart", dfl, "2.44 m on centre", "Strongback"),
+        "kicker 6x6, upper": mk("Kicker, upper", "6x6 (140 x 140 mm)", dfl, "2.44 m on centre, head 6.10 m above the footing", "Kicker 6x6"),
+        "kicker 6x6, lower": mk("Kicker, lower", "6x6 (140 x 140 mm)", dfl, "2.44 m on centre, head 3.05 m above the footing", "Kicker 6x6"),
+        "kicker pad": mk("Kicker pad", "6x12 (140 x 286 mm), 1.22 m long (upper) or 0.61 m long (lower)", dfl, "one under each kicker", "Kicker pad"),
+        "stake": mk("Stake", "2x4 (38 x 89 mm) x 0.9 m", dfl, "two behind each pad"),
+        "lacing": mk("Kicker lacing", "2x6 (38 x 140 mm)", dfl, "web each side at mid-length, runner and end-bay sway braces"),
+        "corbel cleat": mk("Corbel side-form cleat", "2x4 (38 x 89 mm)", dfl, "610 mm on centre"),
+        "top spreader": mk("Top spreader", "2x4 (38 x 89 mm)", dfl, "1.22 m on centre"),
+    }
+
+
+def run(cache, out_ifc, out_pkl=None, quiet=False):
+    prods, crs = g.load(cache)
+    site = Site(prods)
+    Lu = 6 * P["sheet_w"]
+    # feed the real ground into the design geometry (mid unit)
+    sm = Lu / 2
+    bench = float(np.mean([site.ground(sm, y) for y in (-5.8, -3.8)]))
+    m = float(site.ground(sm, 6.0) - site.ground(sm, 5.0))
+    P["batter"] = round(site.batter(sm), 4)
+    P["geom"] = D.geometry(P, bench=bench, slope=(5.0, float(site.ground(sm, 5.0)), m))
+    M, meta = build(site)
+    d = D.design(P)
+    n = write_ifc(out_ifc, site, M, meta, psets_from_design(d))
+    if not quiet:
+        print("origin", site.O, "T", site.T[:2], "N", site.N[:2], "frame resid", site.frame_resid)
+        print(f"B0={site.B0:.4f} corbel y={site.CORB_Y:.4f} drop={site.CORB_DROP:.4f} neck y={site.NECK_Y:.4f} drop={site.NECK_DROP:.4f} spread={site.spread:.5f}")
+        print(f"footing toe={site.TOE:.3f} heel={site.HEEL:.3f} bottom={site.FT_BOT:.3f} key {site.KEY_Y0:.3f}..{site.KEY_Y1:.3f} bottom {site.KEY_BOT:.3f}")
+        print(f"TOW at unit ends: {site.tow(0):.3f}, {site.tow(Lu):.3f}; batter {site.batter(0):.5f}, {site.batter(Lu):.5f}; bench {bench:.3f}; slope {m:.3f}")
+        print("elements", len(M.el), "entities", n, "| kicker feet vs sampled ground, max %.0f mm" % (meta["foot_dev"] * 1000))
+        from collections import Counter
+        for (grp, nm), c in sorted(Counter((e["group"], e["name"]) for e in M.el).items()):
+            print(f"  {grp:<12} {c:5d}  {nm}")
+        for face in FACE.values():
+            kf = [k for k in meta["kick"] if k["face"] == face]
+            print(face, "upper L %.2f..%.2f m at %.1f..%.1f deg; lower L %.2f..%.2f m at %.1f..%.1f deg; web %.2f..%.2f m" % (
+                min(k["Lup"] for k in kf), max(k["Lup"] for k in kf), min(k["thu"] for k in kf), max(k["thu"] for k in kf),
+                min(k["Llo"] for k in kf), max(k["Llo"] for k in kf), min(k["thl"] for k in kf), max(k["thl"] for k in kf),
+                min(k["web"] for k in kf), max(k["web"] for k in kf)))
+    out = dict(el=M.el, meta=meta, design=d, P=P,
+               site=dict(O=site.O, T=site.T, N=site.N, B0=site.B0, CORB_Y=site.CORB_Y, CORB_DROP=site.CORB_DROP, NECK_Y=site.NECK_Y,
+                         NECK_DROP=site.NECK_DROP, TOE=site.TOE, HEEL=site.HEEL, FT_BOT=site.FT_BOT, KEY_Y0=site.KEY_Y0,
+                         KEY_Y1=site.KEY_Y1, KEY_BOT=site.KEY_BOT, tow0=site.tow(0), tow1=site.tow(Lu), st_s=site.st_s, st_tow=site.st_tow,
+                         bench=bench, slope=m, ground={(round(s_, 2), y_): site.ground(s_, y_) for s_ in (0.11, Lu / 2, Lu - 0.11)
+                                                       for y_ in np.round(np.arange(-11, 11.01, 0.25), 2)}))
+    if out_pkl:
+        pickle.dump(out, open(out_pkl, "wb"))
+    return out
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    run(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)

@@ -17,3 +17,9 @@ Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them t
 `merced_sr99_lexo_ifc43_preliminary_r2.ifc` is the Lexocad model merced.lxz converted to IFC 4.3 (IFC4X3_ADD2), after a round trip through Lexocad on 26 November 2026.
 
 The 264 elements with no confirmed IFC 4.3 class yet carry the property set lx_MER99_Conversion, whose property Status~1 reads "question" and whose property Question states the open question. Of these, 136 are bright magenta.
+
+## RW3 wall forms
+
+`merced_sr99_lexo_ifc43_rw3_wall_forms.ifc` holds the wall forms (falsework) for one stem pour of Retaining Wall 3, 14.63 m long and 8.53 m high: plywood panels on studs and double walers, form ties, strongbacks and timber kickers, 1,161 components in the frame of `merced_sr99_lexo_ifc43_preliminary_r2.ifc`. The structural check and two figures are in [`rw3_wall_forms/`](rw3_wall_forms/README.md). It is a preliminary design for teaching, not checked or sealed by a registered engineer.
+
+The skill `caltrans-wall-spec` in `.claude/skills/` holds the spec of these forms with its sources and the scripts. One command rebuilds the file, the check and the figures: `python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py`.
