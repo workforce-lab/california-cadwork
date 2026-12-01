@@ -25,6 +25,8 @@ Hawk models for the MER99 corridor model, as IFC 4.3 files (schema IFC4X3_ADD2, 
 | Talons | #31, #34 | Black | 0.05, 0.05, 0.05 | Birds of PEI |
 | Eyes, mouth | #37, #64, #88, #79, #49, #52, #58 | Brown, as before | 0.55, 0.38, 0.22 | No source read gives these |
 
+The same colours are on the hawk in `merced_sr99_lexo_ifc43_preliminary_r2.ifc` (#254947, building Hawk_Buffer, storey Bird). There Lexocad's export had merged the 29 meshes into one `IfcPolygonalFaceSet`, #254951, which shared the tree's green style #254916. Each of its 17,307 faces matches a triangle of this file exactly, so the faces were split by colour into nine face sets on the same point list, #272259. The tree keeps style #254916.
+
 The head is brown: All About Birds says most males have gray heads and most females brown. The tail's narrow dark bands and broad dark tip band are not modelled.
 
 Sources, read December 1, 2026:
