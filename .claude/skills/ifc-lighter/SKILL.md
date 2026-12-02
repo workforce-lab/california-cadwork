@@ -9,7 +9,7 @@ v1.0, 2 December 2026
 
 A student opens a model on a laptop. A file that is slow to open and fills the laptop's memory stops the lesson; a light copy that opens in a few seconds does not. This skill makes a light copy for viewing. The source file stays the file for edits.
 
-The skill holds the method. The record of a light copy, with its source, its cuts, its commands and its times, goes in the light copy's folder at the root of the repository.
+The skill holds the method. The record of a light copy, with its source, its cuts, its commands and its times, goes in the light copy's folder in `records/` at the root of the repository.
 
 ## The rules that hold for every step
 
