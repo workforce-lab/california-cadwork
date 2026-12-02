@@ -41,6 +41,7 @@ In merced.lxz the haul road's elements are "Haul road pavement" (IfcPavement), "
 The model is the Lexocad file merced.lxz. In Lexocad:
 
 - Name: `e.setUserName(Base.String(name))`. Tag: `e.setTag(text)`.
+- Class: `elem.convertToIfcType(name)` returns a new element (skill `ifc-element-naming`), so check that the GlobalId and the containment survive, or set Name and ObjectType only.
 - Do not change the component to name an element. If a component must change for another reason: `lx.setNewComponentByColorAndName(colour, Base.String(name), e)` finds the component by its cadwork colour, so a colour already in use puts the element on that component; and `e.getComponentType().setName(name)` renames a shared component for every element on it.
 - Each run is one transaction and can be undone in one step. Save only when the author asks.
 
