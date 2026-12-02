@@ -18,8 +18,8 @@ It deletes no line. The old geometry lines stay in the file, unreferenced,
 because their points can be shared with other elements. It never saves the file
 through ifcopenshell, which would change every line.
 
-The centre line is found from a triangulated body, such as the surface models
-that Lexocad exports for a barrier: the vertices are grouped into cross-section
+The centre line is found from a triangulated body, such as a barrier exported
+as a swept box: the vertices are grouped into cross-section
 stations along the element's long axis, and each station gives the mean of its
 x and y and the least z. This holds for a barrier body that is a swept box. For
 another kind of body, check the stations in a plan view before you trust them.
