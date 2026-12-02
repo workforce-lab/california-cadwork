@@ -1,6 +1,6 @@
 # Light copy of merced_sr99_rw3_v2.ifc
 
-`merced_sr99_rw3_v2_light.ifc` is a light copy of `merced_sr99_rw3_v2.ifc` for viewing, made with the skill `ifc-lighter` on 2 December 2026. Use `merced_sr99_rw3_v2.ifc` for edits.
+`merced_sr99_rw3_v2_light.ifc` is a light copy of `merced_sr99_rw3_v2.ifc` for viewing, made with the skill `ifc-lighter` on 2 December 2026. Only the light copy is in this repository; the source file, `merced_sr99_rw3_v2.ifc`, is not.
 
 ## Where the bytes were
 
@@ -14,7 +14,7 @@ Coordinates rounded to 0.1 mm, triangle meshes written as IfcTriangulatedFaceSet
 
 ## Rebuild
 
-From the root of the repository:
+With the source file `merced_sr99_rw3_v2.ifc` copied to the root of the repository, and not committed:
 
 ```
 python -I .claude/skills/ifc-lighter/scripts/decimate_mesh.py merced_sr99_rw3_v2.ifc a.ifc 120226 10000
