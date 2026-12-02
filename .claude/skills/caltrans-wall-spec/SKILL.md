@@ -1,15 +1,15 @@
 ---
 name: caltrans-wall-spec
-description: "The spec this repository uses for job-built wall forms (the falsework of a retaining wall stem pour) on a Caltrans wall, each rule with its source, and one command that rebuilds a wall-form design from its project file: the IFC of the forms, the structural check, the figures and the design note. Use this skill whenever the user asks for wall forms, formwork or falsework for a retaining wall; names plywood panels, studs, walers, form ties, strongbacks or kickers; asks to reproduce, rebuild, re-run, change or check a wall-form design or its IFC file; asks how fast a wall can be poured, what pressure fresh concrete puts on a form, or whether a concrete mix, a temperature or a placing rate is acceptable; or wants the same design on another wall or another pour. Use it even when the user says only 'the wall design' or 'the Caltrans wall spec'."
+description: "The spec for job-built wall forms (the falsework of a retaining wall stem pour) on a Caltrans wall, each rule with its source; one command that rebuilds a wall-form design from its project file (the IFC of the forms, the structural check, the figures and the design note); and the IFC spatial structure of the forms, which was the skill wall-form-buildings: the inner and outer forms in their own IFC buildings, and the kickers within 12 ft of a traffic lane on their own storey. Use this skill whenever the user asks for wall forms, formwork or falsework for a retaining wall; names plywood panels, studs, walers, form ties, strongbacks or kickers; asks to reproduce, rebuild, re-run, change or check a wall-form design or its IFC file; asks how fast a wall can be poured, what pressure fresh concrete puts on a form, or whether a concrete mix, a temperature or a placing rate is acceptable; wants the same design on another wall or another pour; says inner form, outer form, back form, front form, form side, IFC building, IFC floor or storey for wall forms, or kickers near a lane; imports, rebuilds or reorganises wall forms in an IFC model; or needs the two faces of a wall form apart for a schedule or a 4D model. Use it even when the user says only 'the wall design', 'the Caltrans wall spec' or 'wall-form buildings'."
 ---
 
 # Caltrans wall spec
 
-v0.2, 1 December 2026
+v1.0, 2 December 2026
 
-Wall forms hold the fresh concrete of a retaining wall stem until it can stand. Forms drawn without their loads, or a pressure quoted without its source, give the user a model and numbers that nobody can check, and a tall form that fails does so with people beside it. This skill holds the spec for job-built wall forms on a Caltrans retaining wall, each rule with its source, and the scripts that build a design of the forms for one pour of a wall in an IFC model.
+Wall forms hold the fresh concrete of a retaining wall stem until it can stand. Forms drawn without their loads, or a pressure quoted without its source, give the user a model and numbers that nobody can check, and a tall form that fails does so with people beside it. This skill holds the spec for job-built wall forms on a Caltrans retaining wall, each rule with its source, the scripts that build a design of the forms for one pour of a wall in an IFC model, and the method that places the forms in the IFC spatial structure.
 
-The skill holds the method. The specifics of one wall stay at the root of the repository, in the output's folder: its project file, `project.json`, and its design note, `README.md`. The project file names the source model and the output IFC, the elements of the wall, where the pour unit sits, the design values and the labels; `scripts/project.py` lists its keys. The root `README.md` says which designs the repository holds. Read a design note for a number. This skill does not repeat it.
+The skill holds the method. The specifics of one wall stay at the root of the repository, in the output's folder: its project file, `project.json`, and its design note, `README.md`. The project file names the source model and the output IFC, the elements of the wall, where the pour unit sits, the design values and the labels; `scripts/project.py` lists its keys. The root `README.md` says which designs the repository holds, and records the buildings, storeys and counts of the walls whose forms were split. Read a design note for a number. This skill does not repeat it. Keep the specifics of a wall in its project file, not in the scripts, so that the scripts serve any wall.
 
 ## Rebuild a design
 
@@ -39,7 +39,7 @@ python -I .claude/skills/caltrans-wall-spec/scripts/placing_rate.py --project FO
 
 It prints the pressure by ACI 347R-14, whether it stays within the design pressure, and the fastest rate that does. Without a project file, give `--height`. `--help` explains the chemistry coefficient Cc. Self-consolidating concrete and concrete pumped from the base put the full liquid head on the form, about 23.6 kPa for each metre of pour height, so job-built forms of this kind do not apply to them. Say so whenever the question comes near it.
 
-Typical placing values: a design pressure of 62 kPa, Cc 1.2, concrete at 15 deg C, placed at 1.2 m/h. They are `TYPICAL` in `scripts/design.py`, and a project file overrides them. For a project, look up the mix, the temperature and the placing rate, and recalculate the pressure with `placing_rate.py`. If the script does not cover the case, elaborate this skill and the script at the next run.
+The default placing values, `TYPICAL` in `scripts/design.py`, are the values of one worked design (the root `README.md` names it), not values from a standard: a design pressure of 62 kPa, Cc 1.2, concrete at 15 deg C, placed at 1.2 m/h. A project file overrides them. For a project, look up the mix, the temperature and the placing rate, put them in its project file, and recalculate the pressure with `placing_rate.py`.
 
 ## The spec
 
@@ -61,7 +61,7 @@ The sizes, spacings, ratings and assumptions of a design are in `design` of its 
 
 ## The rules behind the spec, and their sources
 
-"Read" means the document was opened on 30 November 2026. "Recalled" means the value was not read from its source that day. Confirm a recalled value at its source before anyone relies on it, and keep calling it recalled until then.
+"Read" means the document was opened on 30 November 2026. "Recalled" means the value was not read from its source that day. Confirm a recalled value at its source before anyone relies on it, and keep calling it recalled until then. Open a source before naming it as the rule: a value recalled from memory once carried the label of a Caltrans rule that is no longer there.
 
 - Pressure of fresh concrete on a wall: ACI 347R-14, Table 4.2.2.1b and eq. 4.2.2.1b(c), with the coefficients Cc and Cw of Tables 4.2.2.1a(b) and (c). The limits: slump of 175 mm or less, internal vibration no deeper than 1.2 m. Read.
 - Bracing of a wall form: wind not less than 0.72 kPa, and not less than 1.5 kN per metre of wall at the top of the form: ACI 347R-14, 4.2.3.1 and 4.2.3.3. Read. A design wind above that minimum is an assumption of the project.
@@ -69,13 +69,13 @@ The sizes, spacings, ratings and assumptions of a design are in `design` of its 
 - Plyform Class I section properties and stresses, and the equations for bending, rolling shear and deflection: APA Form V345. Read.
 - Timber: Caltrans bases falsework timber on the NDS, with a load duration factor of 1.25 for a load of about 7 days, shear by NDS 3.4.3, and posts by NDS 3.6 and 3.7: Caltrans Falsework Manual, chapter 5, sections 5-2.03 to 5-2.05, which names Standard Specifications 48-2.02B(3)(b). Read. The NDS 2018 design values in `design.py` are recalled.
 - A second, stricter check uses the fixed timber stresses of earlier Caltrans falsework specifications (bending 1,500 or 1,800 psi, shear 140 psi, compression perpendicular to grain 450 psi). Recalled. They are not today's requirement: present them as a cross-check and never as the Caltrans rule.
-- The user may call the forms falsework. Caltrans defines falsework as the temporary structures that support the permanent structure (Falsework Manual, 1-1.01, read); wall forms hold the fresh concrete instead. Use the user's word, and say "wall forms" once so that both are understood.
+- Caltrans defines falsework as the temporary structures that support the permanent structure (Falsework Manual, 1-1.01, read); wall forms hold the fresh concrete instead. When the user calls the forms falsework, use that word, and say "wall forms" once so that both are understood.
 
 ## Change the design
 
 1. Change the values in `design` of the project file: the placing conditions (`T_c`, `R`, `Cc`), the design pressure (`p_design`), the member sizes (`stud`, `waler`, `sb`, `kicker`, `pad`), the spacings, the sheets of the pour unit (`sheets_along`, `sheet_rows`, `back_sheet_rows`), the tie rows through both faces (`tie_rows`), the tie rating (`tie_swl`), the wind and the soil bearing (`q_soil`). With `"design_units": "in"`, the lengths listed in `IN_KEYS` of `scripts/design.py` are in inches.
 2. The counts of studs, walers, ties, strongbacks, cleats and hold-downs follow from the unit and the spacings, and the splices from the stock length (`stock_len_ft`). The labels of the figures in `figures_text` of the project file are written for the design, so correct the ones that name a changed size or spacing.
-3. Run `rebuild.py`. It stops with a message when the design pressure is below what ACI 347R-14 gives for the placing conditions, and it ends with exit code 1 when a ratio passes 1.00, when two components clash or when a component reaches into the concrete.
+3. Run `rebuild.py` after every change of geometry, because `check.py` finds clashes that the drawing does not show, such as a tie running a few millimetres into a waler. It stops with a message when the design pressure is below what ACI 347R-14 gives for the placing conditions, and it ends with exit code 1 when a ratio passes 1.00, when two components clash or when a component reaches into the concrete.
 4. Look at the section figure before reporting. The checks do not see a label that covers another, or a kicker that lands in the wrong place.
 5. Correct the line about the design in the root `README.md` when its numbers change. The design note rewrites itself.
 
@@ -90,25 +90,57 @@ The scripts build one pour unit on a straight stretch of wall. For another wall,
 
 A shorter pour of the same wall takes the same spacings with fewer rows, because the check is made for the tallest pour.
 
+## IFC spatial structure of the forms
+
+The two faces of a wall form go up at different times, so the model keeps them apart, for a schedule or a 4D model: one IFC building for each form, both under the wall's IFC site, each with the same storeys. The inner form is the form on the back face of the wall, on the heel side; the outer form is the form on the front face, the exposed face. Give both terms in each building's name, so that a reader who takes inner and outer the other way still sees which face is meant.
+
+### The structure
+
+Under the site that holds the wall's building:
+
+- A building for the inner form, named for the wall and the form, such as "Wall forms, inner form (back face, heel side)", with the storeys Sheathing, Studs and plates, Walers, Strongbacks, Form ties and hold-downs, and Kickers.
+- A building for the outer form, named the same way, "... outer form (front face, exposed)", with the same six storeys and a seventh, "Kickers within 12 ft of lane", followed by the lane's name.
+
+### Which form an element belongs to
+
+1. Take each element's world centre: its global placement applied to the centre of its local bounding box. A centre taken from the local box alone puts every element at the same place.
+2. Take its offset y from the wall's front face line, y > 0 behind the face.
+3. Take the stem mid-line as the mean offset of the form ties, in 2 m bins along the wall.
+4. An element behind the mid-line is in the inner form; in front of it, the outer form.
+5. Form ties and top spreaders go with the outer form, taken as the form set second, which closes the wall and takes the ties. This is a choice of the method, not a rule from a source; name it in the answer.
+
+### Kickers within 12 ft of a lane
+
+Caltrans's Standard Specifications require K-rail wherever falsework stands within 12 ft of the edge of a traffic lane; the skill k-rail gives the source and the K-rail itself. Take the kicker-storey parts whose box comes within 12 ft (3.658 m) of the lane's edge, or onto the lane, by the 8 world corners of each part's box, and move them to the storey "Kickers within 12 ft of lane", with the lane's name. Find the lane by its name in the model. The selection is part by part, so a kicker's foot can be on the new storey while some of its lacing stays on "Kickers".
+
+### Steps
+
+Run the scripts from the root of the repository.
+
+1. Export from the model, read only, an index of the form elements: for each element its GlobalId, name, storey, site, world centre and building.
+2. `python -I .claude/skills/caltrans-wall-spec/scripts/split_inner_outer.py INDEX.json FACE.npy SITE OUT.json` writes each element's side and storey. FACE.npy is the wall's front face line, rows [x, y, z, top, s], and SITE is the name of the site whose form building is split.
+3. In one change that one undo takes back, create the two buildings under the wall's site, give each its storeys, and move the elements to them, looking each up by its GlobalId. Adding an element to a storey moves it out of its old one. Stop if a building of that name already exists.
+4. For the kickers, export the 8 world corners of each kicker-storey part in the same way, save the lane's surface as an `.npz` of `verts` and `faces`, and run `python -I .claude/skills/caltrans-wall-spec/scripts/kickers_near_lane.py CORNERS.json LANE.npz 12 OUT.json`. Then, in one change, create the storey in the outer-form building and add those parts to it.
+5. Read back the element count of every storey of both buildings, and check that the old form building holds none.
+
+Leave the old form building, now empty, in place; deleting it is a separate change.
+
 ## What to say with a result
 
-- Give the status in these words or close to them: "This is a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction." Tall wall forms are temporary works that people stand beside, so the user has to know what the design is before using it.
+- Give the status in these words or close to them: "This is a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction." Tall wall forms are temporary works that people stand beside, so the user has to know what the design is before using it. This holds for every result on the forms, the IFC spatial structure included.
 - Name the assumptions that carry the result: the mix, the temperature and the placing rate; the wind; the soil bearing under the pads; the ground under the kickers.
 - Name what is not designed. The list is in the design note under "Not designed here".
 - Give the largest ratio with its check, and say when a capacity is an assumption or a supplier's rating and not a material strength.
+- For a split of the forms into buildings, name the face each of inner and outer means and the choice on ties and top spreaders.
 - For the IFC, follow the skills `ifc-layer-structure-type` (storeys and classes, which is how elements are turned off in the viewer) and `origin-point-ifc` (z values come from the model, not from the plans).
-
-## How an agent got it wrong
-
-On 30 November 2026 the agent that made the first design with this skill labelled the fixed timber stresses as the rule of Caltrans Standard Specifications 48-2.02B(3)(b), from memory. Only when it opened the Falsework Manual did it find that Caltrans bases falsework timber on the NDS. The check was right either way, but the label would have sent a reader to a rule that is no longer there. Open the source before naming it.
-
-The same day, the horizontal ties ran 5 mm into the walers of the battered face, because the waler pair had been centred on the face of the concrete and not on the tie. `check.py` found it; the drawing did not show it. Run the rebuild after every change of geometry.
-
-The same agent wrote the scripts for one wall of one model, with its file names, entity numbers and design values inside the scripts. On 1 December 2026 they were moved to the project file, so that the skill serves any wall. Keep the specifics of a wall in its project file.
 
 ## Check before answering
 
-Before handing over a result, check that `rebuild.py` ended with "every check passes", or that the answer says which check failed. Check that the answer carries the status, the assumptions and what is not designed; that each number comes from the design note or from the output of a script, not from memory; that a recalled source is still called recalled; and that `git status` shows the source model unchanged. A list of rules does not check the answer; this step does.
+Before handing over a design, check that `rebuild.py` ended with "every check passes", or that the answer says which check failed. Check that the answer carries the status, the assumptions and what is not designed; that each number comes from the design note or from the output of a script, not from memory; that a recalled source is still called recalled; and that `git status` shows the source model unchanged.
+
+Before reporting a split of the forms, check that both buildings sit under the wall's site, that the counts of the two buildings add up to the elements of the old building, that the old building is empty, and that the kicker storey holds the parts the script selected.
+
+A list of rules does not check the answer; this step does.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Select the kicker-storey parts that lie within a distance of a traffic lane, by the corners of each part's box.
-# Usage: python -I kickers_near_lane.py CORNERS.json LANE.npz FEET OUT.json
-#   CORNERS.json  exported from the model (SKILL.md, step 4): [globalId, name, building, [[x,y], ... 8 corners]]
+# Usage: python -I .claude/skills/caltrans-wall-spec/scripts/kickers_near_lane.py CORNERS.json LANE.npz FEET OUT.json
+#   CORNERS.json  exported from the model (SKILL.md, "IFC spatial structure of the forms", step 4): [globalId, name, building, [[x,y], ... 8 corners]]
 #   LANE.npz      the lane surface: arrays "verts" (n x 3, world) and "faces" (m x 3), e.g. from ifcopenshell.geom
 #   FEET          the distance in feet, e.g. 12
 #   OUT.json      list of globalIds within that distance of the lane, or on it
