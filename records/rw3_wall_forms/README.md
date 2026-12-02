@@ -166,8 +166,9 @@ Cc = 1.0: Type I, II or III cement, no retarder. Cc = 1.2: the same with a retar
 
 `merced_sr99_lexo_ifc43_rw3_wall_forms.ifc` is IFC 4.3 (IFC4X3_ADD2), in metres, in the frame of `merced_sr99_lexo_ifc43_preliminary_r2.ifc`, with the same IfcMapConversion. It was written as text by `forms.py` of the skill `caltrans-wall-spec`; no CAD program was involved.
 
-- The 1161 components are in one building, "Wall forms Retaining Wall 3 NB east (falsework)", in seven storeys that the IFC Structure panel of the cadwork BIM Viewer can turn off one by one: Sheathing, Studs and plates, Walers, Form ties and hold-downs, Strongbacks, Kickers, and Context RW3 pour unit.
-- The storey "Context RW3 pour unit" holds a copy of the stem and footing of this pour, so that the file reads on its own. Turn it off when the file is shown together with the source model.
+- The 1161 components are in the wall's building, "Retaining Wall 3 NB east", in a storey for each face of the wall, "Back face" and "Front face", each with the sub-storey "Pour 1". The IFC Structure panel of the cadwork BIM Viewer turns each face or pour off; the IFC Type panel turns each kind of component off by its class.
+- The form ties and top spreaders are with the front face, the form set second, which closes the wall. This is a choice of the method, not a rule from a source.
+- The building also holds a copy of the stem and footing of this pour, so that the file reads on its own. Turn them off with the IfcWall and IfcFooting lights of the IFC Type panel when the file is shown together with the source model.
 - Classes: the sheathing is IfcPlate (SHEET). Everything else is IfcMember: STUD for studs and cleats, PLATE for sole plates, MEMBER for walers, strongbacks and spreaders, BRACE for kickers and lacing, TIEBAR for ties and hold-downs, and USERDEFINED for pads (SILL PAD) and stakes (STAKE).
 - Each component carries the property set MER99_WallForm: component, size, material, spacing, the design pressure and wind, the governing demand/capacity ratio and its check, and the status.
 - Each GlobalId is derived from the component's place in the build, so a rebuild keeps the GlobalIds as long as the layout stays the same.
@@ -175,8 +176,8 @@ Cc = 1.0: Type I, II or III cement, no retarder. Cc = 1.2: the same with a retar
 Checks made on 30 November 2026:
 
 - No two components overlap by more than 1 mm, ties through sheathing aside, and no component reaches into the concrete of the stem or footing (`check.py` of the skill).
-- Every reference in the file points to an entity that exists, and the 1218 GlobalIds are unique.
-- A hidden Lexocad opened the file with its IFC importer without an error and registered 1,173 objects, the number of components and spatial elements in the file. The same test on `merced_sr99_lexo_ifc43_timber_falsework.ifc` gave the same behaviour. The file has not been looked at in the cadwork BIM Viewer or in an open Lexocad.
+- Every reference in the file points to an entity that exists, and the 1213 GlobalIds are unique.
+- A hidden Lexocad opened an earlier version of the file, with a building of seven storeys, with its IFC importer without an error and registered 1,173 objects, the number of components and spatial elements in that version. The version with the face storeys has not been opened in Lexocad. The same test on `merced_sr99_lexo_ifc43_timber_falsework.ifc` gave the same behaviour. The file has not been looked at in the cadwork BIM Viewer or in an open Lexocad.
 
 ## How to rebuild
 

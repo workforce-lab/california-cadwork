@@ -60,7 +60,7 @@ def rng(face, key):
     return (min(v), max(v))
 n_groups = len(F.GROUPS)
 n_psets = len({F.pset_key(e) for e in el})
-n_guids = len(el) + 6 + 3 * n_groups + 2 + 2 * n_psets     # project, site, building, 3 aggregations; per storey 3; context 2; per property set 2
+n_guids = len(el) + 6 + 4 * 2 + 1 + n_groups + 2 + 2 * n_psets   # project, site, building, 3 aggregations; per face its storey, its pour, their aggregation and the containment; the context containment; a material per kind; context 2; per property set 2
 
 # values for the format strings of the project file
 V = dict(ifc=IFC, src=SRC, length=zones["length"], Lu=Lu, Hf=Hf, O0=site["O"][0], O1=site["O"][1], O2=site["O"][2], tow0=tw0, tow1=tw1,
@@ -76,7 +76,7 @@ w("")
 w(NOTE["intro"].format(**V) + " "
   "The forms are built the standard job-built way. Plywood panels sit on studs and double walers, through ties hold the two faces together, "
   "and strongbacks with timber kickers hold the forms plumb. This folder holds the structural check and two figures. "
-  "The components are in `../%s`. The scripts that build all of it are in the skill `caltrans-wall-spec`, in `.claude/skills/`." % IFC)
+  "The components are in `%s`. The scripts that build all of it are in the skill `caltrans-wall-spec`, in `.claude/skills/`." % os.path.relpath(IFC, PRJ["output_dir"]).replace(os.sep, "/"))
 w("")
 w("Status: a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction.")
 w("")
@@ -230,10 +230,10 @@ w("## The IFC file")
 w("")
 w("`%s` is IFC 4.3 (IFC4X3_ADD2), in metres, in the frame of `%s`, with the same IfcMapConversion. It was written as text by `forms.py` of the skill `caltrans-wall-spec`; no CAD program was involved." % (IFC, SRC))
 w("")
-storeys = [v[0] for v in F.GROUPS.values()]
-w("- The %d components are in one building, \"%s\", in %s storeys that the IFC Structure panel of the cadwork BIM Viewer can turn off one by one: %s, and %s." % (
-    len(el), L_["building"], NUM[len(storeys)], ", ".join(storeys[:-1]), storeys[-1]))
-w("- The storey \"%s\" holds a copy of the stem and footing of this pour, so that the file reads on its own. Turn it off when the file is shown together with the source model." % L_["context_storey"])
+w("- The %d components are in the wall's building, \"%s\", in a storey for each face of the wall, \"%s\" and \"%s\", each with the sub-storey \"%s\". The IFC Structure panel of the cadwork BIM Viewer turns each face or pour off; the IFC Type panel turns each kind of component off by its class." % (
+    len(el), L_["building"], F.FACE_STOREY["back"], F.FACE_STOREY["front"], F.POUR_STOREY))
+w("- The form ties and top spreaders are with the front face, the form set second, which closes the wall. This is a choice of the method, not a rule from a source.")
+w("- The building also holds a copy of the stem and footing of this pour, so that the file reads on its own. Turn them off with the IfcWall and IfcFooting lights of the IFC Type panel when the file is shown together with the source model.")
 w("- Classes: the sheathing is IfcPlate (SHEET). Everything else is IfcMember: STUD for studs and cleats, PLATE for sole plates, MEMBER for walers, strongbacks and spreaders, BRACE for kickers and lacing, TIEBAR for ties and hold-downs, and USERDEFINED for pads (SILL PAD) and stakes (STAKE).")
 w("- Each component carries the property set %s: component, size, material, spacing, the design pressure and wind, the governing demand/capacity ratio and its check, and the status." % L_["pset"])
 w("- Each GlobalId is derived from the component's place in the build, so a rebuild keeps the GlobalIds as long as the layout stays the same.")

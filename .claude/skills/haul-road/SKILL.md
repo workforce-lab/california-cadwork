@@ -5,7 +5,7 @@ description: "How to lay out, model, build and cost a temporary haul road for co
 
 # Haul road
 
-v1.0, 2 December 2026
+v1.1, 2 December 2026
 
 A haul road is a temporary road that the contractor builds so that trucks and machines can reach the work: concrete mixer trucks, dump trucks, material handlers, flatbed trucks with panels, possibly a semi. It is formed by cut, by fill or by both, and taken out when the work is done. This skill gives the method to lay it out, model it and estimate its crew and cost, and the facts on surfacing, compaction and equipment with their sources. A number with no source is marked as a choice of the agent or as recalled.
 
@@ -116,8 +116,8 @@ A wage determination has an expiration date, so take the current rates from DIR 
 
 ## In the model
 
-- Make an IfcBuilding for the haul road, under the site, with one IfcBuildingStorey for construction access, and put the road's elements in that storey. Do not use an IfcRoad with an IfcRoadPart: Lexocad 31's IFC Structure pane lists sites, buildings and storeys, so a road in an IfcRoad does not show there, and the user cannot find it or make its storey active. Make one IfcPavement, one IfcEarthworksCut and one IfcEarthworksFill, and replace the terrain's geometry with the terrain less the cut. Keep each element's GlobalId: replace only its geometry.
-- Name the elements and find the terrain as skill ifc-element-naming says: the Object only, since the building and its storey hold the Work area. A model can hold more than one element of the same name, so find the terrain by GlobalId, or by Name and class together, before replacing its geometry.
+- Make an IfcBuilding for the haul road, under the site, and put the road's elements in its storeys: one storey for a road of one part, or one for each part, such as a stretch beside a wall and a stretch to the lane. Name the building and each storey for its place, as rule 4 of skill ifc-element-naming says: the building for where the road runs, such as "Haul road to Retaining Wall 3", and a storey for the stretch it holds, such as "Wall to gore", never for its use, such as "construction access". Do not use an IfcRoad with an IfcRoadPart: Lexocad 31's IFC Structure pane lists sites, buildings and storeys, so a road in an IfcRoad does not show there, and the user cannot find it or make its storey active. Make one IfcPavement, one IfcEarthworksCut and one IfcEarthworksFill, and replace the terrain's geometry with the terrain less the cut. Keep each element's GlobalId: replace only its geometry.
+- Name the elements and find the terrain as skill ifc-element-naming says: the Object only, "Pavement", "Cut" and "Fill", since the building and its storey hold the Work area. A Name such as "Haul road pavement" repeats the building's place. A model can hold more than one element of the same name, so find the terrain by GlobalId, or by Name and class together, before replacing its geometry.
 - Do the solids outside the authoring tool, with trimesh and manifold3d: the cut is terrain ∩ cut prism, the terrain is terrain − cut prism, and the fill is fill prism − terrain − pavement. `haul_road.py` writes them to `meshes_out` of the project file, in the temp folder, for the tool to read.
 
 ## Scripts
