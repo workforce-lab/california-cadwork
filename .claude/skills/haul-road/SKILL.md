@@ -5,7 +5,7 @@ description: "How to lay out, model and check a temporary haul road for construc
 
 # Haul road
 
-v0.5, 2 December 2026
+v0.6, 2 December 2026
 
 A haul road here is a temporary road that the contractor builds so that trucks and machines can reach the work beside a retaining wall: concrete mixer trucks, material handlers and flatbed trucks with wall panels, possibly a semi. It is formed by cut, by fill or by both. This skill gives the method that was worked out with the author on 1 December 2026, the author's corrections, and the facts on surfacing, compaction and equipment with their sources. A number with no source is marked as a choice of the agent or as recalled.
 
@@ -104,8 +104,8 @@ A wage determination has an expiration date, so take the current rates from DIR 
 
 ## In the model
 
-- Make an IfcRoad with an IfcRoadPart for construction access, under the site. Make one IfcPavement, one IfcEarthworksCut and one IfcEarthworksFill, and replace the terrain's geometry with the terrain less the cut. Keep each element's GlobalId: replace only its geometry.
-- Name them by AROW (skill arow): the Object only, since the IfcRoad and IfcRoadPart hold the Work area, for example "Haul road pavement", "Haul road cut" and "Haul road fill". The ground they cut is existing ground, an IfcGeographicElement of predefined type TERRAIN. A model can hold more than one element named "Existing ground", so find the terrain by GlobalId, or by Name and class together, before replacing its geometry.
+- Make an IfcBuilding for the haul road, under the site, with one IfcBuildingStorey for construction access, and put the road's elements in that storey. Do not use an IfcRoad with an IfcRoadPart: Lexocad 31's IFC Structure pane lists sites, buildings and storeys, so a road in an IfcRoad does not show there, and the user cannot find it or make its storey active. Make one IfcPavement, one IfcEarthworksCut and one IfcEarthworksFill, and replace the terrain's geometry with the terrain less the cut. Keep each element's GlobalId: replace only its geometry.
+- Name them by AROW (skill arow): the Object only, since the building and its storey hold the Work area, for example "Haul road pavement", "Haul road cut" and "Haul road fill". The ground they cut is existing ground, an IfcGeographicElement of predefined type TERRAIN. A model can hold more than one element named "Existing ground", so find the terrain by GlobalId, or by Name and class together, before replacing its geometry.
 - Do the solids outside the authoring tool, with trimesh and manifold3d: the cut is terrain ∩ cut prism, the terrain is terrain − cut prism, and the fill is fill prism − terrain − pavement. `haul_road.py` writes them to `meshes_out` of the project file, in the temp folder, for the tool to read.
 
 ## Scripts
