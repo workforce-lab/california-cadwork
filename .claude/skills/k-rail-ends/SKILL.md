@@ -73,7 +73,7 @@ A bridge barrier is not K-rail. It is the permanent barrier of a bridge, a vehic
 5. Build each end as one change that one undo takes back. Move existing sections and keep their GlobalIds; add sections as copies of a neighbouring section, so that they keep its stakes and property sets. A section's placement has its origin at the start of its base centre line, its z axis along the chord and its x axis across, horizontal.
 6. Model the crash cushion as an IfcImpactProtectionDevice with the predefined type CRASHCUSHION and a box of its envelope, named with the product, its MASH status and its envelope. Model a pad as an IfcEarthworksFill named "not designed".
 7. Read back every changed section and check: the joints between sections (about 51 mm), the clearance from the base to the lane edge, to a drop-off or edge barrier (2 ft), to kicker feet and to the haul road, and any element whose top lies above the K-rail base.
-8. Report what each end faces, the rule applied with its source and page, the changes made, what was read back, and what is not designed. Do not save the model unless the author says so.
+8. Report what each end faces, the rule applied with its source and page, the changes made, what was read back, and what is not designed.
 
 ## Check before answering
 

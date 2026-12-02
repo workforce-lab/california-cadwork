@@ -51,7 +51,7 @@ SECTIONS.json is a list of `[name, start, end]` per section; BARRIER.npy is the 
 
 - Export each section's name, start and end from the model: the start is the origin of its placement, and the end lies 6.045 m along its local z.
 - Colour each section from OUT.json in one change that one undo takes back.
-- Read one coloured section back before reporting. Colouring does not save the model; save only when the author asks.
+- Read one coloured section back before reporting. Colouring does not save the model.
 
 ## Check before answering
 
