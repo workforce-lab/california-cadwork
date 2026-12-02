@@ -38,7 +38,7 @@ Derived top width: half the base, 12 in, less the run of the lower slope, 10 in 
 - K-rail serves as a median barrier in a narrow median, and beside an excavation, with stakes that limit its movement: source 1.
 - At falsework, Caltrans's Standard Specifications require K-rail on both sides of a vehicle opening through the falsework, and wherever falsework stands within 12 ft of the edge of a traffic lane: source 3.
 - At a drop-off, such as the edge of a bridge deck, about 2 ft is kept clear from the K-rail to the drop-off. With less than 2 ft, the K-rail is attached to the deck: source 3.
-- An end that faces traffic takes a temporary crash cushion. The sloping terminal panel is no longer an accepted end: source 3.
+- An end that faces traffic takes a temporary crash cushion. The sloping terminal panel is no longer an accepted end: source 3. For the taper to 15 ft, the crash cushion where the taper falls short, and the 60 ft departure zone, each with its Caltrans source, see skill k-rail-ends.
 - Bridge Design Memo 13.1 lets projects advertised before 1 January 2027 keep using Temporary Railing (Type K): source 3.
 
 ## How K-rail behaves when hit

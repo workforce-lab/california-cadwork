@@ -5,7 +5,7 @@ description: "How to name and place IFC elements so that a person or an AI agent
 
 # IFC element naming
 
-v0.3, 1 December 2026
+v0.4, 1 December 2026
 
 A model's names are what an agent reasons on. When an element carries only a code, or a name that says the wrong thing, the agent guesses, and a guess built on that is wrong. On 1 December 2026 an agent took #389510, named "2009 NB to ramp 1 lower", for the ramp 1 lane: it was a drainage ditch strip in the gore, and the lane was #388978, named only "G38-01", of the same IFC class. The K-rail it laid stood in the ditch. This skill gives the rule that prevents that, from the AROW schema.
 
@@ -37,7 +37,7 @@ The author set how AROW is used here, on 1 December 2026:
 Two notes on this use:
 
 - Source 1 takes Resource narrower: only the material that is part of the object or gives it shape, because a field instruction serves one crew (p. 18). The original activity ontology it extends, OAR (Darwiche et al., 1988, as source 1 gives it), takes Resource as any resource: labor, equipment, material or information. The L/E/M Resource here is OAR's, which suits scheduling and costing crews.
-- For a road, no IFC element type tells the roadway, the shoulder and the gore apart (source 2): IfcPavement has only FLEXIBLE and RIGID, IfcCourse only layer types (PAVEMENT, CORE, FILTER and others), IfcKerb none. So within one IFC type the fields that separate them are the element's component and its Name, as the author said: "we have IFC component or attribute: name as fields to seperate between IFC Type". The spatial structure can carry the same split: IfcRoadPart has TRAFFICLANE, SHOULDER, HARDSHOULDER, SOFTSHOULDER, ROADSIDE and others, but no gore, so a gore is USERDEFINED with ObjectType "Gore". A sub-storey is a storey split into parts, in Lexocad a storey with composition type PARTIAL.
+- For a road, no IFC element type tells the roadway, the shoulder and the gore apart (source 2): IfcPavement has only FLEXIBLE and RIGID, IfcCourse only layer types (PAVEMENT, CORE, FILTER and others), IfcKerb none. So within one IFC type the Name separates them. The author said: "we have IFC component or attribute: name as fields to seperate between IFC Type" and "we only need one or the other"; this repository uses Name (skill arow). The spatial structure can carry the same split: IfcRoadPart has TRAFFICLANE, SHOULDER, HARDSHOULDER, SOFTSHOULDER, ROADSIDE and others, but no gore, so a gore is USERDEFINED with ObjectType "Gore". A sub-storey is a storey split into parts, in Lexocad a storey with composition type PARTIAL.
 
 The method finds an element by matching these values, so it can only find what is named by them. Three rules of source 1 carry over to every model:
 
@@ -48,7 +48,7 @@ The method finds an element by matching these values, so it can only find what i
 ## The rules
 
 1. **The class says what the element is.** Give each element the IFC class and predefined type that match it, not IfcBuildingElementProxy. In IFC 4.3 (source 2): IfcPavement (FLEXIBLE, RIGID) for a pavement, IfcEarthworksCut, IfcEarthworksFill (EMBANKMENT, SLOPEFILL, BACKFILL, SUBGRADE and others), IfcWall, IfcFooting, and so on. When no class fits, use the proxy with ObjectType set to what it is.
-2. **The Name says Object and Subgroup, in words.** Write the element first, then the subgroup: "Traffic lane, ramp 1", "Shoulder, ramp 1", "Drainage ditch, ramp 1 gore", "Wall footing, RW3 pour P12". A resource element names its resource and its object: "Wall form stud 2x6", "Rebar, wall footing". Use the same word for the same thing everywhere (rule of source 1, p. 43).
+2. **The Name says Object and Subgroup, in words, and nothing of the Work area.** Write the element, then the subgroup where one is needed: "Traffic lane", "Shoulder", "Drainage ditch", "Gore slope", "Wall footing, type A". The place (ramp 1, RW3, pour P12) is the Work area and belongs in the spatial structure (rule 4; skill arow). A resource element names its resource and its object: "Wall form stud 2x6", "Rebar, wall footing". Use the same word for the same thing everywhere (rule of source 1, p. 43).
 3. **Codes go in Tag, not in Name.** IfcElement's attribute Tag holds an identifier of the occurrence (source 2). Put a code such as G38-01 there, or after the words of the Name in parentheses, so that a reader and earlier notes can still find it. A code alone is not a name.
 4. **The spatial structure is the work area.** Site, then facility, then part or storey, as source 1's Building, Level and Zone. For a building: IfcBuilding and IfcBuildingStorey. For a road (source 2): IfcRoad and IfcRoadPart, with the predefined types TRAFFICLANE, SHOULDER, HARDSHOULDER, SOFTSHOULDER, CARRIAGEWAY, ROADSIDE, ROADSEGMENT, CENTRALRESERVE and others; a station range or a pour is an IfcZone or a construction zone. A storey named for an era or a use ("Northbound embank <unused>") does not tell where the element is.
 5. **Elements built at different times stay apart.** Put elements that go up at different times in different facilities or storeys, as the inner and outer wall forms are (skill wall-form-buildings).
