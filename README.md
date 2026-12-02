@@ -79,6 +79,27 @@ The skill `ifc-layer-structure-type` gives what the tests found; these are the f
   - 138 elements are bright magenta, where the file it replaced had 288.
   - The 25 elements of the file it replaced that are not in r2 were not in the Lexocad document either.
 
+### K-rail in r2
+
+The skill `k-rail` gives the facts of K-rail and the way it is modelled; these are the K-rail elements of this model.
+
+Facts measured on 26 November 2026 in `merced_sr99_lexo_ifc43_preliminary_r2.ifc`:
+
+- The round trip through Lexocad kept all 204 sections, each at its place, and the four elements kept their GlobalIds, so r2 needs no new K-rail. The elements are #300068 (103 sections), #303081 (98), #305944 (2) and #306023 (1), which were #92822, #288181, #287948 and #125987 in the file r2 replaced.
+- Three bodies are still mapped representations. The body of #306023, a single section, became one IfcExtrudedAreaSolid.
+- The IfcWallType K-rail still types the four elements, but it holds neither its property set nor its representation map. Each element carries the facts in the property set lx_K-rail instead.
+- The four elements are in building "Mainline SR 99", storey "Traffic control".
+- The elements that lie over the K-rail's top, named below, are now in other storeys: G16-02, G03-04, G11-03 and G13-01 in storey "Mainline SR 99 2026"; G39-01 and G40-01 in building "Embankment 2026", storeys "Southbound" and "Northbound"; and G03-16 in building "Bridge_2026", storey "Median" under storey "Falsework".
+
+Facts measured on 25 November 2026 in `merced_sr99_lexo_ifc43_preliminary.ifc`, the file that r2 replaced:
+
+- The file held four elements named "barrier type K", in two lines. In each line a box 10.56 m long meets a curved run end to end, with a gap of 0.09 m between them. One line is 636.98 m long and takes 104 sections, one in the box #125987 and 103 in the run #92822; each of its ends moves 1.524 m, the most that step 2 of the skill's laying allows. The other is 610.42 m long and takes 100 sections, 2 in #287948 and 98 in #288181.
+- The K-rail was laid with `python -I .claude/skills/k-rail/scripts/lay_k_rail.py merced_sr99_lexo_ifc43_preliminary.ifc --line 125987,92822 --line 287948,288181`, in pull request #15. The edit replaced 4 lines and added 1,262. A file rebuilt from a new Lexocad export needs the K-rail again: check that the four numbers still name the four elements "barrier type K", then run the same command. On 2 December 2026 the command, run from the root on a copy of the file as it stood after pull request #11, gave the same sections and the same counts of lines.
+- The 204 sections have no colour. The name "barrier type K test edit", which pull request #11 gave one element as a test, is gone.
+- The K-rail runs 4 to 7 m either side of the plans' ROUTE99 line, from station 21+31 to 27+55, in building "Retaining Wall 6 and 7 M", storey "Retaining wall".
+- At 109 of the 204 sections, other elements lie over the K-rail's top: elements of building "Mainline SR 99" (G16-02, G03-04, G11-03, G13-01, G39-01, G40-01) and of building "Bridge" (two deck slabs, G03-16), from 21+31 to 22+39 and from 24+48 to 26+75. So when the K-rail does not show in a viewer, look first at those two stretches.
+- No cadwork page found says whether the cadwork BIM Viewer draws mapped representations.
+
 ### Names in Lexocad
 
 The model is the Lexocad file merced.lxz. In Lexocad:
