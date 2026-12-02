@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: review-name-with-place-and-objecttype
+expected_outcome: |
+  The answer rejects the place in the Name because the Work area belongs to the spatial structure, says the Object is written once in Name and not again in ObjectType, says a storey named for a use is not a Work area and the elements should be moved to the storey of their place or the storey renamed, and says to keep the GlobalId and read the elements back after the edit.

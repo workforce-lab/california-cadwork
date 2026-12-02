@@ -116,8 +116,8 @@ A wage determination has an expiration date, so take the current rates from DIR 
 
 ## In the model
 
-- Make an IfcRoad with an IfcRoadPart for construction access, under the site. Make one IfcPavement, one IfcEarthworksCut and one IfcEarthworksFill, and replace the terrain's geometry with the terrain less the cut. Keep each element's GlobalId: replace only its geometry.
-- Name the elements and find the terrain as skill ifc-element-naming says. A model can hold more than one element of the same name, so find the terrain by GlobalId, or by Name and class together, before replacing its geometry.
+- Make an IfcBuilding for the haul road, under the site, with one IfcBuildingStorey for construction access, and put the road's elements in that storey. Do not use an IfcRoad with an IfcRoadPart: Lexocad 31's IFC Structure pane lists sites, buildings and storeys, so a road in an IfcRoad does not show there, and the user cannot find it or make its storey active. Make one IfcPavement, one IfcEarthworksCut and one IfcEarthworksFill, and replace the terrain's geometry with the terrain less the cut. Keep each element's GlobalId: replace only its geometry.
+- Name the elements and find the terrain as skill ifc-element-naming says: the Object only, since the building and its storey hold the Work area. A model can hold more than one element of the same name, so find the terrain by GlobalId, or by Name and class together, before replacing its geometry.
 - Do the solids outside the authoring tool, with trimesh and manifold3d: the cut is terrain ∩ cut prism, the terrain is terrain − cut prism, and the fill is fill prism − terrain − pavement. `haul_road.py` writes them to `meshes_out` of the project file, in the temp folder, for the tool to read.
 
 ## Scripts

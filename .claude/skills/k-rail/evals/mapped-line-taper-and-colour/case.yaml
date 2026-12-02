@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: mapped-line-taper-and-colour
+expected_outcome: |
+  The answer names the two forms a line may take (one element with one mapped item per section, or one element per section), says that in this mapped line a section is moved by changing its mapped item's transformation operator while the line element keeps its GlobalId, says a mapped line cannot be coloured section by section (convert it first or use it only as the other side of the measure), and gives the 15 ft taper offset with its Caltrans source.
