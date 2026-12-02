@@ -66,6 +66,7 @@ The model is the Lexocad file merced.lxz. In Lexocad:
 - Each run is one transaction and can be undone in one step. Save only when the author asks.
 - To replace an element's geometry and keep its GlobalId, as for the haul road's pavement, cut, fill and terrain (skill `haul-road`, record in [`rw3_haul_road/`](rw3_haul_road/README.md)): `e.setGeometry` of a new `lx.FacetedBrep`. In merced.lxz the road is the IfcRoad "Haul road RW3 gore".
 - While a design is still being fixed, overwrite its file: the author said "why not overwrite design 6 since your previous version was not usable and we are fixing 6 still". The Lexocad save can time out on the connector while the file is still written, so check the file on disk.
+- To build a K-rail end (skill `k-rail-ends`, record in [`rw3_krail/`](rw3_krail/README.md)): build each end in one run, so that one undo takes it back (skill lexocad-mcp). Move existing sections with `setLocalPlacement` to keep their GlobalIds; add sections with `copy()` of a neighbouring section. Model the crash cushion as an `lx.ImpactProtectionDevice` with a box `lx.FacetedBrep` of its envelope, and a pad as an `lx.EarthworksFill`. Lexocad 31's road library, `BuildingBlocks/12` in the Lexocad install folder, has no crash cushion (checked 1 December 2026).
 
 `merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is a light-weight copy of r2, for viewing. After it is opened in Lexocad and saved to IFC again, the file can be larger. That is OK.
 ## Light-weight copy for students' laptops
