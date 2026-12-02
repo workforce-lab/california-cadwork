@@ -21,6 +21,7 @@ Before writing or revising a skill, load Anthropic's skill-creator skill and fol
 The author set these rules on 1 December 2026, and on 2 December 2026 put the record folders in `records/`.
 
 - The main model, the one IFC file at the root of the repository, is its index. Its name changes as the model is revised, so the README and this file call it the main model and do not name it. Other IFC files go in `other_ifc/`. Other outputs, records made from a model such as a design note or a figure, go in `records/`. A record goes in the folder `records/`, in a folder named for its output, such as `records/rw3_wall_forms/` or `records/light/`.
+- Only light copies of IFC files go to this repository. Make the light copy of an export with the skill `ifc-lighter`, and push the light copy alone; the export it was made from stays off the repository.
 - Scripts go only in a skill, in its `scripts/` folder. A skill holds its `SKILL.md`, its scripts, and where needed `references/`, `assets/` and `tests/`. It holds no output.
 - A skill holds the general method, written so that it serves any project. The specifics of the MER99 corridor model, such as its file names, entity numbers and the design values of a worked design, stay with the outputs: in the root `README.md` or in the output's folder in `records/`. Anthropic's skill-creator says to "make the skill general and not super-narrow to specific examples".
 - A skill's version changes when its method or one of its rules changes. A fix of wording, an example, a typo or a moved fact keeps the version.
