@@ -23,7 +23,7 @@ A BIMster, the author's word, is the person who builds and reviews the BIM with 
 - Run `scripts/element_figures.py` on the IFC file of the model with the element IDs, in the order the figures are to be numbered. Each figure has a plan of the whole model with the element in red, a zoom with the neighbours that overlap it in colours and a legend of their names, and a 3D view with the height exaggerated.
 - Send each figure in its own message, captioned "Fig. N: Name (#id)", and list the figures in the reply text. The author said: "label your graphics so I can ref back what it is: label as in text here in the chat, just fig 1, fig 2, fig 3". The BIMster then answers by figure number.
 - Number the figures of one question from 1. Refer to them only by those numbers afterwards.
-- Label the neighbours with the names the BIMster sees now: pass `--names` with a JSON of GlobalId to current name, exported from the live model. Pass `--ref` with a line the BIMster knows, such as the face of the wall in work, so that the plan shows where the element is.
+- Label the neighbours with the names the BIMster sees now: pass `--names` with a JSON of GlobalId to current name, exported from the live model. Where a class change gave an element a new GlobalId, add its old GlobalId with the new name too, since the IFC file still holds the old one; otherwise the legend shows the old name. Pass `--ref` with a line the BIMster knows, such as the face of the wall in work, so that the plan shows where the element is.
 - Look at each figure before sending it. If the context hides the element or the labels pile up, fix the figure first.
 
 ```
