@@ -22,7 +22,9 @@
     <ProjectId> - SR-08 Goodson TF-ES.pdf    only with -Pdf (uses Microsoft Edge)
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File goodson-tfes.ps1 -XmlPath "C:\path\R99N-2.xml" -Pdf
+  From the root of the repository, with FILE.xml the P6 XML export, taken from the
+  repository or found where the user saved it:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/goodson-tfes/scripts/goodson-tfes.ps1 -XmlPath FILE.xml -Pdf
 #>
 [CmdletBinding()]
 param(
