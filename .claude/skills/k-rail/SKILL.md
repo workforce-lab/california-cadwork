@@ -9,7 +9,7 @@ v1.1, 2 December 2026
 
 K-rail is the common name for Temporary Railing (Type K) of Caltrans, the California Department of Transportation: precast concrete sections of the New Jersey safety shape, joined end to end by a pin through steel loops. A temporary barrier drawn as a plain box, a run that stops with a bare end, or a K-rail number given without its source leaves the user a model that cannot be checked or is unsafe. This skill gives each fact with its source and the method for modelling K-rail, building its ends and checking the lanes beside it. The record of the K-rail in a project's model stays at the root of the repository, with the model.
 
-Give every end design and every lane-width result the status line of skill caltrans-wall-spec: a preliminary design for teaching, not checked or sealed by a registered engineer, not for construction.
+Give every end design and every lane-width result its status: "This is a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction."
 
 ## Facts and their sources
 

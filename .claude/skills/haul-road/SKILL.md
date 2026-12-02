@@ -11,7 +11,7 @@ A haul road is a temporary road that the contractor builds so that trucks and ma
 
 The skill holds the method. The specifics of one road stay in the road's folder in `records/` at the root of the repository: its project file, `project.json`, the inputs of the scripts, and its record, `README.md`. `scripts/haul_project.py` lists the keys of a project file.
 
-Give the status of the design with the result: "This is a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction." The sentence is the same as in skill caltrans-wall-spec; it stands here too because a test run that could not read that skill left the status out.
+Give the status of the design with the result: "This is a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction."
 
 ## Inputs of a layout
 
@@ -116,7 +116,7 @@ A wage determination has an expiration date, so take the current rates from DIR 
 
 ## In the model
 
-- Make an IfcBuilding for the haul road, under the site, and put the road's elements in its storeys: one storey for a road of one part, or one for each part, such as a stretch beside a wall and a stretch to the lane. Name the building and each storey for its place, as rule 4 of skill ifc-element-naming says: the building for where the road runs, such as "Haul road to Retaining Wall 3", and a storey for the stretch it holds, such as "Wall to gore", never for its use, such as "construction access". Do not use an IfcRoad with an IfcRoadPart: Lexocad 31's IFC Structure pane lists sites, buildings and storeys, so a road in an IfcRoad does not show there, and the user cannot find it or make its storey active. Make one IfcPavement, one IfcEarthworksCut and one IfcEarthworksFill, and replace the terrain's geometry with the terrain less the cut. Keep each element's GlobalId: replace only its geometry.
+- Make an IfcBuilding for the haul road, under the site, and put the road's elements in its storeys: one storey for a road of one part, or one for each part, such as a stretch beside a wall and a stretch to the lane. Name the building and each storey for its place, as rule 4 of skill ifc-element-naming says: the building for where the road runs, such as "Haul road to Retaining Wall 3", and a storey for the stretch it holds, such as "Wall to gore", never for its use, such as "construction access". Do not use an IfcRoad with an IfcRoadPart (skill ifc-element-naming, rule 3). Make one IfcPavement, one IfcEarthworksCut and one IfcEarthworksFill, and replace the terrain's geometry with the terrain less the cut. Keep each element's GlobalId: replace only its geometry.
 - Name the elements and find the terrain as skill ifc-element-naming says: the Object only, "Pavement", "Cut" and "Fill", since the building and its storey hold the Work area. A Name such as "Haul road pavement" repeats the building's place. A model can hold more than one element of the same name, so find the terrain by GlobalId, or by Name and class together, before replacing its geometry.
 - Do the solids outside the authoring tool, with trimesh and manifold3d: the cut is terrain ∩ cut prism, the terrain is terrain − cut prism, and the fill is fill prism − terrain − pavement. `haul_road.py` writes them to `meshes_out` of the project file, in the temp folder, for the tool to read.
 
