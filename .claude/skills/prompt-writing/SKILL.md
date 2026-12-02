@@ -7,8 +7,6 @@ description: "Use when writing a prompt for an AI agent: the prompt that starts 
 
 v0.5, 21 November 2026
 
-This copy of prompt-writing v0.5 of workforce-lab/cife-research-method-skills writes "the user" where that skill writes "the author".
-
 This skill names the standard for a prompt to an AI agent and the rules that follow from it. It cites the standard and does not repeat it.
 
 ## What a prompt holds

@@ -7,7 +7,7 @@ description: "Rules for a reply taken from Robert B. Brandom's Making It Explici
 
 v0.1, 2 December 2026
 
-Adapted from making-it-explicit v0.1 of workforce-lab/cife-research-method-skills, 24 November 2026, on its branch making-it-explicit-v0.1. That skill is written for work with an author or a lab director; this one is written for work with the user, the person the agent works with in the chat.
+This skill is written for work with the user, the person the agent works with in the chat.
 
 This skill takes its rules for a reply from Robert B. Brandom's Making It Explicit: Reasoning, Representing, and Discursive Commitment (1994). In Brandom's account, to assert a claim is to undertake a commitment: the speaker becomes responsible for showing entitlement to it with reasons, and licenses others to rely on it. The content of a claim is its inferential role: what it follows from, what follows from it, and what it rules out. The parties to a conversation keep score of one another's commitments and entitlements. Logical vocabulary, such as "if ... then" and "so," makes explicit an inference that was only implicit in practice, so that it can be stated, challenged and defended.
 
