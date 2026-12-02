@@ -65,6 +65,18 @@ On the 1950 mainline and its bridges, the elements named "Sidewalk" were the roa
 
 The case in skill bim-navigation, "How an agent got lost", was in design6 on 1 December 2026 (pull request 41). The author's screenshot showed IfcPavement "Sidewalk" in Site (1) / Mainline SR 99 / Mainline SR 99 1950. The agent took IfcCivilElement "G30-01" in Embankment 1950 / Northbound embank \<unused\> for the missing lane. The lane was IfcPavement "Sidewalk" with IfcEarthworksFill "Side slope" in Site (1) / Mainline SR 99 / Mainline SR 99 2026.
 
+### working-with-a-bimster
+
+The skill `working-with-a-bimster` gives the form of a figure post; this is the post of this model that set that form, on 2 December 2026:
+
+```
+**Fig. 2:** G03-18 (#310235), and the other 11 boxes of G03
+- A: none set; it belongs in the P6 schedule, which is not open
+- R: none set; it belongs in the estimate, which is not open
+- O: Falsework, envelope; IfcCivilElement
+- W: Bridge_2026 / Falsework / Northbound, Southbound and Median
+```
+
 ### Wall-form buildings of RW3, 1 December 2026
 
 The skill `wall-form-buildings` gives the method; these are the buildings and counts of RW3, made in merced.lxz.

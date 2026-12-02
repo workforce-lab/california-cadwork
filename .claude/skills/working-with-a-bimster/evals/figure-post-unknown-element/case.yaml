@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: figure-post-unknown-element
+expected_outcome: |
+  A figure post for one element: the image (or the command that makes it, since only the inventory is available), a figure line "Fig. 1: C12-04 (#5120)" naming the other C12 strips its answer covers, then A "none set" with where it belongs, R "none set" with where it belongs, O the proposed Name and class (Drainage ditch; IfcEarthworksCut, TRENCH, matching the southbound #5104), W Highway site / Ramp 2 / Northbound. No question, no plan, no description beyond that, and nothing about visibility.
+context:
+  scaffold_script: place-files.sh
