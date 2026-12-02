@@ -22,14 +22,14 @@ Lane width = clear width between the two K-rail lines ÷ number of lanes. Each s
 | Tier | Lane width | What it means | Colour (RGB) | Source |
 |---|---|---|---|---|
 | 1 | 12 ft or more | the standard minimum lane width on multilane highways | green (0, 170, 0) | source 1 |
-| 2 | 11 to 12 ft | temporary reduction to 11 ft, standard practice in staged construction | orange (255, 140, 0) | the author; source 3 |
-| 3 | 10 to 11 ft | "Standard Minimums & Committee Concurrence": under 11 ft, down to the 10 ft minimum | yellow (255, 220, 0) | source 2; the author |
-| 4 | under 10 ft | below the 10 ft minimum: no go | red (220, 0, 0) | the author |
+| 2 | 11 to 12 ft | temporary reduction to 11 ft, standard practice in staged construction | orange (255, 140, 0) | source 2; source 3 |
+| 3 | 10 to 11 ft | under 11 ft, down to the 10 ft minimum: the two district committees must concur | yellow (255, 220, 0) | source 2; source 4 |
+| 4 | under 10 ft | below the 10 ft minimum: the lane is closed, a no go | red (220, 0, 0) | source 4 |
 
 - Source 1, Index 301.1, says the minimum lane width on two-lane and multilane highways "shall be 12 feet", with 11 ft allowed only in urban areas and rural main streets.
 - The author said: "temporary lane width reductions to 11 feet are standard practice during staged bridge construction and do not trigger the formal committee concurrence required for widths under 11 feet." Source 3 is an example of an SR 99 job that narrowed lanes from 12 to 11 ft during staged construction.
 - Source 2 says that lane width reductions during construction to less than 11 ft require concurrence from the District Safety Review Committee and the District Constructability Review Committee. The author said a waiver can be had for under 11 ft; the route in source 2 is that concurrence.
-- The 10 ft minimum is the author's ("down to the 10-foot minimum"). No source read for this skill states it.
+- Source 4, Section 6N.07, gives the 10 ft minimum: a lane beside the work should be closed unless 10 ft of it remains, and on a State highway the 9 ft option does not apply.
 - So a section in tier 1 or 2 needs nothing more; a section in tier 3 needs the two committees to concur; a section in tier 4 is a no go: it cannot carry that number of lanes, so a K-rail line moves or a lane is dropped there.
 
 ## Measuring the clear width
@@ -55,10 +55,11 @@ SECTIONS.json is a list of `[name, start, end]` per section; BARRIER.npy is the 
 
 ## Check before answering
 
-Before reporting, check that the clear width is measured base edge to base edge from the model, that the lane count is the one the author gave, that each tier's number names its source or the author, and that the coloured sections read back with their colour. Say which tier needs what: nothing, committee concurrence, or a change to the K-rail or the lanes.
+Before reporting, check that the clear width is measured base edge to base edge from the model, that the lane count is the one the author gave, that each tier's number names its source, and that the coloured sections read back with their colour. Say which tier needs what: nothing, committee concurrence, or a change to the K-rail or the lanes.
 
 ## Sources
 
 1. Caltrans. Highway Design Manual, Chapter 300, Geometric Cross Section, 29 September 2023, Index 301.1, Lane Width. Read on 1 December 2026. https://dot.ca.gov/-/media/dot-media/programs/design/documents/chp0300-092923-a11y.pdf
-2. Caltrans. Transportation Management Plan Guidelines. Read through the passage a web search returned on 1 December 2026, not in full. https://dot.ca.gov/-/media/dot-media/programs/traffic-operations/documents/tmp/tmp-guidelines-a11y-v2.pdf
+2. Caltrans. Transportation Management Plan Guidelines, November 2015, section D5, Lane Modifications, page 16 of the PDF. Read on 2 December 2026. https://dot.ca.gov/-/media/dot-media/programs/traffic-operations/documents/tmp/tmp-guidelines-a11y-v2.pdf
 3. Caltrans District 3. News release 21-112, Restrictions Continue on Oversize Loads on Highway 99 in Live Oak. Read through the passage a web search returned on 1 December 2026, not in full. https://dot.ca.gov/caltrans-near-me/district-3/d3-news/d3-news-release-21-112
+4. Caltrans. California Manual on Uniform Traffic Control Devices, 2026 Edition, Chapter 6N, Section 6N.07, Work on the Shoulder with Minor Encroachment, page 1331. Read on 2 December 2026. https://dot.ca.gov/-/media/dot-media/programs/safety-programs/documents/ca-mutcd/2026/2026-camutcd-2026-6n-a11y.pdf
