@@ -107,7 +107,6 @@ A wage determination has an expiration date, so take the current rates from DIR 
 - Make an IfcRoad with an IfcRoadPart for construction access, under the site. Make one IfcPavement, one IfcEarthworksCut and one IfcEarthworksFill, and replace the terrain's geometry with the terrain less the cut. Keep each element's GlobalId: replace only its geometry.
 - Name them by AROW (skill arow): the Object only, since the IfcRoad and IfcRoadPart hold the Work area, for example "Haul road pavement", "Haul road cut" and "Haul road fill". The ground they cut is existing ground, an IfcGeographicElement of predefined type TERRAIN. A model can hold more than one element named "Existing ground", so find the terrain by GlobalId, or by Name and class together, before replacing its geometry.
 - Do the solids outside the authoring tool, with trimesh and manifold3d: the cut is terrain ∩ cut prism, the terrain is terrain − cut prism, and the fill is fill prism − terrain − pavement. `haul_road.py` writes them to `meshes_out` of the project file, in the temp folder, for the tool to read.
-- Save the model only when the author asks.
 
 ## Scripts
 

@@ -44,7 +44,7 @@ The scripts are in `scripts/`. Run them from the root of the repository.
 4. For the kickers, export the 8 world corners of each kicker-storey part in the same way, save the lane's surface as an `.npz` of `verts` and `faces`, and run `python -I .claude/skills/wall-form-buildings/scripts/kickers_near_lane.py CORNERS.json LANE.npz 12 OUT.json`. Then, in one change, create the storey in the outer-form building and add those parts to it.
 5. Read back the element count of every storey of both buildings, and check that the old form building holds none.
 
-The old, empty form buildings are left in place; deleting them is the author's decision. Save only when the author asks.
+The old, empty form buildings are left in place; deleting them is the author's decision.
 
 ## Check before answering
 
