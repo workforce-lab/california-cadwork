@@ -68,5 +68,5 @@ All in `scripts/`, all text statements, none changes its input file:
 - `triangulate.py IN.ifc OUT.ifc`: the lossless rewrite to IfcTriangulatedFaceSet.
 - `round_coords.py IN.ifc OUT.ifc [DECIMALS]`: rounds IfcCartesianPoint and point-list coordinates; 4 decimals is 0.1 mm in a file in metres.
 - `decimate_mesh.py IN.ifc OUT.ifc FACESET TARGET`: reduces one triangle face set to about TARGET triangles. It needs numpy.
-- `pole_ball.py IN.ifc OUT.ifc TREE HAWK`: replaces the meshes of the tree and the hawk, given by their element entity numbers, with a pole of radius 0.15 m from the tree's base to the ball, and a ball of radius up to 0.6 m at the hawk's centre. Run it first, before `round_coords.py` and `triangulate.py`.
+- `pole_ball.py IN.ifc OUT.ifc TREE HAWK`: replaces the tree and the hawk, given by their element entity numbers, with a pole of radius 0.15 m from the tree's base up to the ball, and a ball of radius 0.6 m at the hawk's centre. When the hawk is an aggregate of parts, the ball goes on the hawk and the parts keep their GlobalIds without shapes. It removes the geometry the edit leaves unused. Run it first, before `round_coords.py` and `triangulate.py`.
 - `check.py SOURCE.ifc LIGHT.ifc`: missing references, GlobalIds and classes.
