@@ -18,6 +18,28 @@ Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them t
 
 The 264 elements with no confirmed IFC 4.3 class yet carry the property set lx_MER99_Conversion, whose property Status~1 reads "question" and whose property Question states the open question. Of these, 136 are bright magenta.
 
+### Names of ramp 1 by AROW, 1 December 2026
+
+The skill `arow` gave these names to the elements of ramp 1. The Name holds the Object, the old name stays in Tag, and the storey holds the Work area. In r2 on main the elements still carry their old Names (checked on 1 December 2026).
+
+| Element | Old Name | Name | Tag | Building / storey |
+|---|---|---|---|---|
+| #388978 | G38-01 | Traffic lane | G38-01 | Embankment 1950 / Ramp 1 |
+| #389860 | G46-01 | Shoulder | G46-01 | Embankment 1950 / Ramp 1 |
+| #390279 | G44-01 | Side slope | G44-01 | Embankment 1950 / Ramp 1 |
+| #389510 | 2009 NB to ramp 1 lower | Drainage ditch | 2009 NB to ramp 1 lower | Embankment 1950 / Ramp 1 |
+| #393069 | 2009 NB to ramp 1 | Gore slope | 2009 NB to ramp 1 | Embankment 1950 / Northbound embank <unused> |
+
+Before this, an agent took the drainage ditch for the lane, because the lane was named only G38-01, the ditch's name said "ramp 1", and all four shared one IFC class and one component. Lexocad exports the component as the IFC ObjectType: r2 shows ObjectType "New component 5350" on these elements. Their component and their ObjectType are left as they were. The storey of the gore slope, "Northbound embank <unused>", names a use and not a place, so it is not a Work area (rule 4 of the skill `arow`); that is open.
+
+### Names in Lexocad
+
+The model is the Lexocad file merced.lxz. In Lexocad:
+
+- Name: `e.setUserName(Base.String(name))`. Tag: `e.setTag(text)`.
+- Do not change the component to name an element. If a component must change for another reason: `lx.setNewComponentByColorAndName(colour, Base.String(name), e)` finds the component by its cadwork colour, so a colour already in use puts the element on that component; and `e.getComponentType().setName(name)` renames a shared component for every element on it.
+- Each run is one transaction and can be undone in one step. Save only when the author asks.
+
 ## Light-weight copy for students' laptops
 
 `merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is `merced_sr99_lexo_ifc43_preliminary_r2.ifc` with two changes, made on 1 December 2026 by editing text lines, with no IFC library:
