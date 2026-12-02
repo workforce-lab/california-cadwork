@@ -10,6 +10,8 @@ A P6 XML file will be added with a TFES report -- for now ask the user to provid
 
 The skill `goodson-tfes` in `.claude/skills/` makes the TFES report (P6 report SR-08 Goodson Schedule Report - Sort by TF, ES) from the user's P6 XML file, as HTML, PDF and CSV. Then cpm-float-blocks has the reasoning skill on the goodson TFES report.
 
+The test data of `goodson-tfes`, `.claude/skills/goodson-tfes/tests/R99N-2_P6_SR-08.csv`, is P6's own SR-08 output for project R99N-2 (RT 99 MERCED, 161 activities), run on 28 November 2026. The script run on `R99N-2.xml` of the same day matched it on 160 of 161 activities. The one difference, S1P1R1000, was a stale float: P6 showed 110 days, its float on the "1RN … hawk" calendar it used to have, and the script gave 198 days, its float on its current "1 - Normal workweek" calendar.
+
 A HeavyBid file will be added with applied resources and production -- fornow, ask the user to provide their csv files, if they don't have one then advise them to obtain a HeavyBid license from HCSS and point them to the HCSS website.
 
 Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them there, and `AGENTS.md` points ChatGPT's Codex to them.

@@ -39,7 +39,7 @@ python -I .claude/skills/caltrans-wall-spec/scripts/placing_rate.py --project FO
 
 It prints the pressure by ACI 347R-14, whether it stays within the design pressure, and the fastest rate that does. Without a project file, give `--height`. `--help` explains the chemistry coefficient Cc. Self-consolidating concrete and concrete pumped from the base put the full liquid head on the form, about 23.6 kPa for each metre of pour height, so job-built forms of this kind do not apply to them. Say so whenever the question comes near it.
 
-The default placing values, `TYPICAL` in `scripts/design.py`, are the values of one worked design (the root `README.md` names it), not values from a standard: a design pressure of 62 kPa, Cc 1.2, concrete at 15 deg C, placed at 1.2 m/h. A project file overrides them. For a project, look up the mix, the temperature and the placing rate, put them in its project file, and recalculate the pressure with `placing_rate.py`.
+The default placing values, `TYPICAL` in `scripts/design.py`, are the values of one worked design, not values from a standard; the root `README.md` names the design and gives the values. A project file overrides them. For a project, look up the mix, the temperature and the placing rate, put them in its project file, and recalculate the pressure with `placing_rate.py`.
 
 ## The spec
 

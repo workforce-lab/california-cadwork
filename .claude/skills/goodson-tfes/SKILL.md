@@ -74,7 +74,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/goodson-tfes/
 
 It lists every cell and row-order difference and exits 0 when they're identical.
 
-**Why a float can differ from P6:** P6 doesn't recalculate float until the schedule is run again. If an activity's calendar, duration or logic changed after the last F9, P6 still prints the old float. This skill prints the float for the current data, which is what P6 will show after the next F9. Example: in R99N-2, S1P1R1000 showed 110 days in P6, exactly its float on the "1RN … hawk" calendar it used to have. On its current "1 - Normal workweek" calendar the float is 198. If one or two activities differ and the rest match, a stale schedule is the likely cause.
+**Why a float can differ from P6:** P6 doesn't recalculate float until the schedule is run again. If an activity's calendar, duration or logic changed after the last F9, P6 still prints the old float. This skill prints the float for the current data, which is what P6 will show after the next F9. For example, an activity moved to a calendar with more work days after the last F9 keeps its old, smaller float in P6, while this skill gives the float on its current calendar. Check whether P6's number equals the activity's float on its old calendar or with its old duration. If one or two activities differ and the rest match, a stale schedule is the likely cause.
 
 ## Rules the script follows (verified against P6 25.12)
 
@@ -94,6 +94,6 @@ If one of these shows up and the numbers look off, run the P6 comparison above.
 
 ## Test data
 
-`tests/R99N-2_P6_SR-08.csv` is P6's own SR-08 output for project R99N-2 (RT 99 MERCED, 161 activities), run on 28-Nov-26. Running the script on `R99N-2.xml` from the same day matches it on 160 of 161 activities. The one difference is the stale S1P1R1000 float explained above.
+`tests/` holds P6's own SR-08 output for one project, for checking the script against P6 with `compare-to-p6.ps1`. The root `README.md` of the repository names the project and gives the result of the check.
 
 `assets/SR-08 Goodson Schedule Report - Sort by TF, ES.erp` is the original P6 report definition. Import it into another P6 database with Tools → Reports → Reports → right-click → Import.
