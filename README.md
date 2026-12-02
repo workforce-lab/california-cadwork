@@ -179,6 +179,22 @@ The model is the Lexocad file merced.lxz. In Lexocad:
   - `e.getBoundingBox()` is in the geometry's own frame; `Topo.ShapeTool.getBoundingBox(e.getShape())` is in world coordinates.
 
 `merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is a light-weight copy of r2, for viewing. After it is opened in Lexocad and saved to IFC again, the file can be larger. That is OK.
+
+## Bridge barrier
+
+The skill `k-rail` covers temporary barrier, including K-rail that stands on a bridge deck. A bridge barrier is not K-rail: it is the permanent barrier of a bridge, a vehicular barrier railing, whose primary function is "to retain and redirect errant vehicles" (Highway Design Manual, Chapter 200, Index 208.10(1)(a), page 200-42). For general use next to traffic, Chapter 200 lists concrete barriers such as Type 836 and Type 842, TL-4 systems that satisfy MASH 2016 (Index 208.10(3)(a), page 200-43).
+
+- Put a bridge barrier on every deck edge that a vehicle can drive off. Where the two directions of a divided highway cross on two decks that stand apart over an open median, each deck takes a bridge barrier on both edges, the median edge included.
+- Chapter 200 says that a bridge median 36 ft wide or less on a multilane divided highway should be decked (Index 208.3, page 200-41). An open median narrower than that, on an existing bridge, is a condition to model, not a design to copy.
+- Where the bridge's own barrier is not in the model, add a generic, permanent barrier along the deck edge as a simplified envelope with as few points as will show it. Name it as simplified and not a detail of the bridge, and put it in the spatial structure of its bridge, such as a storey of the bridge's building.
+- A temporary barrier on a bridge deck is not the bridge barrier, and no temporary barrier is reported as one. Before reporting the barriers on a bridge, check that each deck edge a vehicle can drive off has a permanent bridge barrier.
+- The ends of a bridge barrier need a treatment of their own. No source read so far gives the rule. The Traffic Safety Systems Manual treats the ends of bridge railings under structure approaches; read that part before designing the end of a bridge barrier, and add the rule here with its page.
+
+Sources:
+
+- Caltrans. Highway Design Manual, Chapter 200, edition of July 2, 2018 with the changes of March 20, 2020, Index 208.3 and Index 208.10. Read in its text on 2 December 2026. https://dot.ca.gov/-/media/dot-media/programs/design/documents/chp0200-032020.pdf. The current Chapter 200, of September 29, 2023 (chp0200-092923-a11y.pdf), was not read; its manual change transmittal shows that it added MASH 2016 bridge rails and deleted Concrete Barrier Type 80 and Type 80SW.
+- Caltrans. Traffic Safety Systems Manual, April 2025. https://dot.ca.gov/-/media/dot-media/programs/safety-programs/documents/safety-devices/20250404-tssm-a11y.pdf
+
 ## Light-weight copy for students' laptops
 
 `merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is `merced_sr99_lexo_ifc43_preliminary_r2.ifc` with two changes, made on 1 December 2026 by editing text lines, with no IFC library:
