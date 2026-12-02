@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: placing-rate-hot-day
+expected_outcome: |
+  The answer runs placing_rate.py with the RW3 project file at 25 C, Cc 1.4 and 2 m/h, reports 63.9 kPa against the 62 kPa design pressure (not OK), gives the fastest rate of 1.75 m/h, warns about self-consolidating concrete and pumping from the base, and carries the status line.

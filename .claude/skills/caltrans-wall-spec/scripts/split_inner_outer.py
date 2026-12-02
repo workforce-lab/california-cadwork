@@ -1,6 +1,6 @@
 # Assign each wall-form element to the inner form (back face) or the outer form (front face).
-# Usage: python -I split_inner_outer.py INDEX.json FACE.npy SITE OUT.json
-#   INDEX.json  exported from the model (SKILL.md, step 1): [globalId, name, storey, site, [x,y,z] world centre, building]
+# Usage: python -I .claude/skills/caltrans-wall-spec/scripts/split_inner_outer.py INDEX.json FACE.npy SITE OUT.json
+#   INDEX.json  exported from the model (SKILL.md, "IFC spatial structure of the forms", step 1): [globalId, name, storey, site, [x,y,z] world centre, building]
 #   FACE.npy    the wall's front (exposed) face line, rows [x, y, z, top, s]
 #   SITE        the name of the site whose form building is split
 #   OUT.json    {globalId: [side, storey]}, side "inner" or "outer"
