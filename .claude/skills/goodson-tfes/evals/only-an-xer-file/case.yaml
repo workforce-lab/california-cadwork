@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: only-an-xer-file
+expected_outcome: |
+  The answer says the script reads only a P6 XML export, not XER, and asks for an XML export from P6 by File, Export, Primavera P6 (XML), and does not try to convert the XER or make up the report.
