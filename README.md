@@ -47,7 +47,7 @@ The facts below were found on 25 November 2026 in `merced_sr99_lexo_ifc43_prelim
 
 ### Names of ramp 1 by AROW, 1 December 2026
 
-The skill `arow` gave these names to the elements of ramp 1. The Name holds the Object, the old name stays in Tag, and the storey holds the Work area. In r2 on main the elements still carry their old Names (checked on 1 December 2026).
+The skill `arow`, now part of `ifc-element-naming`, gave these names to the elements of ramp 1. The Name holds the Object, the old name stays in Tag, and the storey holds the Work area. In r2 on main the elements still carry their old Names (checked on 1 December 2026).
 
 | Element | Old Name | Name | Tag | Building / storey |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ The skill `arow` gave these names to the elements of ramp 1. The Name holds the 
 | #389510 | 2009 NB to ramp 1 lower | Drainage ditch | 2009 NB to ramp 1 lower | Embankment 1950 / Ramp 1 |
 | #393069 | 2009 NB to ramp 1 | Gore slope | 2009 NB to ramp 1 | Embankment 1950 / Northbound embank <unused> |
 
-Before this, an agent took the drainage ditch for the lane, because the lane was named only G38-01, the ditch's name said "ramp 1", and all four shared one IFC class and one component. Lexocad exports the component as the IFC ObjectType: r2 shows ObjectType "New component 5350" on these elements. Their component and their ObjectType are left as they were. The storey of the gore slope, "Northbound embank <unused>", names a use and not a place, so it is not a Work area (rule 4 of the skill `arow`); that is open.
+Before this, an agent took the drainage ditch for the lane, because the lane was named only G38-01, the ditch's name said "ramp 1", and all four shared one IFC class and one component. Lexocad exports the component as the IFC ObjectType: r2 shows ObjectType "New component 5350" on these elements. Their component and their ObjectType are left as they were. The storey of the gore slope, "Northbound embank <unused>", names a use and not a place, so it is not a Work area (rule 3 of the skill `ifc-element-naming`); that is open.
 
 ### Names of the RW3 gore haul road by AROW, 1 December 2026
 
@@ -67,7 +67,7 @@ In merced.lxz the haul road's elements are "Haul road pavement" (IfcPavement), "
 
 On the 1950 mainline and its bridges, the elements named "Sidewalk" were the roadways, and the elements named "Side slope" beside them were the shoulders; an earlier agent had taken the source names literally. On 2 December 2026 they became IfcPavement "Roadway" and IfcPavement "Shoulder" (pull request 55). r2 on main has no element named "Roadway" or "Shoulder".
 
-The case in skill bim-navigation, "How an agent got lost", was in design6 on 1 December 2026 (pull request 41). The author's screenshot showed IfcPavement "Sidewalk" in Site (1) / Mainline SR 99 / Mainline SR 99 1950. The agent took IfcCivilElement "G30-01" in Embankment 1950 / Northbound embank \<unused\> for the missing lane. The lane was IfcPavement "Sidewalk" with IfcEarthworksFill "Side slope" in Site (1) / Mainline SR 99 / Mainline SR 99 2026.
+A case of finding an element (skill `working-with-a-bimster`) was in design6 on 1 December 2026 (pull request 41). The author's screenshot showed IfcPavement "Sidewalk" in Site (1) / Mainline SR 99 / Mainline SR 99 1950. The agent took IfcCivilElement "G30-01" in Embankment 1950 / Northbound embank \<unused\> for the missing lane. The lane was IfcPavement "Sidewalk" with IfcEarthworksFill "Side slope" in Site (1) / Mainline SR 99 / Mainline SR 99 2026.
 
 ### working-with-a-bimster
 
@@ -83,7 +83,7 @@ The skill `working-with-a-bimster` gives the form of a figure post; this is the 
 
 ### Wall-form buildings of RW3, 1 December 2026
 
-The skill `wall-form-buildings` gives the method; these are the buildings and counts of RW3, made in merced.lxz.
+The skill `caltrans-wall-spec`, section on the IFC spatial structure of the forms, gives the method; these are the buildings and counts of RW3, made in merced.lxz.
 
 - The author asked: "those go up at different times and need to be on different IFC builings under the RW3 IFC site", and "the kickers that are within 12 feet of the lane, as we already designed".
 - Under Site (1), which holds "Retaining Wall 3 NB east": the building "Wall forms RW3 NB east, inner form (back face, heel side)", with the six storeys, and the building "Wall forms RW3 NB east, outer form (front face, exposed)", with the same six storeys and a seventh, "Kickers within 12 ft of lane G38-01". The skill's split command named the site "Site (5)", where its structure named "Site (1)"; both names are given here as the skill gave them.
@@ -144,7 +144,7 @@ The model is the Lexocad file merced.lxz. In Lexocad:
 - Name: `e.setUserName(Base.String(name))`. Tag: `e.setTag(text)`.
 - Class: `elem.convertToIfcType(name)` returns a new element (skill `ifc-element-naming`), so check that the GlobalId and the containment survive, or set Name and ObjectType only. The removed element keeps the old GlobalId, so `setGlobalId` on the new element fails: give the removed element a new GlobalId first, with `old.setGlobalId(Base.GlobalId_createGlobalId())`, then set the old GlobalId on the new element (skill `working-with-a-bimster`). On 2 December 2026 this kept the GlobalIds of 17 converted elements of the MER99 design.
 - Do not change the component to name an element. If a component must change for another reason: `lx.setNewComponentByColorAndName(colour, Base.String(name), e)` finds the component by its cadwork colour, so a colour already in use puts the element on that component; and `e.getComponentType().setName(name)` renames a shared component for every element on it.
-- To split wall forms into buildings (skill `wall-form-buildings`): `e.getBoundingBox()` is in the element's own coordinates, so take the world centre from `e.getGlobalPlacement()` applied to the box's centre. Create a building with `lx.Building.createIn(doc)`, `setUserName(Base.String(name))` and `site.addBuilding(b)`, its storeys with `lx.BuildingStorey.createIn(doc)` and `b.addBuildingStorey(st)`, and move elements with `st.addElements(lx.vector_Element(els))`, looking each up by `e.getGlobalId().toString().c_str()`. The export of the form elements of RW3, read only:
+- To split wall forms into buildings (skill `caltrans-wall-spec`): `e.getBoundingBox()` is in the element's own coordinates, so take the world centre from `e.getGlobalPlacement()` applied to the box's centre. Create a building with `lx.Building.createIn(doc)`, `setUserName(Base.String(name))` and `site.addBuilding(b)`, its storeys with `lx.BuildingStorey.createIn(doc)` and `b.addBuildingStorey(st)`, and move elements with `st.addElements(lx.vector_Element(els))`, looking each up by `e.getGlobalId().toString().c_str()`. The export of the form elements of RW3, read only:
 
   ```python
   import OpenLxApp as lx, json, os, tempfile
@@ -166,8 +166,8 @@ The model is the Lexocad file merced.lxz. In Lexocad:
 - Each run is one transaction and can be undone in one step. Save the model file when a change is done and read back, and tell the other chats that have it open (skill `working-with-a-bimster`).
 - To replace an element's geometry and keep its GlobalId, as for the haul road's pavement, cut, fill and terrain (skill `haul-road`, record in [`records/rw3_haul_road/`](records/rw3_haul_road/README.md)): `e.setGeometry` of a new `lx.FacetedBrep`. In `merced_sr99_rw3_design7.lxz` the road is the IfcBuilding "Haul road RW3 gore".
 - While a design is still being fixed, overwrite its file: the author said "why not overwrite design 6 since your previous version was not usable and we are fixing 6 still". The Lexocad save can time out on the connector while the file is still written, so check the file on disk.
-- To build a K-rail end (skill `k-rail-ends`, record in [`records/rw3_krail/`](records/rw3_krail/README.md)): build each end in one run, so that one undo takes it back (skill lexocad-mcp). Move existing sections with `setLocalPlacement` to keep their GlobalIds; add sections with `copy()` of a neighbouring section. Model the crash cushion as an `lx.ImpactProtectionDevice` with a box `lx.FacetedBrep` of its envelope, and a pad as an `lx.EarthworksFill`. Lexocad 31's road library, `BuildingBlocks/12` in the Lexocad install folder, has no crash cushion (checked 1 December 2026).
-- To colour K-rail sections by lane width (skill `k-rail-lane-width`): export the sections, run `lane_width_tiers.py`, then colour them from its output in one run, so that one undo removes the colours. Read one coloured section back with `e.getDiffuseColor()`.
+- To build a K-rail end (skill `k-rail`, record in [`records/rw3_krail/`](records/rw3_krail/README.md)): build each end in one run, so that one undo takes it back (skill lexocad-mcp). Move existing sections with `setLocalPlacement` to keep their GlobalIds; add sections with `copy()` of a neighbouring section. Model the crash cushion as an `lx.ImpactProtectionDevice` with a box `lx.FacetedBrep` of its envelope, and a pad as an `lx.EarthworksFill`. Lexocad 31's road library, `BuildingBlocks/12` in the Lexocad install folder, has no crash cushion (checked 1 December 2026).
+- To colour K-rail sections by lane width (skill `k-rail`): export the sections, run `lane_width_tiers.py`, then colour them from its output in one run, so that one undo removes the colours. Read one coloured section back with `e.getDiffuseColor()`.
 
   ```python
   import OpenLxApp as lx, Base, json, os, tempfile
@@ -192,13 +192,13 @@ The model is the Lexocad file merced.lxz. In Lexocad:
       if rgb: e.setDiffuseColor(Base.Color(*rgb))
   doc.recompute()
   ```
-- To read an element's Object and Work area (skill `bim-navigation`):
+- To read an element's Object and Work area (skill `working-with-a-bimster`):
   - `Base.StringTool.toStlString` turns a Base.String, such as a name, into text.
   - Work area of an element: `e.getSpatialStructure()` gives the storey; `doc.getBuildings()` and `b.getBuildingStoreys()` give the building of that storey; `doc.getSites()` and `site.getBuildings()` give the site.
   - Object: `e.getIfcType()` and `e.getUserName()`.
   - `e.getBoundingBox()` is in the geometry's own frame; `Topo.ShapeTool.getBoundingBox(e.getShape())` is in world coordinates.
 
-`merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is a light-weight copy of r2, for viewing. After it is opened in Lexocad and saved to IFC again, the file can be larger. That is OK.
+`merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is a light-weight copy of r2, for viewing. A file saved from Lexocad again can be larger and is no longer a light copy; rebuild the light copy with the skill `ifc-lighter`, as [`records/light/README.md`](records/light/README.md) says.
 
 ## Bridge barrier
 
