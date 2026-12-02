@@ -5,7 +5,7 @@ description: "How to check the lane width that traffic has between two lines of 
 
 # K-rail lane width
 
-v0.1, 1 December 2026
+v0.2, 1 December 2026
 
 This skill measures the clear width between two lines of K-rail, divides it by the number of lanes, and colours each K-rail section by the tier its lane width falls in. It was worked out with the author on 1 December 2026 for northbound SR 99 between the RW3 northbound shoulder K-rail and the RW6/7 K-rail. For K-rail itself, its dimensions and how it is modelled, see skill k-rail.
 
@@ -13,12 +13,14 @@ Every result that uses this skill carries the status of skill caltrans-wall-spec
 
 ## The tiers
 
+The colours are the usual awareness colours, green, yellow and red, as the author asked: "make that green, yellow, red for trypical awarness colors". The standard sections keep the K-rail's own colour.
+
 Lane width = clear width between the two K-rail lines ÷ number of lanes. Each section of the K-rail line takes the tier of the lane width at that section.
 
 | Tier | Lane width | What it means | Colour (RGB) | Source |
 |---|---|---|---|---|
 | Standard | 12 ft or more | the minimum lane width on multilane highways | none, keep the K-rail colour | source 1 |
-| 1 | 11 to 12 ft | temporary reduction to 11 ft, standard practice in staged construction | orange (255, 140, 0) | the author; source 3 |
+| 1 | 11 to 12 ft | temporary reduction to 11 ft, standard practice in staged construction | green (0, 170, 0) | the author; source 3 |
 | 2 | 10 to 11 ft | "Standard Minimums & Committee Concurrence": under 11 ft, down to the 10 ft minimum | yellow (255, 220, 0) | source 2; the author |
 | 3 | under 10 ft | below the 10 ft minimum | red (220, 0, 0) | the author |
 
@@ -74,10 +76,10 @@ Two lanes between the 67 sections "K-rail NB shoulder RW3, Temporary Railing (Ty
 | Sections | s (m) | Clear width | Lane width | Tier |
 |---|---|---|---|---|
 | 1 to 41 | 5 to 253 | 24.6 ft or more | 12.3 ft or more | standard |
-| 42 to 58 | 259 to 357 | 22.0 to 23.6 ft | 11.0 to 11.8 ft | 1, orange |
+| 42 to 58 | 259 to 357 | 22.0 to 23.6 ft | 11.0 to 11.8 ft | 1, green |
 | 59 to 67 | 363 to 412 | 21.0 to 21.7 ft | 10.5 to 10.85 ft | 2, yellow |
 
-No section is in tier 3. The author's conclusion: "i see we never are in the red: then we are fine". Sections 59 to 67 still need the committee concurrence of tier 2. Lexocad transactions 77 and 78 coloured them; the model was not saved.
+No section is in tier 3. The author's conclusion: "i see we never are in the red: then we are fine". Sections 59 to 67 still need the committee concurrence of tier 2. Lexocad transactions 77 to 79 coloured them; the model was not saved.
 
 ## Check before answering
 
