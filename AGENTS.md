@@ -2,7 +2,7 @@
 
 ## Before the first reply
 
-Before the first reply in any session, load the skill working-with-a-user in `.claude/skills/working-with-a-user/` and follow it. It holds the rules for working with the user, the person in the chat, and it loads the other skills that keep the agent's work coherent with the user: ooda-loop, wittgenstein, making-it-explicit and long-chats. In Claude Code, the next line imports it at the start of the session.
+Before the first reply in any session, load the skill working-with-a-user in `.claude/skills/working-with-a-user/` and follow it. It holds the rules for working with the user, the person in the chat, and it loads the other skills that keep the agent's work coherent with the user, ooda-loop, making-it-explicit and long-chats, each when its work comes up. In Claude Code, the next line imports it at the start of the session.
 
 @.claude/skills/working-with-a-user/SKILL.md
 
