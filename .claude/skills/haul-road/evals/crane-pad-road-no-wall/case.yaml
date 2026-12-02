@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: crane-pad-road-no-wall
+expected_outcome: |
+  The answer names the inputs a layout needs before laying the road (where trucks enter, how they turn, where the road ends, the width), takes the guide line from what the road follows rather than from wall-form feet, says the bundled scripts serve a road beside a wall, keeps one width with no apron unless trucks turn on site, and gives the status line of caltrans-wall-spec.
