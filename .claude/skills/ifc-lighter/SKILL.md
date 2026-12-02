@@ -33,7 +33,7 @@ It prints the bytes by entity class, by building and by element, and lists the l
 | Round coordinates to 0.1 mm | `round_coords.py` | Nothing visible. Rounding to 1 mm can collapse small triangles, so keep 0.1 mm |
 | Reduce one heavy mesh, such as a tree, by vertex clustering | `decimate_mesh.py` | Detail: the mesh is coarser, and its outline can change a little, so check its height and outline in a side view. Its quantities, such as GrossSurfaceArea, still read the full mesh's values |
 
-The lossless cut comes first because it costs nothing. Reduce a mesh only when one element holds a large share of the file and its detail does not matter for the lesson; compare a side view of the mesh before and after.
+Choose the lossless cut first, because it costs nothing. Run `triangulate.py` last, as step 3 shows, because `decimate_mesh.py` refuses a face set that `triangulate.py` has rewritten. Reduce a mesh only when one element holds a large share of the file and its detail does not matter for the lesson; compare a side view of the mesh before and after.
 
 ## Step 3. Build the light copy
 
