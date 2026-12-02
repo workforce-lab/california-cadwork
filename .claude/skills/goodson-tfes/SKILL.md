@@ -1,11 +1,11 @@
 ---
 name: goodson-tfes
-description: Rebuild the Primavera P6 report "SR-08 Goodson Schedule Report - Sort by TF, ES" from a P6 XML export. The report lists every activity sorted by Total Float, then Early Start, with Original Duration and early/late dates, and comes out as a printable HTML/PDF plus a CSV. Use this whenever the user has a P6 .xml export and asks for the Goodson report, a "TF ES" / "TFES" report, a schedule sorted by total float, total float for each activity, the critical or near-critical activity list, or wants to check P6 float numbers outside P6. That includes casual requests like "run Goodson on this XML" or "what's critical in R99N-2.xml".
+description: Rebuild the Primavera P6 report "SR-08 Goodson Schedule Report - Sort by TF, ES" from a P6 XML export. The report lists every activity sorted by Total Float, then Early Start, with Original Duration and early/late dates, and comes out as a printable HTML/PDF plus a CSV. Use this whenever the user has a P6 .xml export and asks for the Goodson report, a "TF ES" / "TFES" report, a schedule sorted by total float, total float for each activity, the critical or near-critical activity list, or wants to check P6 float numbers outside P6. That includes casual requests like "run Goodson on this XML" or "what's critical in this P6 XML".
 ---
 
 # Goodson TF-ES report from a P6 XML
 
-v0.1, 28 November 2026
+v0.2, 2 December 2026
 
 This skill rebuilds P6 report **SR-08 Goodson Schedule Report - Sort by TF, ES** without opening P6:
 
@@ -27,8 +27,10 @@ The full spec decoded from the original .erp, and the P6 behaviour rules, are in
 
 The script is Windows PowerShell 5.1 compatible (it also runs in `pwsh` 7). It needs no Python and no P6.
 
+Run it from the root of the repository. `FILE.xml` stands for the P6 XML found as step 1 of the workflow below says.
+
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "<skill dir>\scripts\goodson-tfes.ps1" -XmlPath "<path>\Project.xml" -Pdf
+powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/goodson-tfes/scripts/goodson-tfes.ps1 -XmlPath FILE.xml -Pdf
 ```
 
 Outputs go next to the XML unless you pass `-OutDir`:
@@ -48,7 +50,7 @@ Options:
 
 ## Workflow
 
-1. **Find the XML.** It must be a P6 XML export (root element `APIBusinessObjects`, made with File → Export → Primavera P6 (XML)). If the user only has an .xer, ask them to export XML from P6. This script doesn't read XER.
+1. **Find the XML.** Take the P6 XML from the repository. Where the user saved one on their computer, find it there. It must be a P6 XML export (root element `APIBusinessObjects`, made with File → Export → Primavera P6 (XML)). Ask the user for one only when neither place has one. If the user only has an .xer, ask them to export XML from P6. This script doesn't read XER.
 2. **Run the script** with `-Pdf` unless the user wants something else. It finishes in a few seconds.
 3. **Report back in plain terms:**
    - where the files are, and how many activities are listed
@@ -64,8 +66,10 @@ To prove the output matches P6 for a project:
 2. Right-click SR-08, then choose Run → Report… → **Delimited Text File**, with delimiter `,` and text qualifier `"`.
 3. Then run:
 
+From the root of the repository, with `REPORT.csv` the CSV this skill wrote and `P6.csv` the one P6 wrote:
+
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "<skill dir>\scripts\compare-to-p6.ps1" -SkillCsv "<skill csv>" -P6Csv "<P6 csv>"
+powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/goodson-tfes/scripts/compare-to-p6.ps1 -SkillCsv REPORT.csv -P6Csv P6.csv
 ```
 
 It lists every cell and row-order difference and exits 0 when they're identical.
