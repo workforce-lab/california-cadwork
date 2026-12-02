@@ -11,10 +11,10 @@ import sys, json, numpy as np
 FT = 0.3048
 HALF_BASE = 0.305   # half the K-rail base width, 610 mm (skill k-rail)
 TIERS = [  # (lowest lane width in ft for the tier, tier, RGB colour); checked from the top down
-    (12.0, 'standard 12 ft lane', None),
-    (11.0, '11 ft lane, standard practice in staged construction', (0, 170, 0)),
+    (12.0, '12 ft lane, standard', (0, 170, 0)),
+    (11.0, '11 ft lane, standard practice in staged construction', (255, 140, 0)),
     (10.0, '10 to 11 ft lane, committee concurrence', (255, 220, 0)),
-    (0.0,  'under 10 ft, below the minimum', (220, 0, 0)),
+    (0.0,  'under 10 ft, below the minimum, no go', (220, 0, 0)),
 ]
 
 def tier(lane_ft):

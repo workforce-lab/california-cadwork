@@ -1,11 +1,11 @@
 ---
 name: k-rail-lane-width
-description: "How to check the lane width that traffic has between two lines of K-rail during stage construction, and colour each K-rail section by its tier: standard 12 ft lanes, 11 ft lanes, 10 to 11 ft lanes that need committee concurrence, and under 10 ft. Use this skill whenever the user asks whether there is room for one, two or more lanes between K-rail, between a K-rail and a wall, or past a work zone; whenever traffic is shifted or narrowed for stage construction; and whenever an agent highlights or colours K-rail by lane width in Lexocad or in an IFC file. Use it even when the user says only clearance, lane width or traffic room."
+description: "How to check the lane width that traffic has between two lines of K-rail during stage construction, and colour each K-rail section by its tier: green for 12 ft lanes, orange for 11 ft lanes, yellow for 10 to 11 ft lanes that need committee concurrence, and red for under 10 ft, a no go. Use this skill whenever the user asks whether there is room for one, two or more lanes between K-rail, between a K-rail and a wall, or past a work zone; whenever traffic is shifted or narrowed for stage construction; and whenever an agent highlights or colours K-rail by lane width in Lexocad or in an IFC file. Use it even when the user says only clearance, lane width or traffic room."
 ---
 
 # K-rail lane width
 
-v0.2, 1 December 2026
+v0.3, 1 December 2026
 
 This skill measures the clear width between two lines of K-rail, divides it by the number of lanes, and colours each K-rail section by the tier its lane width falls in. It was worked out with the author on 1 December 2026 for northbound SR 99 between the RW3 northbound shoulder K-rail and the RW6/7 K-rail. For K-rail itself, its dimensions and how it is modelled, see skill k-rail.
 
@@ -13,22 +13,22 @@ Every result that uses this skill carries the status of skill caltrans-wall-spec
 
 ## The tiers
 
-The colours are the usual awareness colours, green, yellow and red, as the author asked: "make that green, yellow, red for trypical awarness colors". The standard sections keep the K-rail's own colour.
+Four tiers, in the usual awareness colours: green, orange, yellow and red. The author said: "four tier: green orange, yellow, red", and "red is no go".
 
 Lane width = clear width between the two K-rail lines ÷ number of lanes. Each section of the K-rail line takes the tier of the lane width at that section.
 
 | Tier | Lane width | What it means | Colour (RGB) | Source |
 |---|---|---|---|---|
-| Standard | 12 ft or more | the minimum lane width on multilane highways | none, keep the K-rail colour | source 1 |
-| 1 | 11 to 12 ft | temporary reduction to 11 ft, standard practice in staged construction | green (0, 170, 0) | the author; source 3 |
-| 2 | 10 to 11 ft | "Standard Minimums & Committee Concurrence": under 11 ft, down to the 10 ft minimum | yellow (255, 220, 0) | source 2; the author |
-| 3 | under 10 ft | below the 10 ft minimum | red (220, 0, 0) | the author |
+| 1 | 12 ft or more | the standard minimum lane width on multilane highways | green (0, 170, 0) | source 1 |
+| 2 | 11 to 12 ft | temporary reduction to 11 ft, standard practice in staged construction | orange (255, 140, 0) | the author; source 3 |
+| 3 | 10 to 11 ft | "Standard Minimums & Committee Concurrence": under 11 ft, down to the 10 ft minimum | yellow (255, 220, 0) | source 2; the author |
+| 4 | under 10 ft | below the 10 ft minimum: no go | red (220, 0, 0) | the author |
 
 - Source 1, Index 301.1, says the minimum lane width on two-lane and multilane highways "shall be 12 feet", with 11 ft allowed only in urban areas and rural main streets.
 - The author said: "temporary lane width reductions to 11 feet are standard practice during staged bridge construction and do not trigger the formal committee concurrence required for widths under 11 feet." Source 3 is an example of an SR 99 job that narrowed lanes from 12 to 11 ft during staged construction.
 - Source 2 says that lane width reductions during construction to less than 11 ft require concurrence from the District Safety Review Committee and the District Constructability Review Committee. The author said a waiver can be had for under 11 ft; the route in source 2 is that concurrence.
 - The 10 ft minimum is the author's ("down to the 10-foot minimum"). No source read for this skill states it.
-- So a section in tier 1 needs nothing more; a section in tier 2 needs the two committees to concur; a section in tier 3 cannot carry that number of lanes, so a K-rail line moves or a lane is dropped there.
+- So a section in tier 1 or 2 needs nothing more; a section in tier 3 needs the two committees to concur; a section in tier 4 is a no go: it cannot carry that number of lanes, so a K-rail line moves or a lane is dropped there.
 
 ## Measuring the clear width
 
@@ -75,11 +75,11 @@ Two lanes between the 67 sections "K-rail NB shoulder RW3, Temporary Railing (Ty
 
 | Sections | s (m) | Clear width | Lane width | Tier |
 |---|---|---|---|---|
-| 1 to 41 | 5 to 253 | 24.6 ft or more | 12.3 ft or more | standard |
-| 42 to 58 | 259 to 357 | 22.0 to 23.6 ft | 11.0 to 11.8 ft | 1, green |
-| 59 to 67 | 363 to 412 | 21.0 to 21.7 ft | 10.5 to 10.85 ft | 2, yellow |
+| 1 to 41 | 5 to 253 | 24.6 ft or more | 12.3 ft or more | 1, green |
+| 42 to 58 | 259 to 357 | 22.0 to 23.6 ft | 11.0 to 11.8 ft | 2, orange |
+| 59 to 67 | 363 to 412 | 21.0 to 21.7 ft | 10.5 to 10.85 ft | 3, yellow |
 
-No section is in tier 3. The author's conclusion: "i see we never are in the red: then we are fine". Sections 59 to 67 still need the committee concurrence of tier 2. Lexocad transactions 77 to 79 coloured them; the model was not saved.
+No section is in tier 4, red. The author's conclusion: "i see we never are in the red: then we are fine". Sections 59 to 67 still need the committee concurrence of tier 3. Lexocad transactions 77 to 80 coloured them; the model was not saved.
 
 ## Check before answering
 
