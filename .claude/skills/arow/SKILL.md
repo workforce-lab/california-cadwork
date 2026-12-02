@@ -44,7 +44,7 @@ The author set this use on 1 December 2026:
 4. **The Work area is the spatial structure.** Put the element in the site, building and storey of the place where it is built; split a storey into sub-storeys (composition type PARTIAL) for zones, pours or station ranges. A storey whose name says an era or a use, such as "Northbound embank <unused>", is not a Work area: move the element, or rename the storey for the place.
 5. **Codes go in Tag.** Keep an old code or an old name, such as G38-01, in the element's Tag, so that notes and other files still find it.
 6. **The Resource and the Action stay out of the product model's names,** except where the element is itself a resource, such as a form or a K-rail section: then its Name says the resource and the object it serves ("Wall form stud 2x6").
-7. **One word for one thing,** across the model and the skills (source 1, p. 43).
+7. **One word for one thing,** across the model and the skills (source 1, p. 43). Take the word from the governing source, not from a software tool: for a road, the Caltrans Highway Design Manual. The slope from the edge of the shoulder down or up to the ground is a "side slope" (Highway Design Manual, Chapter 300, Topic 304, Side Slopes); Civil 3D calls it daylight, and its foot or top on the ground is the catch point (Index 304.1).
 
 ## In Lexocad
 
@@ -58,6 +58,7 @@ The author set this use on 1 December 2026:
 |---|---|---|---|---|
 | #388978 | G38-01 | Traffic lane | G38-01 | Embankment 1950 / Ramp 1 |
 | #389860 | G46-01 | Shoulder | G46-01 | Embankment 1950 / Ramp 1 |
+| G44-01 | G44-01 | Side slope | G44-01 | Embankment 1950 / Ramp 1 |
 | #389510 | 2009 NB to ramp 1 lower | Drainage ditch | 2009 NB to ramp 1 lower | Embankment 1950 / Ramp 1 |
 | #393069 | 2009 NB to ramp 1 | Gore slope | 2009 NB to ramp 1 | Embankment 1950 / Northbound embank <unused> |
 
@@ -72,3 +73,4 @@ Before naming or renaming, check each part: the Name holds the Object and nothin
 1. Claudio Mourgues, Martin Fischer and John Kunz. Method to Produce Field Instructions from Product & Process Models for Cast-In-Place Concrete Operations. CIFE Working Paper #110, Center for Integrated Facility Engineering, Stanford University, December 2008. Read on 1 December 2026: sections 3, 4.1, 4.2 and 6.2. https://purl.stanford.edu/rf458fw0337 (PDF: https://stacks.stanford.edu/file/rf458fw0337/WP110.pdf). A journal version is in Automation in Construction (2011), https://www.sciencedirect.com/science/article/abs/pii/S0926580511001476, not read for this skill.
 2. Claudio Mourgues and Martin Fischer. A Work Instruction Template for Cast-In-Place Concrete Construction Laborers. CIFE Working Paper #109, Stanford University, December 2008. https://purl.stanford.edu/md598sr4290. The field-instruction template that the method of source 1 fills.
 3. CIFE. Automated Generation of Context Information for Construction Crews at the Workface, research project page, progress report of April 2020, which cites AROW. Read on 1 December 2026. https://cife.stanford.edu/automated-generation-context-information-construction-crews-workface
+4. Caltrans. Highway Design Manual, Chapter 300, Geometric Cross Section, 29 September 2023, Topic 304, Side Slopes. Read on 1 December 2026. https://dot.ca.gov/-/media/dot-media/programs/design/documents/chp0300-092923-a11y.pdf
