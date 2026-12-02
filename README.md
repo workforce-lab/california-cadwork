@@ -36,6 +36,26 @@ Before this, an agent took the drainage ditch for the lane, because the lane was
 
 In merced.lxz the haul road's elements are "Haul road pavement" (IfcPavement), "Haul road cut" (IfcEarthworksCut) and "Haul road fill" (IfcEarthworksFill), in IfcRoad "Haul road RW3 gore" / IfcRoadPart "Haul road RW3 gore, construction access". The terrain they cut is "Existing ground", an IfcGeographicElement of predefined type TERRAIN, in Embankment 1950 / Northbound embank w/ excavation; it was "SR 99 NB terrain", an IfcEarthworksFill, until the class change gave it a new GlobalId. "Existing ground, context" is the separate 1,504 x 1,504 m context mesh.
 
+### Viewer tests and the round trip through Lexocad, 24 to 26 November 2026
+
+The skill `ifc-layer-structure-type` gives what the tests found; these are the files and the counts of this model.
+
+- The IFC Structure panel of the cadwork BIM Viewer did not list the IfcRoad and the two IfcBridge of `MERCED_SR99_ifc43_mapped.ifc`.
+- The layers of the C3D file are the 56 layers that Civil 3D wrote into `MERCED_SR99_solid.ifc`. The conversion to IFC 4.3 carried them over, and they stay as the record of the Civil 3D layers.
+- The files of the IFC Layer tests of 24 November 2026: `MERCED_SR99_ifc43_mapped.ifc` and the C3D files made from it; merced.lxz in IFC 4.3 (preliminary); and `merced_safe_test_IFC4.ifc`, Lexocad 31's IFC4.3 export of `merced_safe.lxz`, which has no IFC layer.
+- `merced_safe_test_IFC4.ifc` put every element into "Storey 1" of "Building 1", so the 13 buildings and 18 storeys of `merced_sr99_lexo_ifc43_preliminary.ifc` came from the conversion, not from Lexocad.
+- On 24 November 2026 the instructor had a copy of the export made without Layer 2d.
+- On 25 November 2026 the instructor imported main's `merced_sr99_lexo_ifc43_preliminary.ifc` into a new document in the Lexocad window. The import made one SuperBloc and kept none of the file's 2,203 GlobalIds, and its export was 6,620 bytes.
+- A file rebuilt from a Lexocad export of this model loses: the IFC 4.3 classes with the MER99_Conversion property sets, the spatial structure, the SR 99 alignment (skill origin-point-ifc), the K-rail (skill k-rail), the tree ec.iv with the hawk Carls_hawks, and the deletion of the 99 square trees of the layer "2009 tree" in merced.lxz (pull request #16).
+- On 26 November 2026 the instructor opened `merced_sr99_lexo_ifc43_preliminary.ifc` from the viewer with File > Start Lexocad ..., and Lexocad's IFC Structure panel listed the buildings and storeys, such as the building Hawk_Buffer with the storeys Bird, Hawk_zone and Tree. The export of that document from Lexocad 31.0.50081 is r2, which replaced the preliminary file that day (pull requests #19, #20 and #21). Against the file it replaced:
+  - The element merced.ivx went from IfcGeographicElement to IfcBuildingElementProxy.
+  - The export wrote 17 buildings with 57 storeys, and the empty site and building Layer 2d.
+  - The property sets became lx_MER99_Conversion, lx_Pset_Stationing, lx_K-rail and the like. LexocadBuilding, LexocadStorey, LexocadType, ReviewGroup and Status~1 became IfcPropertyEnumeratedValue, and the double quotes in 61 values of Question became spaces. Lexocad's own Pset_Stationing gives Station 0 for all 119 referents.
+  - The 355 elements with faceted geometry kept their place within 1 mm, and the 204 K-rail sections kept their place.
+  - The IfcMapConversion has eastings -1,998,633.203 and northings -589,448.288.
+  - 138 elements are bright magenta, where the file it replaced had 288.
+  - The 25 elements of the file it replaced that are not in r2 were not in the Lexocad document either.
+
 ### Names in Lexocad
 
 The model is the Lexocad file merced.lxz. In Lexocad:
