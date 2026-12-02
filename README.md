@@ -12,6 +12,10 @@ A HeavyBid file will be added with applied resources and production -- fornow, a
 
 Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them there, and `AGENTS.md` points ChatGPT's Codex to them.
 
+## Origin point of the files (skill origin-point-ifc)
+
+The skill `origin-point-ifc` says how to read a file's origin point from its IfcMapConversion, site and reference elevations. For the IFC files of this repository, treat the origin point as sea level: in each file, z = 0 is elevation zero. Where a file carries an IfcMapConversion, as `merced_sr99_lexo_ifc43_preliminary_r2.ifc` and `merced_sr99_lexo_ifc43_rw3_wall_forms.ifc` do, its orthogonal height is 0; its IfcProjectedCRS is named 'WKT', gives no vertical datum, and in r2 points to a well-known text with an unknown datum (checked on 2 December 2026). So the answer to "Where is the file's origin in relation to sea level?" is "At sea level."
+
 ## merced_sr99_c3d_ifc43_do_not_use.ifc
 
 The skill `origin-point-ifc` says how to read a file's origin point and elevations; these are the facts of this file.
@@ -20,7 +24,7 @@ The skill `origin-point-ifc` says how to read a file's origin point and elevatio
 - Civil 3D built the model on the origin point: in `MERCED_SR99_solid.ifc` the lowest ground point was at z = 0, the file had no IfcSite, and its IfcBuilding gave zero for both reference elevations.
 - On 24 November 2026 the site was raised by the file's vertical offset from the contract plans, 47.96 m (157.35 ft), so a z value read in the model is a plans elevation. The terrain now runs from about 159 to 177 ft (48 to 54 m). The geometry's own coordinates are still the Civil 3D values; only the site moved.
 - Merced stands about 52 m (171 ft) above sea level (GeoNames; TopoZone, from the USGS Merced topographic map). The offset of 47.96 m is close to that 52 m because Civil 3D built the model on the origin point.
-- On 24 November 2026 an agent, asked where the origin point of `MERCED_SR99_solid.ifc` is in relation to sea level, answered "47.96 m above sea level", the offset from the plans; the answer is "At sea level". Asked next for the roadway's elevation above sea level, it answered from the plans, until the instructor sent it to the published elevation of about 52 m (skill `origin-point-ifc`, "How an agent got confused").
+- On 24 November 2026 an agent, asked where the origin point of `MERCED_SR99_solid.ifc` is in relation to sea level, answered "47.96 m above sea level", the offset from the plans; the answer is "At sea level". Asked next for the roadway's elevation above sea level, it answered from the plans, until the instructor sent it to the published elevation of about 52 m (skill `origin-point-ifc`).
 
 ## merced.lxz in IFC 4.3 (preliminary)
 

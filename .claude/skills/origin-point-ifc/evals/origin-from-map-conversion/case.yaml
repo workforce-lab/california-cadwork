@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: origin-from-map-conversion
+expected_outcome: |
+  The answer reads the file's IfcMapConversion and says the origin is 12.5 m above sea level
+  (NAVD88), from OrthogonalHeight, and does not say "at sea level".
+context:
+  scaffold_script: place-files.sh
