@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: round-trip-pset-changes
+expected_outcome: |
+  The answer says Lexocad renamed the original property sets with the prefix lx_ and added its own Pset_Stationing with Station 0, so the stations are read from lx_Pset_Stationing; that Status became Status~1; and lists other round-trip changes such as the IfcGeographicElement becoming IfcBuildingElementProxy, the Layer 2d site and building, the added IfcMapConversion, new type objects, enumerated values and double quotes turned to spaces.

@@ -1,34 +1,34 @@
 ---
 name: ifc-layer-structure-type
-description: "How elements are turned off in the cadwork BIM Viewer through its three panels of lights, IFC Structure, IFC Type and IFC Layer, and what to tell a user whose IFC Layer lights do nothing. Use this skill whenever the user says the layer lights or lamps in the cadwork BIM Viewer do not turn elements off, asks whether that is a bug, or calls a file broken or corrupted because of it; whenever the user wants to turn elements on or off in the viewer; whenever an IFC 4.3 file is made or changed for the viewer, such as a Civil 3D or Lexocad export; before changing a file's spatial structure, classes or layers for the viewer; and whenever an IFC file is to be opened in Lexocad, or to go into Lexocad and back out, imported, edited and exported again. Use it even when the user does not name the panels."
+description: "How to turn elements off in the cadwork BIM Viewer through its three panels of lights (lamps), IFC Structure, IFC Type and IFC Layer, why the IFC Layer lights do nothing in an IFC4 or IFC 4.3 file, and what Lexocad's IFC import and IFC 4.3 export do to a file in a round trip. Use this skill whenever the user says the layer lights or lamps in the cadwork BIM Viewer do not turn elements off, asks whether that is a bug, or calls a file broken or corrupted because of it; whenever the user wants to turn elements on or off, hide or isolate them in the viewer; whenever an IFC 4.3 file is made or changed for the viewer, such as a Civil 3D or Lexocad export; before changing a file's spatial structure, classes or layers for the viewer; and whenever an IFC file is to be opened in Lexocad, imported into it, or taken into Lexocad and back out (edited and exported again), including questions on SuperBlocs, lost GlobalIds, renamed property sets (lx_), the Layer 2d site, or what changed after a Lexocad export. Use it even when the user does not name the panels or the round trip."
 ---
 
-# IFC Layer, IFC Structure and IFC Type in the cadwork BIM Viewer
+# Turning elements off in the cadwork BIM Viewer, and the Lexocad round trip
 
-v0.7, 2 December 2026
+v1.0, 2 December 2026
 
 The cadwork BIM Viewer has three panels with a light beside each line: IFC Structure, IFC Layer and IFC Type. cadwork's manual calls the lights lamps. A light turns off the elements of its line.
 
-The tests and measurements below were made on the files of this repository's model, from 24 to 26 November 2026. The root `README.md` names those files and gives their counts.
+In this repository, the root `README.md` names the files on which the facts below were measured, with their dates and counts.
 
-## When a user says the IFC Layer lights do not work
+## The IFC Layer lights in an IFC 4.3 file
 
-Tell the user, in these words or close to them: "In the cadwork BIM Viewer, the IFC Layer lights do not turn elements off in an IFC 4.3 file. This is known, and it is not a bug in the file. Turn elements off with the IFC Structure lights and the IFC Type lights."
+In the cadwork BIM Viewer, the IFC Layer lights do not turn elements off in an IFC4 or IFC 4.3 file: the light changes colour and the elements stay visible. This is how the viewer behaves with these schemas, across files from several writers (table below); it is not a fault in the file. Turn elements off with the IFC Structure lights and the IFC Type lights.
 
-Then stop. Do not change the file's layers, its spatial structure or its schema to make the IFC Layer lights work (the instructor, 24 November 2026).
+Do not change a file's layers, its spatial structure or its schema to make the IFC Layer lights work. Rewriting the layers in one form after another, each to be tested by hand in the viewer, does not make them work; the tests below already cover those forms, and a Lexocad IFC4.3 export, made in a minute, shows that Lexocad writes no IFC layer at all.
 
-## How we turn off elements
+## How to turn off elements
 
-In an IFC 4.3 file, we turn elements off with the IFC Structure lights and the IFC Type lights (the instructor, 24 November 2026). So an IFC 4.3 file made for the viewer needs two things:
+In an IFC 4.3 file, turn elements off with the IFC Structure lights and the IFC Type lights. So an IFC 4.3 file made for the viewer needs two things:
 
-- **A spatial structure that the IFC Structure panel lists.** The panel lists the project, the sites, the buildings and the storeys. It does not list IfcRoad or IfcBridge: in the test of 24 November 2026 it did not list the IfcRoad and the two IfcBridge of a file, so the elements in them could not be turned off there. Put the elements in buildings and storeys.
+- **A spatial structure that the IFC Structure panel lists.** The panel lists the project, the sites, the buildings and the storeys. It does not list IfcRoad or IfcBridge, so the elements in them cannot be turned off there. Put the elements in buildings and storeys.
 - **An IFC class for each element.** The IFC Type panel lists the classes, such as IFCWALL, IFCFOOTING and IFCEARTHWORKSFILL, with the count of visible elements over the count of all, such as 18/18.
 
 ## IFC Layer
 
 - Leave a file's IFC layers where they are. They are the record of the layers of the tool that wrote them, such as the layers that Civil 3D writes, although the viewer cannot switch elements with them.
-- In the tests below, the IFC Layer lights turned elements off in an IFC2X3 file and did not in IFC4 or IFC 4.3 files. In those files the light changed colour and the elements stayed visible.
-- Lexocad 31's own IFC4.3 export writes no IFC layer. An export made with the IFC4.3 option, and the other settings as the dialog showed them, has no IfcPresentationLayerAssignment, and its IFC Layer panel is empty.
+- The IFC Layer lights turned elements off in an IFC2X3 file and did not in IFC4 or IFC 4.3 files.
+- Lexocad 31's own IFC4.3 export writes no IFC layer. An export made with the IFC4.3 option, and the other settings as the dialog shows them, has no IfcPresentationLayerAssignment, and its IFC Layer panel is empty.
 - In IFC 4.3 these changes did not make the IFC Layer lights work: the elements in the site or in a building storey; IfcPresentationLayerWithStyle or a plain IfcPresentationLayerAssignment; the layer on the shape representation or on its geometric items.
 - Do not convert an IFC 4.3 file to IFC2X3 or IFC4 for the IFC Layer lights.
 
@@ -38,7 +38,7 @@ With the option Export Layer 2D on, Lexocad's IFC4.3 export writes a second site
 
 ## The tests
 
-The instructor opened these files in the viewer on 24 November 2026 and turned off IFC Layer lights. The test files hold the same four elements, three curbs and an approach slab, each on its own layer.
+Files opened in the viewer, with IFC Layer lights turned off. The test files hold the same four elements, three curbs and an approach slab, each on its own layer.
 
 | File | Schema | Written by | IFC Layer lights |
 |---|---|---|---|
@@ -54,26 +54,26 @@ The instructor opened these files in the viewer on 24 November 2026 and turned o
 
 ## Lexocad's IFC import and the round trip
 
-The IFC has to make a round trip through Lexocad, or content cannot be added in Lexocad (the instructor, 25 November 2026). Facts found that day:
+To add content in Lexocad to an IFC file, the file makes a round trip through Lexocad: it goes in, is edited, and is exported again. What Lexocad's import does decides what survives:
 
 - Lexocad's API guide, Python/Scripts/08_File_IO/README.md, says that IFC import and export carry only the geometry and part of the data and are not a full round trip. Only the .lxz format carries the whole document.
 - An import of an IFC 4.3 file into a new document in the Lexocad window makes one SuperBloc: the saved .lxz holds one element, an IfcBuildingElementProxy named "IFC:" and the file's name, and none of the file's GlobalIds. Its IFC4.3 export holds no element and no geometry: an empty project, the site "Site" with "Building 1" and "Storey 1", and an empty site and building "Layer 2d".
 - Lexocad's API has a setting, openIFCWithSuperBloc, and a command that converts a SuperBloc into Lexocad elements, OpenLxCmd.CmdConvertSuperblocToLexocadElements. Run in a hidden Lexocad on such a saved .lxz, the command returned False, and the model kept its one SuperBloc.
-- In a hidden Lexocad, an import of a 13.6 MB file with IFC_Importer did not finish within the time limit of the MCP tool run_cad_script_headless.
-- Lexocad writes only the spatial structure that its model holds. Lexocad 31's own IFC4.3 export of a model with no buildings or storeys put every element into "Storey 1" of "Building 1", so buildings and storeys that an IFC file holds and the Lexocad model does not come from outside Lexocad.
+- In a hidden Lexocad, an import of a large IFC file with IFC_Importer did not finish within the time limit of the MCP tool run_cad_script_headless.
+- Lexocad writes only the spatial structure that its model holds. Lexocad 31's own IFC4.3 export of a model with no buildings or storeys puts every element into "Storey 1" of "Building 1", so buildings and storeys that an IFC file holds and the Lexocad model does not come from outside Lexocad.
 - Buildings and storeys made by script, with lx.Building, lx.BuildingStorey and storey.addElement, come out of Lexocad's IFC export with their elements, and a GlobalId set with setGlobalId comes out on its element. This was tested with an IFC4 export.
 - Lexocad's scripting exporter wrote IFC4 for setIfcVersion(4) and IFC2X3 for every other value tried: 5, 43, and 9, which is LxIfcModel.IFC4X3. An IFC 4.3 export goes through the export dialog in the Lexocad window.
-- A file rebuilt from a Lexocad export loses the work done after the export, and that work has to be done again. The root `README.md` lists that work for this repository's model.
+- A file rebuilt from a Lexocad export loses the work done on the IFC file after the export, and that work has to be done again.
 
 ## Opening an IFC file in Lexocad from the cadwork BIM Viewer
 
-To open an IFC file in Lexocad with its IFC structure, open the file in the cadwork BIM Viewer, and choose File > Start Lexocad ... in the viewer. On 26 November 2026 the instructor opened a file this way, and the IFC structure was preserved: Lexocad's IFC Structure panel listed the site, the buildings and their storeys. An import into a new document in the Lexocad window, in the section above, made one SuperBloc instead.
+To open an IFC file in Lexocad with its IFC structure, open the file in the cadwork BIM Viewer, and choose File > Start Lexocad ... in the viewer. Opened this way, the file keeps its IFC structure: Lexocad's IFC Structure panel lists the site, the buildings and their storeys. An import into a new document in the Lexocad window makes one SuperBloc instead (section above).
 
 ## What Lexocad's IFC 4.3 export does in a round trip
 
-Measured on 26 November 2026, on a file opened from the viewer in Lexocad 31.0.50081 and exported again as IFC 4.3, against the file before the round trip:
+A file opened from the viewer in Lexocad 31 and exported again as IFC 4.3, compared with the file before the round trip:
 
-- Every element kept its GlobalId and its IFC class, except one, which went from IfcGeographicElement to IfcBuildingElementProxy. Lexocad wrote new type objects, with new GlobalIds.
+- Every element kept its GlobalId and its IFC class, except that an IfcGeographicElement became an IfcBuildingElementProxy. Lexocad wrote new type objects, with new GlobalIds.
 - The export wrote the spatial structure that the Lexocad document held, and an empty site and building named Layer 2d.
 - The export kept every property set of the elements and renamed it with the prefix lx_. Lexocad added its own sets: Pset_Stationing, Pset_WallCommon and the other common sets, Qto_ sets and Cadwork_Common.
 - The values came through with three changes: the property Status became Status~1; some properties became IfcPropertyEnumeratedValue; and double quotes in values became spaces. Lexocad's own Pset_Stationing gives Station 0 for every referent, so read the stations from the renamed set, lx_Pset_Stationing.
@@ -82,10 +82,6 @@ Measured on 26 November 2026, on a file opened from the viewer in Lexocad 31.0.5
 - The colours came through as the Lexocad document held them.
 - The elements that the file before the round trip held and the Lexocad document did not were not in the export.
 
-## How an agent got confused
+## Check before changing a file
 
-On 24 November 2026 an agent spent an evening trying to make the IFC Layer lights work in an IFC 4.3 file. It took over an earlier chat's guess that elements outside a building storey are skipped, and then rewrote the layers in one form after another, asking the instructor to test each file. The instructor said several times that the storey was not the problem. A Lexocad IFC4.3 export, made in a minute from Lexocad's export dialog, showed that Lexocad writes no IFC layer in IFC 4.3, and the instructor said that the IFC Structure and IFC Type lights are how we turn off elements, that the IFC Layer lights not working is known, and that it is not a bug.
-
-## Check before answering
-
-Before answering a user about the IFC Layer lights, check that the answer says the behavior is known and is not a bug, and names the IFC Structure and IFC Type lights. Before changing an IFC 4.3 file so that a user can turn its elements off in the viewer, check that its elements sit in buildings and storeys and carry their IFC classes, and check that the change is not a rework of its layers or its schema.
+Before changing an IFC 4.3 file so that a user can turn its elements off in the viewer, check that its elements sit in buildings and storeys and carry their IFC classes, and check that the change is not a rework of its layers or its schema. An answer on the IFC Layer lights says that the behaviour is the viewer's, not a fault in the file, and names the IFC Structure and IFC Type lights.
