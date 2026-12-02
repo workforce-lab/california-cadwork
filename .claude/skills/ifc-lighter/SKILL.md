@@ -5,7 +5,7 @@ description: "How to make an IFC file smaller so that it opens fast on a student
 
 # Making an IFC file lighter
 
-v0.2, 2 December 2026
+v1.0, 2 December 2026
 
 A student opens a model on a laptop. A file that is slow to open and fills the laptop's memory stops the lesson; a light copy that opens in a few seconds does not. This skill makes a light copy for viewing. The source file stays the file for edits.
 
@@ -13,10 +13,9 @@ The skill holds the method. The record of a light copy, with its source, its cut
 
 ## The rules that hold for every step
 
-- Edit the file as text statements. Do not open and save it through ifcopenshell or another IFC library: such a save rewrites every line, and git then sends the whole file (`AGENTS.md`, section "Changing a file in this repository"). The scripts below write every statement they do not change byte for byte.
-- Keep every element, GlobalId, building, storey and property set. A light copy that drops an element misleads a student who looks for it. Removing elements is the author's decision, not the agent's.
-- Measure before proposing a cut, and give the author each option with what it saves and what the student loses. Build only after the author decides.
-- Push a light copy as a new branch and a pull request, with the dry run first, as `AGENTS.md` says.
+- Edit the file as text statements, and save and push it as `AGENTS.md` says for every `*.ifc` file. The scripts below write every statement they do not change byte for byte.
+- Keep every element, GlobalId, building, storey and property set. A light copy that drops an element misleads a student who looks for it.
+- Measure first (step 1). Then list each cut with what it saves and what the student loses (step 2), and build the cuts chosen (step 3).
 
 ## Step 1. Measure where the bytes are
 
@@ -34,11 +33,11 @@ It prints the bytes by entity class, by building and by element, and lists the l
 | Round coordinates to 0.1 mm | `round_coords.py` | Nothing visible. Rounding to 1 mm can collapse small triangles, so keep 0.1 mm |
 | Reduce one heavy mesh, such as a tree, by vertex clustering | `decimate_mesh.py` | Detail: the mesh is coarser, and its outline can change a little, so check its height and outline in a side view. Its quantities, such as GrossSurfaceArea, still read the full mesh's values |
 
-The lossless cut comes first because it costs nothing. Reduce a mesh only when one element holds a large share of the file and its detail does not matter for the lesson; show the author a side view of the mesh before and after.
+The lossless cut comes first because it costs nothing. Reduce a mesh only when one element holds a large share of the file and its detail does not matter for the lesson; compare a side view of the mesh before and after.
 
 ## Step 3. Build the light copy
 
-Run the cuts the author chose, each from the output of the last:
+Run the cuts chosen, each from the output of the last:
 
 ```
 python -I .claude/skills/ifc-lighter/scripts/decimate_mesh.py SOURCE.ifc a.ifc FACESET TARGET
@@ -58,7 +57,7 @@ The light copy passes when it has no references to missing entities, has lost no
 
 ## A save from an authoring tool
 
-Tell the author that a light copy stays light only until it is saved again from an authoring tool. A save from an authoring tool can make a light copy large again and change its elements, as one tool's save did on 1 December 2026; the record of that light copy gives the details. So a student's own export is not a light copy, and an export is not a way to make one.
+A light copy stays light only until it is saved again from an authoring tool. A save from an authoring tool can make a light copy large again and change its elements. So a student's own export is not a light copy, and an export is not a way to make one.
 
 ## Scripts
 

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rebuild-after-source-change
+expected_outcome: |
+  The answer measures the new source first and takes the face set's entity number from that measurement, runs the cuts in order (decimate, round to 4 decimals, triangulate), checks the light copy with check.py against the source, edits only as text with no IFC library save, and records the commands with their entity numbers.
