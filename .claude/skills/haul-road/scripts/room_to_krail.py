@@ -1,16 +1,22 @@
-# Haul road in the RW3 gore: pavement, cut and fill, from the current terrain (design 3 heel-cut terrain)
+"""Room from the haul road's wall-side edge to the K-rail clearance line, at stations along the wall.
+
+    python -I .claude/skills/haul-road/scripts/room_to_krail.py FOLDER/project.json
+
+Run it from the root of the repository, before laying the road.
+"""
 import sys, json, pickle, os, tempfile, numpy as np, trimesh, manifold3d as m3
-B=sys.argv[1]; sys.path.insert(0,B)
-import rw3_geo as g
-face=np.load(B+'/face.npy'); P=face[:,:2]; S=face[:,4]
-H=pickle.load(open(os.environ['TERRAIN_PKL'],'rb'))   # dict with 'terrain': (vertices, faces), the excavated ground before the road
-T=trimesh.Trimesh(*H['terrain'],process=False)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import haul_project as hp
+PRJ = hp.load(sys.argv[1]); DES = PRJ["design"]
+g = hp.geo()
+face=np.load(PRJ['face']); P=face[:,:2]; S=face[:,4]
+T=trimesh.Trimesh(*hp.terrain(PRJ),process=False)   # the ground before the road
 print('terrain watertight',T.is_watertight,'vol %.0f'%T.volume, 'zmin %.2f'%T.vertices[:,2].min())
-K=json.load(open('krail_gore2009.json'))['gore']; ks=np.array([x['s'][0] for x in K]); ky=np.array([x['s'][1] for x in K])
+K=json.load(open(PRJ['krail_near']))['gore']; ks=np.array([x['s'][0] for x in K])
 def frame(s):
     k=np.searchsorted(S,s)-1; k=min(max(k,0),len(S)-2)
     t=(P[k+1]-P[k]); t/=np.linalg.norm(t); o=P[k]+t*(s-S[k]); n=np.array([-t[1],t[0]]); return o,t,n
-# sign of n: y<0 toward ramp 1 (as in xs.py frames)
+# sign of n: y<0 away from the wall, toward the road
 TR=T.triangles; LO=TR[:,:,:2].min(1); HI=TR[:,:,:2].max(1)
 def gz(q):
     k=np.where((LO[:,0]<=q[0])&(HI[:,0]>=q[0])&(LO[:,1]<=q[1])&(HI[:,1]>=q[1]))[0]; best=None
@@ -22,13 +28,12 @@ def gz(q):
         if u>=-1e-9 and w>=-1e-9 and u+w<=1+1e-9:
             z=a[2]+u*(b[2]-a[2])+w*(c[2]-a[2]); best=z if best is None or z>best else best
     return best
-DATUM=50.05; S_RAMP=463.0
-W=4.3; T_PAV=0.30; XS=0.02; CUT=1.0; ZB=47.6; PAD=1.2; CLR=0.6; EDGE=0.5
-GMAX=float(os.environ.get('GMAX','0.07')); FILL=float(os.environ.get('FILL','1.5'))
-feet=pickle.load(open('feet.pkl','rb'))
-import ifctext as it
-ents=it.load(B+'/../merced_sr99_lexo_ifc43_preliminary_r2.ifc')
-G2=[m for i in (393069,389510,390043) for m in it.product(ents,i)['meshes'] if m[1] is not None]
+DATUM=PRJ['datum_z']; S_RAMP=PRJ['s_end']
+W=DES['width']; T_PAV=DES['pavement']; XS=DES['cross_fall']; CUT=DES['cut_slope']; PAD=DES['clear_feet']; CLR=DES['clear_krail']; EDGE=DES['cut_clip']
+GMAX=DES['grade_max']; FILL=DES['fill_slope']
+it = hp.ifctext()
+ents=it.load(PRJ['source_ifc'])
+G2=[m for i in PRJ['ground_elements'] for m in it.product(ents,i)['meshes'] if m[1] is not None]
 def gz2(q):
     zz=[g.top_z(m,np.asarray(q[:2],float)) for m in G2]; zz=[z for z in zz if z is not None]; return max(zz) if zz else None
 def soff(q):
@@ -38,8 +43,8 @@ def soff(q):
         dd=np.hypot(*(q-f)); cr=u[0]*(q-a)[1]-u[1]*(q-a)[0]
         if best is None or dd<best[0]: best=(dd,S[k]+tt,np.sign(cr)*dd)
     return best[1],best[2]
-fk=[(soff(f[2][:2]),f[2][:2]) for f in feet['fk']]
-# outermost front foot in each 2.44 m bin, ordered along RW3
+fk=[(soff(f[:2]),f[:2]) for f in hp.front_feet(PRJ)]
+# outermost front foot in each 2.44 m bin, ordered along the wall
 bins={}
 for (s_,y_),q in fk:
     b=int(s_//2.44)
@@ -65,7 +70,7 @@ for k in range(len(E)):
         E[k]=E[k]+N[k]*(PAD-dm+0.02)
 print('road wall-side edge to nearest front kicker foot, min %.2f m'%min(np.hypot(*(FT-q).T).min() for q in E))
 sE=np.array([soff(q)[0] for q in E])
-# past the wall's north-west end: straight on along the last face segment to the 2009 ramp 1 (#390043 top edge, s 463)
+# past the wall's end: straight on along the last face segment to the station s_end of the project file
 tw=P[-1]-P[-2]; tw/=np.linalg.norm(tw)
 dd=np.arange(2.0,S_RAMP-sE[-1]+0.01,2.0)
 E=np.vstack([E,E[-1]+np.outer(dd,tw)]); N=np.vstack([N,np.repeat(N[-1:],len(dd),0)]); sE=np.r_[sE,sE[-1]+dd]
@@ -76,7 +81,7 @@ for x in K:
     for t in np.linspace(0,1,13): KP.append(a+(b-a)*t)
 KP=np.array(KP)
 
-K2=json.load(open('krail_g38.json'))['gore']
+K2=json.load(open(PRJ['krail_lane']))['gore']
 KC=[]
 for x in K2:
     a=np.array(x['a'][:2]); b=np.array(x['b'][:2])

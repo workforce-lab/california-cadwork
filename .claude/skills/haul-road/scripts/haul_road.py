@@ -1,16 +1,23 @@
-# Haul road in the RW3 gore: pavement, cut and fill, from the current terrain (design 3 heel-cut terrain)
+"""Haul road beside a wall: pavement, cut and fill from the ground before the road.
+
+    python -I .claude/skills/haul-road/scripts/haul_road.py FOLDER/project.json
+
+Run it from the root of the repository, after lane_edge.py. It writes the profile to profile_out of
+the project file and the solids to meshes_out in the temp folder.
+"""
 import sys, json, pickle, os, tempfile, numpy as np, trimesh, manifold3d as m3
-B=sys.argv[1]; sys.path.insert(0,B)
-import rw3_geo as g
-face=np.load(B+'/face.npy'); P=face[:,:2]; S=face[:,4]
-H=pickle.load(open(os.environ['TERRAIN_PKL'],'rb'))   # dict with 'terrain': (vertices, faces), the excavated ground before the road
-T=trimesh.Trimesh(*H['terrain'],process=False)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import haul_project as hp
+PRJ = hp.load(sys.argv[1]); DES = PRJ["design"]
+g = hp.geo()
+face=np.load(PRJ['face']); P=face[:,:2]; S=face[:,4]
+T=trimesh.Trimesh(*hp.terrain(PRJ),process=False)   # the ground before the road
 print('terrain watertight',T.is_watertight,'vol %.0f'%T.volume, 'zmin %.2f'%T.vertices[:,2].min())
-K=json.load(open('krail_gore2009.json'))['gore']; ks=np.array([x['s'][0] for x in K]); ky=np.array([x['s'][1] for x in K])
+K=json.load(open(PRJ['krail_near']))['gore']; ks=np.array([x['s'][0] for x in K])
 def frame(s):
     k=np.searchsorted(S,s)-1; k=min(max(k,0),len(S)-2)
     t=(P[k+1]-P[k]); t/=np.linalg.norm(t); o=P[k]+t*(s-S[k]); n=np.array([-t[1],t[0]]); return o,t,n
-# sign of n: y<0 toward ramp 1 (as in xs.py frames)
+# sign of n: y<0 away from the wall, toward the road
 TR=T.triangles; LO=TR[:,:,:2].min(1); HI=TR[:,:,:2].max(1)
 def gz(q):
     k=np.where((LO[:,0]<=q[0])&(HI[:,0]>=q[0])&(LO[:,1]<=q[1])&(HI[:,1]>=q[1]))[0]; best=None
@@ -22,13 +29,12 @@ def gz(q):
         if u>=-1e-9 and w>=-1e-9 and u+w<=1+1e-9:
             z=a[2]+u*(b[2]-a[2])+w*(c[2]-a[2]); best=z if best is None or z>best else best
     return best
-DATUM=50.05; S_RAMP=463.0
-W=4.3; T_PAV=0.30; XS=0.02; CUT=1.0; ZB=47.6; PAD=1.2; CLR=0.6; EDGE=0.5
-GMAX=float(os.environ.get('GMAX','0.07')); FILL=float(os.environ.get('FILL','1.5'))
-feet=pickle.load(open('feet.pkl','rb'))
-import ifctext as it
-ents=it.load(B+'/../merced_sr99_lexo_ifc43_preliminary_r2.ifc')
-G2=[m for i in (393069,389510,390043) for m in it.product(ents,i)['meshes'] if m[1] is not None]
+DATUM=PRJ['datum_z']; S_RAMP=PRJ['s_end']
+W=DES['width']; T_PAV=DES['pavement']; XS=DES['cross_fall']; CUT=DES['cut_slope']; PAD=DES['clear_feet']; CLR=DES['clear_krail']; EDGE=DES['cut_clip']
+GMAX=DES['grade_max']; FILL=DES['fill_slope']
+it = hp.ifctext()
+ents=it.load(PRJ['source_ifc'])
+G2=[m for i in PRJ['ground_elements'] for m in it.product(ents,i)['meshes'] if m[1] is not None]
 def gz2(q):
     zz=[g.top_z(m,np.asarray(q[:2],float)) for m in G2]; zz=[z for z in zz if z is not None]; return max(zz) if zz else None
 def soff(q):
@@ -38,8 +44,8 @@ def soff(q):
         dd=np.hypot(*(q-f)); cr=u[0]*(q-a)[1]-u[1]*(q-a)[0]
         if best is None or dd<best[0]: best=(dd,S[k]+tt,np.sign(cr)*dd)
     return best[1],best[2]
-fk=[(soff(f[2][:2]),f[2][:2]) for f in feet['fk']]
-# outermost front foot in each 2.44 m bin, ordered along RW3
+fk=[(soff(f[:2]),f[:2]) for f in hp.front_feet(PRJ)]
+# outermost front foot in each 2.44 m bin, ordered along the wall
 bins={}
 for (s_,y_),q in fk:
     b=int(s_//2.44)
@@ -65,7 +71,7 @@ for k in range(len(E)):
         E[k]=E[k]+N[k]*(PAD-dm+0.02)
 print('road wall-side edge to nearest front kicker foot, min %.2f m'%min(np.hypot(*(FT-q).T).min() for q in E))
 sE=np.array([soff(q)[0] for q in E])
-# past the wall's north-west end: straight on along the last face segment to the 2009 ramp 1 (#390043 top edge, s 463)
+# past the wall's end: straight on along the last face segment to the station s_end of the project file
 tw=P[-1]-P[-2]; tw/=np.linalg.norm(tw)
 dd=np.arange(2.0,S_RAMP-sE[-1]+0.01,2.0)
 E=np.vstack([E,E[-1]+np.outer(dd,tw)]); N=np.vstack([N,np.repeat(N[-1:],len(dd),0)]); sE=np.r_[sE,sE[-1]+dd]
@@ -84,9 +90,8 @@ def gground(q):
     return DATUM if z is None else z
 z0=np.array([gground(q) for q in E])
 zr=np.where(sE>S[-1],z0,z0-0.2)
-# where the road lies on lane G38-01 (#388978): road top = lane surface (merge), fitted across the road width
-GL=pickle.load(open(os.environ['LANE_GEO_PKL'],'rb'))
-v_,f_=GL[388978][2],GL[388978][3]; TL=v_[f_]; TL=TL[(np.ptp(TL[:,:,0],1)>1e-9)|(np.ptp(TL[:,:,1],1)>1e-9)]
+# where the road lies on the lane: road top = lane surface (merge), fitted across the road width
+v_,f_=hp.lane_mesh(PRJ); TL=v_[f_]; TL=TL[(np.ptp(TL[:,:,0],1)>1e-9)|(np.ptp(TL[:,:,1],1)>1e-9)]
 LLO=TL[:,:,:2].min(1); LHI=TL[:,:,:2].max(1)
 def lanez(q):
     k=np.where((LLO[:,0]<=q[0])&(LHI[:,0]>=q[0])&(LLO[:,1]<=q[1])&(LHI[:,1]>=q[1]))[0]; best=None
@@ -105,7 +110,7 @@ for k in range(len(E)):
     if len(zz)>=2: c1,c0=np.polyfit([w for w,_ in zz],[z for _,z in zz],1)
     else: c1,c0=-XS,zz[0][1]+XS*zz[0][0]
     zr[k]=c0; zo_l[k]=c0+c1*W
-print('stations on G38-01: %d, s %.1f..%.1f'%(onl.sum(),sE[onl].min(),sE[onl].max()))
+print('stations on the lane: %d, s %.1f..%.1f'%(onl.sum(),sE[onl].min(),sE[onl].max()))
 print('lane surface above the road top as built: %.2f..%.2f m'%((zr-np.where(sE>S[-1],z0,z0-0.2))[onl].min(),(zr-np.where(sE>S[-1],z0,z0-0.2))[onl].max()))
 z_lane=zr.copy()
 for i in range(1,len(zr)): zr[i]=max(zr[i],zr[i-1]-GMAX*np.hypot(*(E[i]-E[i-1])))
@@ -149,7 +154,7 @@ for c in secs:
 R=np.array(ret)
 print('wall-side retained fill height max %.2f m at s %.0f; wall-side retained cut height max %.2f m at s %.0f'%(R[:,1].max(),R[np.argmax(R[:,1]),0],R[:,2].max(),R[np.argmax(R[:,2]),0]))
 print('outer retained fill height max %.2f m at s %.0f; stations with outer retained fill > 0.1 m: %s'%(R[:,3].max(),R[np.argmax(R[:,3]),0],[int(x) for x in R[R[:,3]>0.1,0]]))
-json.dump(dict(s=[c['s'] for c in secs],zr=zr.tolist(),w=[c['w'] for c in secs],ret=R.tolist()),open('haul_profile.json','w'))
+json.dump(dict(s=[c['s'] for c in secs],zr=zr.tolist(),w=[c['w'] for c in secs],ret=R.tolist()),open(PRJ['profile_out'],'w'))
 O=T.vertices.min(0)
 def Ml(t):
     tt=t.copy(); tt.vertices=tt.vertices-O; return m3.Manifold(m3.Mesh(vert_properties=tt.vertices.astype(np.float32), tri_verts=tt.faces.astype(np.uint32)))
@@ -157,9 +162,9 @@ def U(ms): return m3.Manifold.batch_boolean([Ml(x) for x in ms], m3.OpType.Add)
 def back(mf):
     mm=mf.to_mesh(); v=np.array(mm.vert_properties)[:,:3].astype(np.float64)+O; return trimesh.Trimesh(v,np.array(mm.tri_verts),process=False)
 MT=Ml(T); MP=U(prism(pav)); MC=U(prism(cutp)); MF=U(prism(filp))
-# end the road at the gore-side edge of lane G38-01: remove everything on the lane side of that edge
+# end the road at the lane's edge on the wall side: remove everything on the lane side of that edge
 from matplotlib.path import Path as _P
-E0=np.load(os.environ['LANE_EDGE_NPY'])
+E0=np.load(PRJ['lane_edge'])
 t0=E0[1]-E0[0]; t0/=np.linalg.norm(t0); t1=E0[-1]-E0[-2]; t1/=np.linalg.norm(t1)
 EE=np.vstack([E0[0]-t0*30,E0,E0[-1]+t1*30])
 Tg2=np.gradient(EE,axis=0); Tg2/=np.linalg.norm(Tg2,axis=1)[:,None]; N2=np.c_[-Tg2[:,1],Tg2[:,0]]
@@ -185,4 +190,4 @@ cut=MT^MC; Tn=MT-MC; fill=(MF-MT)-MP
 tn,cu,fl,pv=back(Tn),back(cut),back(fill),back(MP)
 print('pavement %.0f m3, cut %.0f m3, fill %.0f m3, terrain %.0f -> %.0f m3'%(pv.volume,cu.volume,fl.volume,T.volume,tn.volume))
 print('watertight', tn.is_watertight, cu.is_watertight, fl.is_watertight, pv.is_watertight, 'faces', len(tn.faces),len(cu.faces),len(fl.faces),len(pv.faces))
-pickle.dump(dict(terrain=(tn.vertices,tn.faces),cut=(cu.vertices,cu.faces),fill=(fl.vertices,fl.faces),pave=(pv.vertices,pv.faces)),open(os.path.join(tempfile.gettempdir(),'rw3_haul_meshes.pkl'),'wb'))
+pickle.dump(dict(terrain=(tn.vertices,tn.faces),cut=(cu.vertices,cu.faces),fill=(fl.vertices,fl.faces),pave=(pv.vertices,pv.faces)),open(os.path.join(tempfile.gettempdir(),PRJ['meshes_out']),'wb'))
