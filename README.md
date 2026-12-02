@@ -32,6 +32,10 @@ The skill `arow` gave these names to the elements of ramp 1. The Name holds the 
 
 Before this, an agent took the drainage ditch for the lane, because the lane was named only G38-01, the ditch's name said "ramp 1", and all four shared one IFC class and one component. Lexocad exports the component as the IFC ObjectType: r2 shows ObjectType "New component 5350" on these elements. Their component and their ObjectType are left as they were. The storey of the gore slope, "Northbound embank <unused>", names a use and not a place, so it is not a Work area (rule 4 of the skill `arow`); that is open.
 
+### Names of the RW3 gore haul road by AROW, 1 December 2026
+
+In merced.lxz the haul road's elements are "Haul road pavement" (IfcPavement), "Haul road cut" (IfcEarthworksCut) and "Haul road fill" (IfcEarthworksFill), in IfcRoad "Haul road RW3 gore" / IfcRoadPart "Haul road RW3 gore, construction access". The terrain they cut is "Existing ground", an IfcGeographicElement of predefined type TERRAIN, in Embankment 1950 / Northbound embank w/ excavation; it was "SR 99 NB terrain", an IfcEarthworksFill, until the class change gave it a new GlobalId. "Existing ground, context" is the separate 1,504 x 1,504 m context mesh.
+
 ### Names in Lexocad
 
 The model is the Lexocad file merced.lxz. In Lexocad:
