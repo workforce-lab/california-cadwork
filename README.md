@@ -18,6 +18,7 @@ Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them t
 
 The 264 elements with no confirmed IFC 4.3 class yet carry the property set lx_MER99_Conversion, whose property Status~1 reads "question" and whose property Question states the open question. Of these, 136 are bright magenta.
 
+`merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is a light-weight copy of r2, for viewing. After it is opened in Lexocad and saved to IFC again, the file can be larger. That is OK.
 ## Light-weight copy for students' laptops
 
 `merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is `merced_sr99_lexo_ifc43_preliminary_r2.ifc` with two changes, made on 1 December 2026 by editing text lines, with no IFC library:
