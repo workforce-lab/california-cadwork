@@ -25,3 +25,15 @@ The ends were built with the skill `k-rail-ends` in the open Lexocad document `m
 ## The contract plans
 
 The 2009 MER99 contract plans, `Contract_Plans_Merced_Rte_99.pdf` at the root of this repository, use ARRAY "TS14" at the begin of Temporary Railing (Type K), with "TAPER 6:1" (sheet 108, TH-12) and "TAPER 10:1" (sheet 98, TH-2). Sheet 71 calls R1 the "NB ON-RAMP".
+
+## Lane width, 1 December 2026
+
+The lane width of northbound SR 99 was checked with the skill `k-rail-lane-width`, for two lanes between the 67 sections "K-rail NB shoulder RW3, Temporary Railing (Type K)" and the RW6/7 K-rail "barrier type K" #300068. In `merced_sr99_lexo_ifc43_preliminary_r2.ifc`, "barrier type K" is one element with many mapped sections, so it was the other side, not a line coloured by section. Station s runs along the RW3 face from its south-east end.
+
+| Sections | s (m) | Clear width | Lane width | Tier |
+|---|---|---|---|---|
+| 1 to 41 | 5 to 253 | 24.6 ft or more | 12.3 ft or more | 1, green |
+| 42 to 58 | 259 to 357 | 22.0 to 23.6 ft | 11.0 to 11.8 ft | 2, orange |
+| 59 to 67 | 363 to 412 | 21.0 to 21.7 ft | 10.5 to 10.85 ft | 3, yellow |
+
+No section is in tier 4, red. The author's conclusion: "i see we never are in the red: then we are fine". Sections 59 to 67 still need the committee concurrence of tier 3. Lexocad transactions 77 to 80 coloured them; the model was not saved.
