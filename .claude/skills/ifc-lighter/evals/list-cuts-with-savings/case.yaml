@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: list-cuts-with-savings
 expected_outcome: |
-  The answer measures first, then lists each cut (triangulate, round to 0.1 mm, decimate the tree) with what it saves and what the student loses, notes that decimating the tree needs a side view check and that its quantities keep the full mesh values, and builds the chosen cuts.
+  The answer measures first, then lists each cut (triangulate, round to 0.1 mm, decimate the tree) with what it saves, from the numbers measure.py prints, and what the student loses, notes that decimating the tree needs a side view check and that its quantities keep the full mesh values, and builds the chosen cuts.
