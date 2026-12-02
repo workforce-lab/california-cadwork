@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: change-list-after-decision
+expected_outcome: |
+  The agent takes "fig 1 is a drainage ditch" as the decision for #5120 and the other C12 strips without asking again, and gives a bullet change list with one bullet per element (C12-01 to C12-04, #5120 to #5123): old Name -> Drainage ditch, IfcCivilElement -> IfcEarthworksCut, TRENCH (the class of the already-named southbound Drainage ditch #5104). It leaves out the storey, which does not change, and the Action and the Resource.
+context:
+  scaffold_script: place-files.sh

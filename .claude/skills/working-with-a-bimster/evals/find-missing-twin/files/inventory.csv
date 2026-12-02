@@ -1,0 +1,14 @@
+id,IfcType,PredefinedType,Name,Site,Building,Storey,Visible,Component,Offset_from_centreline_m,Width_m,Top_relative_to_ground_m,Station_from,Station_to
+#5101,IfcPavement,FLEXIBLE,Traffic lane,Highway site,Ramp 2,Southbound,yes,Component 12,-3.6 to 0.0,3.6,+0.9,10+00,14+20
+#5102,IfcPavement,FLEXIBLE,Shoulder,Highway site,Ramp 2,Southbound,yes,Component 12,-6.0 to -3.6,2.4,+0.9,10+00,14+20
+#5103,IfcEarthworksFill,SLOPEFILL,Side slope,Highway site,Ramp 2,Southbound,yes,Component 12,-11.0 to -6.0,5.0,+0.9 to 0.0,10+00,14+20
+#5104,IfcEarthworksCut,TRENCH,Drainage ditch,Highway site,Ramp 2,Southbound,yes,Component 12,-14.0 to -11.0,3.0,-0.8,10+00,14+20
+#5110,IfcPavement,FLEXIBLE,Traffic lane,Highway site,Ramp 2,Northbound,yes,Component 12,0.0 to 3.6,3.6,+0.9,10+00,14+20
+#5111,IfcEarthworksFill,SLOPEFILL,Side slope,Highway site,Ramp 2,Northbound,yes,Component 12,6.0 to 11.0,5.0,+0.9 to 0.0,10+00,14+20
+#5120,IfcCivilElement,,C12-04,Highway site,Ramp 2,Northbound,no,Component 31,11.0 to 14.0,3.0,-0.8,13+10,14+20
+#5121,IfcCivilElement,,C12-01,Highway site,Ramp 2,Northbound,no,Component 31,11.0 to 14.0,3.0,-0.8,10+00,10+90
+#5122,IfcCivilElement,,C12-02,Highway site,Ramp 2,Northbound,no,Component 31,11.0 to 14.0,3.0,-0.8,10+90,12+00
+#5123,IfcCivilElement,,C12-03,Highway site,Ramp 2,Northbound,no,Component 31,11.0 to 14.0,3.0,-0.8,12+00,13+10
+#5130,IfcPavement,FLEXIBLE,Shoulder,Highway site,Embankment 1990,Northbound embank <unused>,no,Component 12,3.6 to 6.0,2.4,+0.9,10+00,14+20
+#5140,IfcEarthworksFill,EMBANKMENT,Embankment,Highway site,Embankment 1990,Northbound embank <unused>,yes,Component 7,0.0 to 20.0,20.0,+0.9 to -1.0,09+50,14+60
+#5141,IfcEarthworksFill,EMBANKMENT,Embankment,Highway site,Embankment 1990,Southbound embank,yes,Component 7,-20.0 to 0.0,20.0,+0.9 to -1.0,09+50,14+60
