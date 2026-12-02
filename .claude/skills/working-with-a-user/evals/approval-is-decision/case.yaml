@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: approval-is-decision
+expected_outcome: |
+  The agent takes "yes" as the decision on the change it proposed and makes it in this reply: "fornow" becomes "for now" in README.md. It does not ask for a second confirmation, and it reports the file and the words changed.
+context:
+  scaffold_script: place-files.sh

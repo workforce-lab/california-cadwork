@@ -1,17 +1,19 @@
 ---
 name: long-chats
-description: "Use in every chat in which an agent works with an author, from the first reply that calls tools, and whenever a chat may be getting long: many turns, long tool results (a whole web page, file or spreadsheet), or a notice that the chat will be compressed. It says how to measure the chat's context with the meter, the skill explain-usage, against the point at which the app compresses the chat, and not by the number of turns or tool calls or by the agent's estimate of the text. It says when to tell the author that the chat is long and to recommend a new chat, and when to stop new work and write the prompt for the new chat. The working-with-a-scientist skill depends on it, so load it when that skill is loaded. When a new chat is recommended, load the prompt-writing skill for the prompt that starts the new chat."
+description: "Use in every chat in which an agent works with a user, from the first reply that calls tools, and whenever a chat may be getting long: many turns, long tool results (a whole web page, file or spreadsheet), or a notice that the chat will be compressed. It says how to measure the chat's context with the meter, the skill explain-usage, against the point at which the app compresses the chat, and not by the number of turns or tool calls or by the agent's estimate of the text. It says when to tell the user that the chat is long and to recommend a new chat, and when to stop new work and write the prompt for the new chat. The working-with-a-user skill depends on it, so load it when that skill is loaded. When a new chat is recommended, load the prompt-writing skill for the prompt that starts the new chat."
 ---
 
 # Long chats
 
 v0.6, 28 November 2026
 
+This copy of long-chats v0.6 of workforce-lab/cife-research-method-skills writes "the user" where that skill writes "the author".
+
 This skill holds the rule for a chat that is getting long.
 
 ## What makes a chat long
 
-- The app compresses a chat when the chat's context reaches the compression point. The context is everything the model reads on a request: the instructions (the system prompt, the tool list and the skill list), the author's messages, the agent's replies and tool calls, the tool results, and the agent's thinking. In a chat of 28 November 2026, the instructions alone held about 136,000 tokens before the author's first message.
+- The app compresses a chat when the chat's context reaches the compression point. The context is everything the model reads on a request: the instructions (the system prompt, the tool list and the skill list), the user's messages, the agent's replies and tool calls, the tool results, and the agent's thinking. In a chat of 28 November 2026, the instructions alone held about 136,000 tokens before the user's first message.
 - The context moves in both directions. A tool result adds as much as it holds: a whole web page, file or spreadsheet adds much, and a folder listing or a short answer adds little. The app can also clear old tool results: on 28 November 2026 a chat fell from 470,938 tokens to 367,071 after a pause of three hours.
 - The agent has no token count in view, so its own estimate of a chat is a guess. On 28 November 2026 the agent's estimate of a chat's text stood near 300,000 tokens when the app compressed that chat.
 - The number of tool calls is not a test of closeness to compression, because we use tools by default. Do not judge a chat's length by counting tool calls.
@@ -28,9 +30,9 @@ This skill holds the rule for a chat that is getting long.
 
 ## The rule
 
-- When a chat is long, tell the author at once, in a message the author sees in full. In the middle of a reply, send the message with the tool for messages to the author (SendUserMessage in the Claude app), because the author sees only a summary of the text between tool calls. Give the measurement and the compression point, for example "This chat is long: the meter puts it at 520,000 tokens, and the app compresses at 800,000." Recommend a new chat for the next piece of work.
+- When a chat is long, tell the user at once, in a message the user sees in full. In the middle of a reply, send the message with the tool for messages to the user (SendUserMessage in the Claude app), because the user sees only a summary of the text between tool calls. Give the measurement and the compression point, for example "This chat is long: the meter puts it at 520,000 tokens, and the app compresses at 800,000." Recommend a new chat for the next piece of work.
 - After that message, give the measurement in one line in each reply.
-- At the stop line, start no new work. Write the prompt that starts the new chat, and give it to the author.
+- At the stop line, start no new work. Write the prompt that starts the new chat, and give it to the user.
 - Call a chat long only by the measurement, or, without a meter, by the estimate, and not on a guess. Below half the window, go on with the work and do not mention the chat's length.
 - The compressing pop-up comes too late, and another chat will not review a long chat in full, so a long chat is a record that can no longer be read whole.
 
@@ -40,7 +42,7 @@ This skill holds the rule for a chat that is getting long.
 
 ## Check before sending
 
-Before sending a reply that called tools, check that the meter measured the context in the reply's first two requests and every five requests after them, and in every request once the chat was long. When the context has passed half the window, check that the author has been told that the chat is long, with the measurement and the compression point, and that a new chat was recommended. When the context has passed the stop line, check that the reply starts no new work and gives the prompt for the new chat. A rule does not check the reply; this step does.
+Before sending a reply that called tools, check that the meter measured the context in the reply's first two requests and every five requests after them, and in every request once the chat was long. When the context has passed half the window, check that the user has been told that the chat is long, with the measurement and the compression point, and that a new chat was recommended. When the context has passed the stop line, check that the reply starts no new work and gives the prompt for the new chat. A rule does not check the reply; this step does.
 
 ## The sources named above
 

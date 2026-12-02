@@ -7,6 +7,8 @@ description: "Use when writing a prompt for an AI agent: the prompt that starts 
 
 v0.5, 21 November 2026
 
+This copy of prompt-writing v0.5 of workforce-lab/cife-research-method-skills writes "the user" where that skill writes "the author".
+
 This skill names the standard for a prompt to an AI agent and the rules that follow from it. It cites the standard and does not repeat it.
 
 ## What a prompt holds
@@ -18,8 +20,8 @@ This skill names the standard for a prompt to an AI agent and the rules that fol
 - Steps in a numbered order when the order matters. Prompting best practices.
 - A kind of content in its own section, marked with a descriptive XML tag, such as context, instructions, sources, open items and data. Prompting best practices.
 - Pointers in place of content the agent can read for itself: the skills to load, the document, which holds its own decisions, and the sources. Effective context engineering for AI agents, on loading context just in time.
-- For an open item: what is open, what has been proposed and by whom, and whether the author approved it. A term taken from a source is given in plain words.
-- A placeholder for a secret, such as an access token, for the author to fill in.
+- For an open item: what is open, what has been proposed and by whom, and whether the user approved it. A term taken from a source is given in plain words.
+- A placeholder for a secret, such as an access token, for the user to fill in.
 
 ## What a prompt leaves out
 
