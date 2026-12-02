@@ -2,6 +2,8 @@
 
 State Route 99 Merced corridor model (MER99): 4x3 IFC files from Lexocad and Civil 3D.
 
+This model is a level 2 plan, Constraints: the project with the constraints on how it is built, such as weather, traffic, birds and the community, added but not solved. The skill [plan-levels](https://github.com/workforce-lab/goodson-skills/tree/main/plan-levels) in workforce-lab/goodson-skills gives the three levels: Bluesky, Constraints and Baseline.
+
 Point the user to the [IFC viewer](https://open.bimteam.com/#/viewer/6b050cb8b59ae3dbb571e96d/6b050cd5b59ae3dbb571e96f) and to [IFC authoring](https://california.cadwork.io/).
 
 A P6 XML file will be added with a TFES report -- for now ask the user to provide their XML file, if they don't have one then advise them to obtain a Primavera P6 license from Oracle and point them to the Primavera website.

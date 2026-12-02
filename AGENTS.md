@@ -2,6 +2,10 @@
 
 The skills for this repository are in `.claude/skills/`. Each skill is a folder with a `SKILL.md` file. Before a task, read the `SKILL.md` of each skill whose description matches the task, and follow it.
 
+## Plan level
+
+The students receive this model as a level 2 plan, Constraints, and work back from it to level 1, Bluesky. Before writing this file, the README or other text that students read, load the skill [plan-levels](https://github.com/workforce-lab/goodson-skills/tree/main/plan-levels) in workforce-lab/goodson-skills. Describe the model at level 2: the existing site, the proposed work and the constraints. Do not describe level 3, Baseline, means and methods, such as the traffic control at a retaining wall or the wall formwork; their skills stay in `.claude/skills/` for the students to start.
+
 Before writing or revising a skill, load Anthropic's skill-creator skill and follow it. It gives Anthropic's method for writing a skill and testing it. In Claude Code it is a skill named skill-creator, such as `skill-creator:skill-creator` or `anthropic-skills:skill-creator`; in claude.ai it is a skill from Anthropic, turned on under Customize > Skills. Its source is https://github.com/anthropics/skills/tree/main/skills/skill-creator.
 
 ## Where files go
