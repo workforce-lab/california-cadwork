@@ -9,7 +9,7 @@ v0.1, 2 December 2026
 
 This is the root skill of the repository's baseline for an agent's work with its user. The user is the person the agent works with in the chat, such as a student working on the model. Where the repository's files speak of the author or the instructor, they mean the person who wrote the repository; that person is the user only when that person is the one in the chat.
 
-Load this skill before the first reply in every session. AGENTS.md imports it, so in Claude Code it is in context from the start. Its rules are standard rules of clear work: be clear, be concise, and do not use inference. An agent has to be told them explicitly. The rules are taken from the skills working-with-a-scientist v0.33 and california-grammar v0.23 of workforce-lab/cife-research-method-skills, with "the user" in place of "the author", and without the rules that serve only the work with the author of those skills.
+Load this skill before the first reply in every session. AGENTS.md imports it, so in Claude Code it is in context from the start. Its rules are standard rules of clear work: be clear, be concise, and do not use inference. An agent has to be told them explicitly.
 
 ## The skills it loads
 

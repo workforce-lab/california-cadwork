@@ -7,8 +7,6 @@ description: "Use in every chat in which an agent works with a user, from the fi
 
 v0.6, 28 November 2026
 
-This copy of long-chats v0.6 of workforce-lab/cife-research-method-skills writes "the user" where that skill writes "the author".
-
 This skill holds the rule for a chat that is getting long.
 
 ## What makes a chat long

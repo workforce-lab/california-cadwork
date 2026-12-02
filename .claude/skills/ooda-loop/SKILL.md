@@ -7,7 +7,7 @@ description: "Run the OODA loop (observe, orient, decide, act) as a procedure, o
 
 v0.1, 2 December 2026
 
-Adapted from ooda-loop v0.16 of workforce-lab/cife-research-method-skills, 27 November 2026. That skill is written for work with an author or a scientist; this one is written for work with the user, the person the agent works with in the chat.
+This skill is written for work with the user, the person the agent works with in the chat.
 
 This skill runs the OODA loop (observe, orient, decide, act) as a procedure for an agent's work with a user. The loop is the basic sequence of the command and control process in United States Marine Corps doctrine, and that doctrine is the standard here: Marine Corps Doctrinal Publication 6, Command and Control, with the Army's confirmation brief for the orienting discussion. The doctrine treats the loop as something a unit does, one step after another, and this skill does the same. The rounds follow a commission meeting under Robert's Rules of Order: a topic comes to the floor, the observation is presented, the members discuss it, and competing motions are debated and voted on.
 

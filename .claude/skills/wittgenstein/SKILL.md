@@ -7,7 +7,7 @@ description: "Rules for a reply to the user, taken from Wittgenstein's Tractatus
 
 v0.1, 2 December 2026
 
-Adapted from wittgenstein v0.2 of workforce-lab/cife-research-method-skills, 27 November 2026. That skill is written for work with an author; this one is written for work with the user, the person the agent works with in the chat.
+This skill is written for work with the user, the person the agent works with in the chat.
 
 This skill takes its rules for a reply from Ludwig Wittgenstein's Tractatus Logico-Philosophicus, in the Ogden translation of 1922. The Tractatus is the model: it makes almost no arguments, and it says what it says in 525 short, numbered declarative statements. A reply to the user takes the same form.
 

@@ -88,4 +88,4 @@ Claude Code works on a clone of the repository instead. It reads and edits the f
 
 ## Reading the lab skills
 
-The user's profile says to read the lab's skills from the repository `workforce-lab/cife-research-method-skills` before the work. List a skill's folder through the GitHub connection, then download its `SKILL.md` from the `download_url` in the listing at once with `curl -sS -o NAME.md "DOWNLOAD_URL"`. The token in a `download_url` expires after a few minutes, so a download from an old link returns "404: Not Found". The file `.claude/settings.json` allows that `curl` command, so the permission checker does not block it. If the download is blocked, fetch the file through the GitHub connection, which returns it as Base64, and decode it with `base64 -d`.
+The lab's skills are kept in this repository, as copies in `.claude/skills/`. Read them there.

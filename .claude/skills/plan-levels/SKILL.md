@@ -7,8 +7,6 @@ description: "The three levels of a construction plan that the author teaches: l
 
 v0.1, 2 December 2026
 
-This is a copy of plan-levels v0.1 of workforce-lab/goodson-skills, kept in this repository so that a student who has only this repository can read it.
-
 A construction plan is built up in three levels. The author gave them on 2 December 2026, in these words:
 
 - "Level 1 plan: Bluesky -- everything on project has no constraights"
@@ -25,7 +23,7 @@ The three names are the author's terms for teaching. No published source was rea
 
 ## Moving between levels
 
-- **Level 1, Bluesky,** is the schedule of the project's activities, named by AROW (skill arow in workforce-lab/california-cadwork), with no constraints. The author said it is "easy enough as thta is just the AROW without constraights", and on being asked, confirmed that this is level 1.
+- **Level 1, Bluesky,** is the schedule of the project's activities, named by AROW (skill ifc-element-naming in `.claude/skills/`), with no constraints. The author said it is "easy enough as thta is just the AROW without constraights", and on being asked, confirmed that this is level 1.
 - **Level 1 to level 2:** add the constraints. The author said: "the adding constraights usually means adding milestones to represent those constraights".
 - **Level 2 to level 3:** solve the constraint milestones one at a time, from the first, with the Goodson skills such as the TFES report. Skill constraints-to-baseline gives the steps.
 
