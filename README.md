@@ -44,6 +44,8 @@ The model is the Lexocad file merced.lxz. In Lexocad:
 - Class: `elem.convertToIfcType(name)` returns a new element (skill `ifc-element-naming`), so check that the GlobalId and the containment survive, or set Name and ObjectType only.
 - Do not change the component to name an element. If a component must change for another reason: `lx.setNewComponentByColorAndName(colour, Base.String(name), e)` finds the component by its cadwork colour, so a colour already in use puts the element on that component; and `e.getComponentType().setName(name)` renames a shared component for every element on it.
 - Each run is one transaction and can be undone in one step. Save only when the author asks.
+- To replace an element's geometry and keep its GlobalId, as for the haul road's pavement, cut, fill and terrain (skill `haul-road`, record in [`rw3_haul_road/`](rw3_haul_road/README.md)): `e.setGeometry` of a new `lx.FacetedBrep`. In merced.lxz the road is the IfcRoad "Haul road RW3 gore".
+- While a design is still being fixed, overwrite its file: the author said "why not overwrite design 6 since your previous version was not usable and we are fixing 6 still". The Lexocad save can time out on the connector while the file is still written, so check the file on disk.
 
 `merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is a light-weight copy of r2, for viewing. After it is opened in Lexocad and saved to IFC again, the file can be larger. That is OK.
 ## Light-weight copy for students' laptops

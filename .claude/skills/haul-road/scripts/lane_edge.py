@@ -1,8 +1,17 @@
-import numpy as np, pickle, sys
+"""The lane's edge on the wall side, ordered from the start of the wall face to its end.
+
+    python -I .claude/skills/haul-road/scripts/lane_edge.py FOLDER/project.json
+
+Run it from the root of the repository. It reads the lane from the model and writes lane_edge of the
+project file.
+"""
+import numpy as np, sys, os
 from collections import defaultdict, Counter
-SP=sys.argv[1]; B=sys.argv[2]
-G=pickle.load(open(SP+'/geo.pkl','rb')); v=G[388978][2]; fa=G[388978][3]
-F=np.load(B+'/face.npy'); P=F[:,:2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import haul_project as hp
+PRJ=hp.load(sys.argv[1])
+v,fa=hp.lane_mesh(PRJ)
+F=np.load(PRJ['face']); P=F[:,:2]
 # weld vertices
 key=np.round(v,3); u,inv=np.unique(key,axis=0,return_inverse=True); inv=inv.ravel(); V=u; FA=inv[fa]
 nz=np.cross(V[FA[:,1]]-V[FA[:,0]],V[FA[:,2]]-V[FA[:,0]]); nn=nz/np.linalg.norm(nz,axis=1)[:,None]
@@ -27,9 +36,9 @@ def trim(a,b):
     d=np.array([np.hypot(*(b-q).T).min() for q in a]); return a[d>2.0]
 c1t=trim(c1,c2); c2t=trim(c2,c1)
 def dface(a): return np.mean([np.hypot(*(P-q).T).min() for q in a[::max(1,len(a)//50)]])
-print('chain lengths',len(c1t),len(c2t),'mean dist to RW3 face',dface(c1t),dface(c2t))
+print('chain lengths',len(c1t),len(c2t),'mean dist to the wall face',dface(c1t),dface(c2t))
 gore=c1t if dface(c1t)<dface(c2t) else c2t
-# orient from SE (near face start) to NW
+# orient from the start of the wall face to its end
 if np.hypot(*(gore[0]-P[0]))>np.hypot(*(gore[-1]-P[0])): gore=gore[::-1]
 z={}
-np.save(SP+'/g38_gore_edge.npy',gore); print('gore edge pts',len(gore),'length %.1f'%np.hypot(*np.diff(gore,axis=0).T).sum(), gore[0].round(1),gore[-1].round(1))
+np.save(PRJ['lane_edge'],gore); print('lane edge pts',len(gore),'length %.1f'%np.hypot(*np.diff(gore,axis=0).T).sum(), gore[0].round(1),gore[-1].round(1))

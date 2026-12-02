@@ -1,0 +1,17 @@
+{
+  "name": "RW3 gore haul road",
+  "source_ifc": "merced_sr99_lexo_ifc43_preliminary_r2.ifc",
+  "lane": 388978,
+  "ground_elements": [393069, 389510, 390043],
+  "datum_z": 50.05,
+  "s_end": 463.0,
+  "face": "rw3_haul_road/face.npy",
+  "feet": "rw3_haul_road/feet.npz",
+  "krail_near": "rw3_haul_road/krail_gore2009.json",
+  "krail_lane": "rw3_haul_road/krail_g38.json",
+  "terrain": "rw3_haul_road/terrain_before_road.npz",
+  "lane_edge": "rw3_haul_road/lane_edge.npy",
+  "profile_out": "rw3_haul_road/haul_profile.json",
+  "meshes_out": "rw3_haul_meshes.pkl",
+  "design": {}
+}
