@@ -5,7 +5,7 @@ description: "How to lay out, model and check a temporary haul road for construc
 
 # Haul road
 
-v0.1, 1 December 2026
+v0.2, 1 December 2026
 
 A haul road here is a temporary road that the contractor builds so that trucks and machines can reach the work: for the retaining wall RW3 of the MER99 corridor model, concrete mixer trucks, material handlers and flatbed trucks with wall panels, possibly a semi. It is formed by cut, by fill or by both. This skill gives the method that was worked out with the author on 1 December 2026, the author's corrections, and the facts on surfacing, compaction and equipment with their sources. A number with no source is marked as a choice of the agent or as recalled.
 
@@ -54,20 +54,19 @@ No Caltrans source read for this skill specifies a temporary haul road. The Calt
 
 ## Equipment
 
-| Machine | Work on the haul road | Source |
+Use one machine for the earthwork, not three. The author said: "we cant use all three unless absolutely required: excavator, dozer, motor grader". The author's usual way: "the exacator would do all the excavation on embank -- then laborers would chain the gate on the 12yd dump trucks and sprad the rgavel with sovels before a smoothdrum smashes it all down". So the crew and the machines are these:
+
+| Crew or machine | Work on the haul road | Source |
 |---|---|---|
-| Excavator | cut near the wall, where the kicker feet leave no room for a dozer; load trucks | the agent's choice |
-| Dozer | rough grading: cut, push and spread fill | source 5 |
-| Padfoot (sheepsfoot) roller | compact the fill, for cohesive soil | sources 5, 6 |
-| Smooth-drum vibratory roller | compact the AB and seal the surface | sources 5, 6 |
-| Motor grader | fine grade, cross fall, and upkeep of the road while trucks use it | source 5 |
-| Wheel loader | load AB from the stockpile, place it, clean up | the agent's choice |
-| Dump trucks, end dump or bottom dump | bring the AB and the fill | the agent's choice |
+| Excavator | all the excavation: the cut, and the fill on the embankment | the author |
+| 12 yd dump trucks | bring the gravel; with the tailgate chained, the gravel spreads as the truck moves | the author |
+| Laborers with shovels | spread the gravel to grade | the author |
+| Smooth-drum roller | compact the gravel and the fill | the author |
 | Water truck | moisture for compaction, and dust control | source 2 |
 | Nuclear gauge | test relative compaction under California Test 231 | source 3 |
 | Flaggers | stop ramp traffic while trucks back in | the author |
 
-Check vibration near the fresh wall and its forms before running a vibratory roller beside them (source 6).
+Add a dozer or a motor grader only when the work absolutely requires it, and say why. A loader and a padfoot roller are not in the author's crew, so leave them out unless the work requires them. Check vibration near the fresh wall and its forms before running a vibratory roller beside them (source 5).
 
 ## In the model
 
@@ -92,11 +91,10 @@ Before handing over a haul road, check that it starts and ends where the author 
 
 ## Sources
 
-Sources 1 and 2 were read on 1 December 2026. Sources 3 to 6 were read through the passages that a web search returned that day, not in full. When the current Caltrans Standard Specifications are at hand, take Sections 19, 26 and 17 from them and update this skill.
+Sources 1 and 2 were read on 1 December 2026. Sources 3 to 5 were read through the passages that a web search returned that day, not in full. When the current Caltrans Standard Specifications are at hand, take Sections 19, 26 and 17 from them and update this skill.
 
 1. Caltrans. Construction Manual, Chapter 4, Section 19, Earthwork, July 2019. Section 4-1903E, Compaction. https://dot.ca.gov/-/media/dot-media/programs/construction/documents/policies-procedures-publications/construction-manual/sec-4-19.pdf
 2. Caltrans. Construction Manual, Chapter 4, Section 26, Aggregate Bases. https://dot.ca.gov/programs/construction/construction-manual/section-4-26-aggregate-bases
 3. Caltrans. Standard Specifications, Section 26, Aggregate Bases, as hosted by the Minnesota Department of Transportation. https://www.dot.state.mn.us/mnroad/nrra/structure-teams/geotechnical/files/recycled-aggregate/aggregate-base-specification-california.pdf
 4. Caltrans. Foundation Manual, Chapter 4, Footing Foundations. https://dot.ca.gov/-/media/dot-media/programs/engineering/documents/structureconstruction/foundation/sc-foundation-chapt4-a11y.pdf
-5. Chadwick-Baross, a dealer. Road Building Equipment: Guide to Construction Stages. https://www.chadwick-baross.com/blog/road-construction-equipment-guide/
-6. Equipment Radar. 7 Most Common Types of Compaction Rollers Used in Construction. https://www.equipmentradar.com/blog/most-common-types-of-compaction-rollers-used-in-construction-R952161
+5. Equipment Radar. 7 Most Common Types of Compaction Rollers Used in Construction. https://www.equipmentradar.com/blog/most-common-types-of-compaction-rollers-used-in-construction-R952161
