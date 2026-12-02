@@ -5,7 +5,7 @@ description: "How to work with a BIMster, the person who builds and reviews a BI
 
 # Working with a BIMster
 
-v0.3, 2 December 2026
+v0.4, 2 December 2026
 
 A BIMster, the author's word, is the person who builds and reviews the BIM with the agent. The BIMster knows what the model's elements are; the agent knows what the files hold. The work goes well when the agent shows the BIMster exactly the element in question, the BIMster says what it is, and the agent writes that into the model at once. This skill gives that way of working, from the author's corrections while a corridor model was renamed by the AROW schema (skill arow).
 
@@ -45,7 +45,7 @@ The first run reads the whole model's geometry with ifcopenshell, which can take
 
 - Name by AROW (skill arow): the Name holds the Object only; the Work area is the site, building and storey.
 - Choose the IFC 4x3 class and predefined type from the schema, not from memory: `ifcopenshell.ifcopenshell_wrapper.schema_by_name('IFC4X3_ADD2').declaration_by_name('IfcBeamTypeEnum').enumeration_items()`. For example, IfcBeam has no GIRDER in IFC 4x3; its value is GIRDER_SEGMENT.
-- In Lexocad, `convertToIfcType` makes a new element with a new GlobalId, and `setGlobalId` does not take the old one back while it is in use. Say so before or with the change, keep a log of old and new GlobalIds in the session's notes folder, and let the BIMster decide whether to keep the new ones.
+- In Lexocad, `convertToIfcType` makes a new element with a new GlobalId, and the removed element keeps the old one, so `setGlobalId` on the new element fails. Give the removed element a new GlobalId first, with `old.setGlobalId(Base.GlobalId_createGlobalId())`, then set the old GlobalId on the new element. On 2 December 2026 this kept the GlobalIds of 17 converted elements.
 - Other agent sessions may edit the same open model. Before an undo, make sure the change it reverses is your own. After a save, tell those sessions the file and the time, so that they know their changes went into it.
 
 ## Check before answering
