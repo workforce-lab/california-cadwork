@@ -5,7 +5,7 @@ description: "How to name and place IFC elements so that a person or an AI agent
 
 # IFC element naming
 
-v0.2, 1 December 2026
+v0.3, 1 December 2026
 
 A model's names are what an agent reasons on. When an element carries only a code, or a name that says the wrong thing, the agent guesses, and a guess built on that is wrong. On 1 December 2026 an agent took #389510, named "2009 NB to ramp 1 lower", for the ramp 1 lane: it was a drainage ditch strip in the gore, and the lane was #388978, named only "G38-01", of the same IFC class. The K-rail it laid stood in the ditch. This skill gives the rule that prevents that, from the AROW schema.
 
@@ -37,7 +37,7 @@ The author set how AROW is used here, on 1 December 2026:
 Two notes on this use:
 
 - Source 1 takes Resource narrower: only the material that is part of the object or gives it shape, because a field instruction serves one crew (p. 18). The original activity ontology it extends, OAR (Darwiche et al., 1988, as source 1 gives it), takes Resource as any resource: labor, equipment, material or information. The L/E/M Resource here is OAR's, which suits scheduling and costing crews.
-- For a road, the IFC type alone does not tell a lane from a shoulder: both are pavement. The detail comes from the IfcRoadPart that holds them (TRAFFICLANE, SHOULDER) or from the element's predefined type and Name. A sub-storey is a storey split into parts, in Lexocad a storey with composition type PARTIAL.
+- For a road, no IFC element type tells the roadway, the shoulder and the gore apart (source 2): IfcPavement has only FLEXIBLE and RIGID, IfcCourse only layer types (PAVEMENT, CORE, FILTER and others), IfcKerb none. So within one IFC type the fields that separate them are the element's component and its Name, as the author said: "we have IFC component or attribute: name as fields to seperate between IFC Type". The spatial structure can carry the same split: IfcRoadPart has TRAFFICLANE, SHOULDER, HARDSHOULDER, SOFTSHOULDER, ROADSIDE and others, but no gore, so a gore is USERDEFINED with ObjectType "Gore". A sub-storey is a storey split into parts, in Lexocad a storey with composition type PARTIAL.
 
 The method finds an element by matching these values, so it can only find what is named by them. Three rules of source 1 carry over to every model:
 
