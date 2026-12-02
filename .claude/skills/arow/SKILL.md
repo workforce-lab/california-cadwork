@@ -33,14 +33,14 @@ The author set this use on 1 December 2026:
 |---|---|---|
 | A, Action | a verb in the style of a CSI specification: Place, Excavate, Build, Set, Pour | the activity's name, in the schedule and in the skills |
 | R, Resource | labor, equipment and material (L/E/M), OAR's broader Resource | the skills, for example the crews of skill haul-road |
-| O, Object | the IFC type, with the detail that tells one part from another | the element's class, and its component and Name, as the author said: "we have IFC component or attribute: name as fields to seperate between IFC Type" |
+| O, Object | the IFC type, with the detail that tells one part from another | the element's class and its Name. The author said: "we have IFC component or attribute: name as fields to seperate between IFC Type", and "we only need one or the other"; this repository uses Name |
 | W, Work area | the IFC spatial structure: site, building (or facility), storey, sub-storey | the tree of sites, buildings and storeys, never the Name |
 
 ## Naming an IFC element by AROW
 
 1. **The Name holds the Object only.** Write the element, and the subgroup where one is needed: "Traffic lane", "Shoulder", "Drainage ditch", "Gore slope", "Wall form stud 2x6". Do not put the Work area in the Name: "Shoulder, ramp 1" is wrong, because "ramp 1" is W and the storey "Ramp 1" already holds it. The author called the first names of 1 December 2026 "in violation of AROW" for that reason.
-2. **The component and the ObjectType say the same Object.** Give each kind of object its own component, named for the object, and set ObjectType to it (in Lexocad, predefined type USERDEFINED first). Elements of one kind share one component; elements of different kinds never share one. A component shared by unlike elements, such as "New component 5350" under 84 elements of the ramp and the embankments, hides the Object.
-3. **The class says as much as IFC can.** Use the IFC class and predefined type that fit (skill ifc-element-naming). Where IFC has no type that separates the parts, as for roadway, shoulder and gore, the component and the Name carry the difference.
+2. **One field, not two.** Write the Object once, in the Name, and not again in the component or the ObjectType. In Lexocad the component is exported as the IFC ObjectType (the r2 file shows ObjectType "New component 5350"), so writing the Object in both says it twice. Name is the field chosen because it is the IFC attribute (IfcRoot.Name) that every tool and agent reads. Leave the component as it is.
+3. **The class says as much as IFC can.** Use the IFC class and predefined type that fit (skill ifc-element-naming). Where IFC has no type that separates the parts, as for roadway, shoulder and gore, the Name carries the difference.
 4. **The Work area is the spatial structure.** Put the element in the site, building and storey of the place where it is built; split a storey into sub-storeys (composition type PARTIAL) for zones, pours or station ranges. A storey whose name says an era or a use, such as "Northbound embank <unused>", is not a Work area: move the element, or rename the storey for the place.
 5. **Codes go in Tag.** Keep an old code or an old name, such as G38-01, in the element's Tag, so that notes and other files still find it.
 6. **The Resource and the Action stay out of the product model's names,** except where the element is itself a resource, such as a form or a K-rail section: then its Name says the resource and the object it serves ("Wall form stud 2x6").
@@ -48,24 +48,24 @@ The author set this use on 1 December 2026:
 
 ## In Lexocad
 
-- Name: `e.setUserName(Base.String(name))`. Tag: `e.setTag(text)`. ObjectType: `e.setPredefinedTypeName('USERDEFINED')`, then `e.setObjectType(text)` with a plain `str`.
-- Own component: `lx.setNewComponentByColorAndName(colour, Base.String(name), e)`, then `doc.recompute()`. The component is found by its cadwork colour: a colour that another component already uses puts the element on that component. So check, after the call, that no other element shares the element's component, and only then rename the component with `e.getComponentType().setName(name)`. Renaming a shared component renames it for every element on it.
+- Name: `e.setUserName(Base.String(name))`. Tag: `e.setTag(text)`.
+- Do not change the component to name an element. If a component must change for another reason: `lx.setNewComponentByColorAndName(colour, Base.String(name), e)` finds the component by its cadwork colour, so a colour already in use puts the element on that component; and `e.getComponentType().setName(name)` renames a shared component for every element on it.
 - Each run is one transaction and can be undone in one step. Save only when the author asks.
 
 ## Example: ramp 1 of the MER99 corridor model, 1 December 2026
 
-| Element | Old Name | Name, component, ObjectType | Tag | Building / storey |
+| Element | Old Name | Name | Tag | Building / storey |
 |---|---|---|---|---|
 | #388978 | G38-01 | Traffic lane | G38-01 | Embankment 1950 / Ramp 1 |
 | #389860 | G46-01 | Shoulder | G46-01 | Embankment 1950 / Ramp 1 |
 | #389510 | 2009 NB to ramp 1 lower | Drainage ditch | 2009 NB to ramp 1 lower | Embankment 1950 / Ramp 1 |
 | #393069 | 2009 NB to ramp 1 | Gore slope | 2009 NB to ramp 1 | Embankment 1950 / Northbound embank <unused> |
 
-Before this, an agent took the drainage ditch for the lane, because the lane was named only G38-01, the ditch's name said "ramp 1", and all four shared one IFC class and one component. The storey of the gore slope is still not a Work area (rule 4); that is open.
+Before this, an agent took the drainage ditch for the lane, because the lane was named only G38-01, the ditch's name said "ramp 1", and all four shared one IFC class and one component. Their component, "New component 5350", and their ObjectType are left as they were. The storey of the gore slope is still not a Work area (rule 4); that is open.
 
 ## Check before answering
 
-Before naming or renaming, check each part: the Name holds the Object and nothing of the Work area; the component and ObjectType say the same Object and the component is not shared with unlike elements; the element sits in the storey of its place; any code is in Tag; and the words match the words already used for the same thing. Read the element back after the change.
+Before naming or renaming, check each part: the Name holds the Object and nothing of the Work area; the Object is not written a second time in the component or the ObjectType; the element sits in the storey of its place; any code is in Tag; and the words match the words already used for the same thing. Read the element back after the change.
 
 ## Sources
 
