@@ -1,8 +1,8 @@
 # Assign each wall-form element to the inner form (back face) or the outer form (front face).
 # Usage: python -I split_inner_outer.py INDEX.json FACE.npy SITE OUT.json
-#   INDEX.json  from the Lexocad export in SKILL.md: [globalId, name, storey, site, [x,y,z] world centre, building]
-#   FACE.npy    the wall's front (exposed) face line, rows [x, y, z, top, s] (rw3_full_builder/face.npy)
-#   SITE        the site whose form building is split, e.g. "Site (5)"
+#   INDEX.json  exported from the model (SKILL.md, step 1): [globalId, name, storey, site, [x,y,z] world centre, building]
+#   FACE.npy    the wall's front (exposed) face line, rows [x, y, z, top, s]
+#   SITE        the name of the site whose form building is split
 #   OUT.json    {globalId: [side, storey]}, side "inner" or "outer"
 # Rule: an element whose centre lies behind the stem mid-line is in the inner form; in front of it, the outer form.
 # The stem mid-line is the mean offset of the form ties, in 2 m bins along the wall. Ties and top spreaders go with

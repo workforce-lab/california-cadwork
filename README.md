@@ -59,6 +59,17 @@ Before this, an agent took the drainage ditch for the lane, because the lane was
 
 In merced.lxz the haul road's elements are "Haul road pavement" (IfcPavement), "Haul road cut" (IfcEarthworksCut) and "Haul road fill" (IfcEarthworksFill), in IfcRoad "Haul road RW3 gore" / IfcRoadPart "Haul road RW3 gore, construction access". The terrain they cut is "Existing ground", an IfcGeographicElement of predefined type TERRAIN, in Embankment 1950 / Northbound embank w/ excavation; it was "SR 99 NB terrain", an IfcEarthworksFill, until the class change gave it a new GlobalId. "Existing ground, context" is the separate 1,504 x 1,504 m context mesh.
 
+### Wall-form buildings of RW3, 1 December 2026
+
+The skill `wall-form-buildings` gives the method; these are the buildings and counts of RW3, made in merced.lxz.
+
+- The author asked: "those go up at different times and need to be on different IFC builings under the RW3 IFC site", and "the kickers that are within 12 feet of the lane, as we already designed".
+- Under Site (1), which holds "Retaining Wall 3 NB east": the building "Wall forms RW3 NB east, inner form (back face, heel side)", with the six storeys, and the building "Wall forms RW3 NB east, outer form (front face, exposed)", with the same six storeys and a seventh, "Kickers within 12 ft of lane G38-01". The skill's split command named the site "Site (5)", where its structure named "Site (1)"; both names are given here as the skill gave them.
+- The front face line was `rw3_full_builder/face.npy` in the Lexocad lab folder; a copy is `rw3_haul_road/face.npy` in this repository. The stem mid-line is 0.19 to 0.24 m behind the front face.
+- The split gave 13,701 elements in the inner form and 21,113 in the outer form (Lexocad transaction 69). The corbel parts, the heel blocks and the K-rail thrust rails all fall in the inner form; the stakes all fall in the outer form.
+- For lane G38-01 (#388978) the kicker selection gave 142 of 3,832 kicker parts, all in the outer form, s 373.3 to 417.3 m, the nearest 1.33 m from the lane: 66 stakes, 32 kicker pads, 29 kickers 6x6 and 15 lacing pieces (Lexocad transaction 72). No kicker reached the lane or the K-rail, and the haul road clears every kicker foot by 1.2 m.
+- Both scripts were checked on 1 December 2026: each gave exactly the sets that transactions 69 and 72 used.
+
 ### Viewer tests and the round trip through Lexocad, 24 to 26 November 2026
 
 The skill `ifc-layer-structure-type` gives what the tests found; these are the files and the counts of this model.
@@ -107,6 +118,25 @@ The model is the Lexocad file merced.lxz. In Lexocad:
 - Name: `e.setUserName(Base.String(name))`. Tag: `e.setTag(text)`.
 - Class: `elem.convertToIfcType(name)` returns a new element (skill `ifc-element-naming`), so check that the GlobalId and the containment survive, or set Name and ObjectType only.
 - Do not change the component to name an element. If a component must change for another reason: `lx.setNewComponentByColorAndName(colour, Base.String(name), e)` finds the component by its cadwork colour, so a colour already in use puts the element on that component; and `e.getComponentType().setName(name)` renames a shared component for every element on it.
+- To split wall forms into buildings (skill `wall-form-buildings`): `e.getBoundingBox()` is in the element's own coordinates, so take the world centre from `e.getGlobalPlacement()` applied to the box's centre. Create a building with `lx.Building.createIn(doc)`, `setUserName(Base.String(name))` and `site.addBuilding(b)`, its storeys with `lx.BuildingStorey.createIn(doc)` and `b.addBuildingStorey(st)`, and move elements with `st.addElements(lx.vector_Element(els))`, looking each up by `e.getGlobalId().toString().c_str()`. The export of the form elements of RW3, read only:
+
+  ```python
+  import OpenLxApp as lx, json, os, tempfile
+  doc = lx.Application.getInstance().getActiveDocument()
+  nm = lambda o: o.getUserName().c_str()
+  out = []
+  for e in doc.getElements():
+      st = e.getSpatialStructure()
+      if st is None: continue
+      b = st.getAggregatedObject()
+      if b is None or not nm(b).startswith('Wall forms Retaining Wall 3'): continue
+      bb = e.getBoundingBox(); a = e.getGlobalPlacement(); o = a.location(); X = a.xDirection(); Z = a.direction()
+      Y = (Z.y()*X.z()-Z.z()*X.y(), Z.z()*X.x()-Z.x()*X.z(), Z.x()*X.y()-Z.y()*X.x())
+      c = [(bb.GetXmin()+bb.GetXmax())/2, (bb.GetYmin()+bb.GetYmax())/2, (bb.GetZmin()+bb.GetZmax())/2]
+      w = [o.x()+c[0]*X.x()+c[1]*Y[0]+c[2]*Z.x(), o.y()+c[0]*X.y()+c[1]*Y[1]+c[2]*Z.y(), o.z()+c[0]*X.z()+c[1]*Y[2]+c[2]*Z.z()]
+      out.append([e.getGlobalId().toString().c_str(), nm(e), nm(st), nm(b.getAggregatedObject()), w, nm(b)])
+  json.dump(out, open(os.path.join(tempfile.gettempdir(), 'forms_index.json'), 'w'))
+  ```
 - Each run is one transaction and can be undone in one step. Save only when the author asks.
 - To replace an element's geometry and keep its GlobalId, as for the haul road's pavement, cut, fill and terrain (skill `haul-road`, record in [`rw3_haul_road/`](rw3_haul_road/README.md)): `e.setGeometry` of a new `lx.FacetedBrep`. In merced.lxz the road is the IfcRoad "Haul road RW3 gore".
 - While a design is still being fixed, overwrite its file: the author said "why not overwrite design 6 since your previous version was not usable and we are fixing 6 still". The Lexocad save can time out on the connector while the file is still written, so check the file on disk.
