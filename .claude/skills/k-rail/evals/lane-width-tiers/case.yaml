@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: lane-width-tiers
+expected_outcome: |
+  11.5 ft lanes are tier 2, orange, needing nothing more; 10.7 ft lanes are tier 3, yellow, needing concurrence of the District Safety Review Committee and the District Constructability Review Committee (Caltrans TMP Guidelines, section D5); 9.8 ft lanes are tier 4, red, a no go under the 10 ft minimum of CA MUTCD 2026 Section 6N.07. Each threshold is credited to a Caltrans source, not to a person.

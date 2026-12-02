@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: describe-activity-in-arow
+expected_outcome: |
+  The answer states the activity in AROW with a specification verb as the Action, the Resource as labor, equipment and material, the Object as wall footings in the IFC class and Name, and the Work area as Building 3 / Foundations / pour 2 in the spatial structure (building, storey, zone or sub-storey), says that the Action and Resource are not in the product model's names, and cites Mourgues, Fischer and Kunz.

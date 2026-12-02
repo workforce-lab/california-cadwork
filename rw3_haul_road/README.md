@@ -41,6 +41,15 @@ The inputs were copied on 2 December 2026 from the working files of the sessions
 
 On 1 December 2026 the agent took #389510, "2009 NB to ramp 1 lower", for the ramp 1 lane; the author said "it isnt on the lane at all: its in a dranage ditch" and "this is the lane G38-01". G38-01 is #388978 in `merced_sr99_lexo_ifc43_preliminary_r2.ifc`. G44-01 is the shoulder beyond it.
 
+## IFC structure, 2 December 2026
+
+The author asked why the haul road's IFC structure did not show in Lexocad's IFC Structure pane, and said: "please fix these IFC structures that are not reprresented in Lexocad and make the Site/Building/Floor etc".
+
+- Before: Site (1) / IfcRoad "Haul road RW3 gore" / IfcRoadPart "Haul road RW3 gore, construction access", made by the skill `haul-road` up to v0.5. The pane lists sites, buildings and storeys, and the IfcRoad was the only spatial element of the model that was none of these. cadwork's knowledge base names only storeys as the pane's content (Lexocad manual 3.1, IFC Struktur, https://kb.cadwork.ch/de/lexocad/manual/1389/ifc-struktur, read on 2 December 2026); no cadwork page read says outright that the pane leaves out IfcRoad.
+- After: Site (1) / IfcBuilding "Haul road RW3 gore" / IfcBuildingStorey "Haul road RW3 gore, construction access", with the same 44 elements: "Haul road pavement", "Haul road cut", "Haul road fill" and 41 IfcCourse "Aggregate base course 4.3 m x 0.30 m, segment". No element moved in space. The IfcRoad and IfcRoadPart were removed. Lexocad refused their GlobalIds for the new building and storey, so these have new GlobalIds.
+- Lexocad transaction 10 in the open document, saved as `C:\Users\peter\Documents\merced_sr99_rw3_design7.lxz`, 127,344,324 bytes, at 02:19:13 on 2 December 2026; design6 was not changed. Read back after the save: no IfcRoad, IfcRoadPart or other facility left, and 36,799 elements, as before.
+- Not changed: the empty storey "Haul road" under the building "Retaining Wall 3 NB east".
+
 ## Room to the K-rail
 
 With the K-rail on the gore-side edge of G38-01 (`krail_g38.json`), the room from the road's wall-side edge to the K-rail clearance line is 16 to 19 m to s 150, about 5 m at s 299, 4.47 m at s 309 and less than nothing at s 413. So a 4.3 m road fits behind that K-rail only up to about s 313. Past it, the road meets the lane, and the K-rail sections along that stretch (sections 100 to 117 of `krail_g38.json`) stand across the road. Opening the K-rail there is not yet decided.
