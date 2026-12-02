@@ -12,11 +12,34 @@ A HeavyBid file will be added with applied resources and production -- fornow, a
 
 Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them there, and `AGENTS.md` points ChatGPT's Codex to them.
 
+## merced_sr99_c3d_ifc43_do_not_use.ifc
+
+The skill `origin-point-ifc` says how to read a file's origin point and elevations; these are the facts of this file.
+
+- The file is the Civil 3D 2017 export `MERCED_SR99_solid.ifc` converted to IFC 4.3; the Civil 3D export is no longer in the repository. x and y are California state plane coordinates, zone 3. x, y and z are in US survey inches, and the file declares US survey inches.
+- Civil 3D built the model on the origin point: in `MERCED_SR99_solid.ifc` the lowest ground point was at z = 0, the file had no IfcSite, and its IfcBuilding gave zero for both reference elevations.
+- On 24 November 2026 the site was raised by the file's vertical offset from the contract plans, 47.96 m (157.35 ft), so a z value read in the model is a plans elevation. The terrain now runs from about 159 to 177 ft (48 to 54 m). The geometry's own coordinates are still the Civil 3D values; only the site moved.
+- Merced stands about 52 m (171 ft) above sea level (GeoNames; TopoZone, from the USGS Merced topographic map). The offset of 47.96 m is close to that 52 m because Civil 3D built the model on the origin point.
+- On 24 November 2026 an agent, asked where the origin point of `MERCED_SR99_solid.ifc` is in relation to sea level, answered "47.96 m above sea level", the offset from the plans; the answer is "At sea level". Asked next for the roadway's elevation above sea level, it answered from the plans, until the instructor sent it to the published elevation of about 52 m (skill `origin-point-ifc`, "How an agent got confused").
+
 ## merced.lxz in IFC 4.3 (preliminary)
 
 `merced_sr99_lexo_ifc43_preliminary_r2.ifc` is the Lexocad model merced.lxz converted to IFC 4.3 (IFC4X3_ADD2), after a round trip through Lexocad on 26 November 2026.
 
 The 264 elements with no confirmed IFC 4.3 class yet carry the property set lx_MER99_Conversion, whose property Status~1 reads "question" and whose property Question states the open question. Of these, 136 are bright magenta.
+
+### Origin point and the plans' ROUTE99 line
+
+The skill `origin-point-ifc` says how to tie the plans' stations into a file's frame; these are the facts of r2.
+
+The facts below were found on 25 November 2026 in `merced_sr99_lexo_ifc43_preliminary.ifc`, the file r2 replaced, and they hold for r2: r2 keeps the same frame, with its 355 elements of faceted geometry within 1 mm of the earlier file, and it holds the same three IfcAlignment and 119 IfcReferent in the same building and storeys. In r2 the stations are in the property set lx_Pset_Stationing; Lexocad's own Pset_Stationing gives Station 0. r2 also carries an IfcMapConversion, with eastings -1,998,633.203, northings -589,448.288 and orthogonal height 0, and an IfcProjectedCRS with no name; the earlier file had none.
+
+- The Lexocad model has no SR 99 stations and no spline: its road variants' links to a horizontal axis are empty (the instructor, 25 November 2026). The file carries the plans' ROUTE99 line as the IfcAlignment "New SR 99", in building "SR 99 alignment", storey "New SR 99", with 81 IfcReferent stations. Two more IfcAlignment, "Original SR 99 13+95.000 to 18+15.000" and "Original SR 99 27+45.000 to 30+95.000", in storey "Original SR 99", follow the ROUTE99 line where the 1950 mainline of merced_hawk_1.lxz lies on it.
+- In the contract plans, `Contract_Plans_Merced_Rte_99.pdf` (metric), note 6 on sheet L-1 makes the "ROUTE99" line the "99CL1" line. The line runs on a tangent N 65°19'15" W to BC 13+36.036; on curve 1, R 609.596 m, Δ 28°58'21" right, to EC 16+44.287; on a tangent N 36°20'55" W for 562.176 m; on curve 2, R 579.000 m, Δ 48°16'21" left, from 22+06.463 to 26+94.277; then N 84°37'16" W. Bridge 39-0230 runs from BB 19+62.56 to EB 21+33.06 (sheet L-3).
+- RW5 stands on the southbound side, from ROUTE99 14+99.861 to 15+28.520, 16.98 to 16.99 m left, 31.798 m along its own line (sheet R-25, table R-41). RW6 and RW7 are median walls at 4.82 m right and left. RW2 begins at 21+66.75, 17.64 m left, and RW3 at 21+06.00, 17.64 m right (sheet L-3).
+- The tie of the plans' stations into the file's frame takes the rotation from the RW6 and RW7 median piles (the pile midline) and the stations from the begin of RW2: a rotation of -0.69°, with station 13+00 at (1552.8, 83.4) in the file. The piles' residual is 0.59 m, and the begin of RW3 misses by 2.1 m. The file's frame is not the Civil 3D frame shifted: a fit on the columns misses by 3 to 5 m. Derive the tie again if the file is rebuilt. The scripts that made it are not in the repository.
+- In the Civil 3D file, the corridor stations are in feet, such as "70+25.00'", on baseline 99CL1, and the median corridor gives centre-line points only from 21+41 to 29+40 m.
+- The 1950 model, merced_hawk_1.lxz (building "0 1950"), has no mainline between about 18+25 and 27+45.
 
 ### Names of ramp 1 by AROW, 1 December 2026
 
@@ -55,6 +78,27 @@ The skill `ifc-layer-structure-type` gives what the tests found; these are the f
   - The IfcMapConversion has eastings -1,998,633.203 and northings -589,448.288.
   - 138 elements are bright magenta, where the file it replaced had 288.
   - The 25 elements of the file it replaced that are not in r2 were not in the Lexocad document either.
+
+### K-rail in r2
+
+The skill `k-rail` gives the facts of K-rail and the way it is modelled; these are the K-rail elements of this model.
+
+Facts measured on 26 November 2026 in `merced_sr99_lexo_ifc43_preliminary_r2.ifc`:
+
+- The round trip through Lexocad kept all 204 sections, each at its place, and the four elements kept their GlobalIds, so r2 needs no new K-rail. The elements are #300068 (103 sections), #303081 (98), #305944 (2) and #306023 (1), which were #92822, #288181, #287948 and #125987 in the file r2 replaced.
+- Three bodies are still mapped representations. The body of #306023, a single section, became one IfcExtrudedAreaSolid.
+- The IfcWallType K-rail still types the four elements, but it holds neither its property set nor its representation map. Each element carries the facts in the property set lx_K-rail instead.
+- The four elements are in building "Mainline SR 99", storey "Traffic control".
+- The elements that lie over the K-rail's top, named below, are now in other storeys: G16-02, G03-04, G11-03 and G13-01 in storey "Mainline SR 99 2026"; G39-01 and G40-01 in building "Embankment 2026", storeys "Southbound" and "Northbound"; and G03-16 in building "Bridge_2026", storey "Median" under storey "Falsework".
+
+Facts measured on 25 November 2026 in `merced_sr99_lexo_ifc43_preliminary.ifc`, the file that r2 replaced:
+
+- The file held four elements named "barrier type K", in two lines. In each line a box 10.56 m long meets a curved run end to end, with a gap of 0.09 m between them. One line is 636.98 m long and takes 104 sections, one in the box #125987 and 103 in the run #92822; each of its ends moves 1.524 m, the most that step 2 of the skill's laying allows. The other is 610.42 m long and takes 100 sections, 2 in #287948 and 98 in #288181.
+- The K-rail was laid with `python -I .claude/skills/k-rail/scripts/lay_k_rail.py merced_sr99_lexo_ifc43_preliminary.ifc --line 125987,92822 --line 287948,288181`, in pull request #15. The edit replaced 4 lines and added 1,262. A file rebuilt from a new Lexocad export needs the K-rail again: check that the four numbers still name the four elements "barrier type K", then run the same command. On 2 December 2026 the command, run from the root on a copy of the file as it stood after pull request #11, gave the same sections and the same counts of lines.
+- The 204 sections have no colour. The name "barrier type K test edit", which pull request #11 gave one element as a test, is gone.
+- The K-rail runs 4 to 7 m either side of the plans' ROUTE99 line, from station 21+31 to 27+55, in building "Retaining Wall 6 and 7 M", storey "Retaining wall".
+- At 109 of the 204 sections, other elements lie over the K-rail's top: elements of building "Mainline SR 99" (G16-02, G03-04, G11-03, G13-01, G39-01, G40-01) and of building "Bridge" (two deck slabs, G03-16), from 21+31 to 22+39 and from 24+48 to 26+75. So when the K-rail does not show in a viewer, look first at those two stretches.
+- No cadwork page found says whether the cadwork BIM Viewer draws mapped representations.
 
 ### Names in Lexocad
 
