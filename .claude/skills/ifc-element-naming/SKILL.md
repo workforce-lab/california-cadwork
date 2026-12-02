@@ -5,7 +5,7 @@ description: "How to name and place IFC elements so that a person or an AI agent
 
 # IFC element naming
 
-v0.5, 2 December 2026
+v0.6, 2 December 2026
 
 A model's names are what an agent reasons on. When an element carries only a code, or a name that says the wrong thing, the agent guesses, and a guess built on that is wrong. An agent once took a drainage ditch strip for a lane, because the lane carried only a code and the ditch's name gave the place, and both had the same IFC class. The K-rail it laid stood in the ditch. This skill gives the rule that prevents that, from the AROW schema.
 
@@ -48,22 +48,21 @@ The method finds an element by matching these values, so it can only find what i
 ## The rules
 
 1. **The class says what the element is.** Give each element the IFC class and predefined type that match it, not IfcBuildingElementProxy. In IFC 4.3 (source 2): IfcPavement (FLEXIBLE, RIGID) for a pavement, IfcEarthworksCut, IfcEarthworksFill (EMBANKMENT, SLOPEFILL, BACKFILL, SUBGRADE and others), IfcWall, IfcFooting, and so on. When no class fits, use the proxy with ObjectType set to what it is.
-2. **The Name says Object and Subgroup, in words, and nothing of the Work area.** Write the element, then the subgroup where one is needed: "Traffic lane", "Shoulder", "Drainage ditch", "Gore slope", "Wall footing, type A". The place (a ramp, a wall, a pour) is the Work area and belongs in the spatial structure (rule 4; skill arow). A resource element names its resource and its object: "Wall form stud 2x6", "Rebar, wall footing". Use the same word for the same thing everywhere (rule of source 1, p. 43).
-3. **Codes go in Tag, not in Name.** IfcElement's attribute Tag holds an identifier of the occurrence (source 2). Put a code there, or after the words of the Name in parentheses, so that a reader and earlier notes can still find it. A code alone is not a name.
-4. **The spatial structure is the work area.** Site, then facility, then part or storey, as source 1's Building, Level and Zone. For a building: IfcBuilding and IfcBuildingStorey. For a road (source 2): IfcRoad and IfcRoadPart, with the predefined types TRAFFICLANE, SHOULDER, HARDSHOULDER, SOFTSHOULDER, CARRIAGEWAY, ROADSIDE, ROADSEGMENT, CENTRALRESERVE and others; a station range or a pour is an IfcZone or a construction zone. A storey named for an era or a use, not a place, does not tell where the element is.
-5. **Elements built at different times stay apart.** Put elements that go up at different times in different facilities or storeys, as the inner and outer wall forms are (skill wall-form-buildings).
-6. **Before reasoning from a name, check it against the geometry.** If the name and the shape disagree (a "lane" that lies below the ground beside it), say so and ask the author; do not reason from the name.
+2. **The Name says Object and Subgroup, in words, and nothing of the Work area.** Write the element, then the subgroup where one is needed: "Traffic lane", "Shoulder", "Drainage ditch", "Gore slope", "Wall footing, type A". The place (a ramp, a wall, a pour) is the Work area and belongs in the spatial structure (rule 3; skill arow). A resource element names its resource and its object: "Wall form stud 2x6", "Rebar, wall footing". Use the same word for the same thing everywhere (rule of source 1, p. 43).
+3. **The spatial structure is the work area.** Site, then facility, then part or storey, as source 1's Building, Level and Zone. For a building: IfcBuilding and IfcBuildingStorey. For a road (source 2): IfcRoad and IfcRoadPart, with the predefined types TRAFFICLANE, SHOULDER, HARDSHOULDER, SOFTSHOULDER, CARRIAGEWAY, ROADSIDE, ROADSEGMENT, CENTRALRESERVE and others; a station range or a pour is an IfcZone or a construction zone. A storey named for an era or a use, not a place, does not tell where the element is.
+4. **Elements built at different times stay apart.** Put elements that go up at different times in different facilities or storeys, as the inner and outer wall forms are (skill wall-form-buildings).
+5. **Before reasoning from a name, check it against the geometry.** If the name and the shape disagree (a "lane" that lies below the ground beside it), say so and ask the author; do not reason from the name.
 
 ## Renaming
 
 - Ask the author for each new Name, one element at a time, as a yes-or-no question that quotes the old and the new Name. The author knows what the element is; the agent's reading of the geometry is a proposal.
-- Keep the GlobalId. Change Name, Tag, ObjectType or the class. A change of class can give the element a new GlobalId; check that the GlobalId and the containment survive, or set Name and ObjectType only.
+- Keep the GlobalId. Change Name, ObjectType or the class. A change of class can give the element a new GlobalId; check that the GlobalId and the containment survive, or set Name and ObjectType only.
 - In an IFC file of this repository, edit the element's line as text, never through ifcopenshell (AGENTS.md), and push it on a branch as a pull request.
 - Read back each changed element after the edit.
 
 ## Check before answering
 
-Before relying on a name, check that the class, the Name and the geometry agree. Before renaming, check that the new Name says the object and its subgroup in words, that any code is kept in Tag or in parentheses, that the same word is used for the same thing as elsewhere in the model, and that the author chose it.
+Before relying on a name, check that the class, the Name and the geometry agree. Before renaming, check that the new Name says the object and its subgroup in words, that the same word is used for the same thing as elsewhere in the model, and that the author chose it.
 
 ## Sources
 
