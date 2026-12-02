@@ -5,7 +5,7 @@ description: "How to name and place IFC elements so that a person or an AI agent
 
 # IFC element naming
 
-v0.6, 2 December 2026
+v0.7, 2 December 2026
 
 A model's names are what an agent reasons on. When an element carries only a code, or a name that says the wrong thing, the agent guesses, and a guess built on that is wrong. An agent once took a drainage ditch strip for a lane, because the lane carried only a code and the ditch's name gave the place, and both had the same IFC class. The K-rail it laid stood in the ditch. This skill gives the rule that prevents that, from the AROW schema.
 
@@ -55,7 +55,7 @@ The method finds an element by matching these values, so it can only find what i
 
 ## Renaming
 
-- Ask the author for each new Name, one element at a time, as a yes-or-no question that quotes the old and the new Name. The author knows what the element is; the agent's reading of the geometry is a proposal.
+- Show the author each new Name, one element at a time, as a figure post (skill working-with-a-bimster, section The figure post): the image, the line "Fig. N", and the element's AROW with the proposed Name and class in O, and no question. The author knows what the element is; the agent's reading of the geometry is a proposal, and the author's word on the figure is the decision.
 - Keep the GlobalId. Change Name, ObjectType or the class. A change of class can give the element a new GlobalId; check that the GlobalId and the containment survive, or set Name and ObjectType only.
 - In an IFC file of this repository, edit the element's line as text, never through ifcopenshell (AGENTS.md), and push it on a branch as a pull request.
 - Read back each changed element after the edit.
