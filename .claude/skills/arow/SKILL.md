@@ -5,7 +5,7 @@ description: "The AROW schema (Action, Resource, Object, Work area) of Mourgues,
 
 # AROW
 
-v0.2, 1 December 2026
+v0.3, 2 December 2026
 
 AROW describes a construction activity as "an Action that happens on a Resource of an Object in a specific Work area" (source 1, p. 18). Mourgues, Fischer and Kunz built it to find, from the product and process models, what a crew needs for an activity. A model whose names follow AROW can be searched by those four parts; a model whose names mix them, or hide them in codes, cannot. This skill gives the schema from source 1, the way this repository uses it, and the rules for naming IFC elements by it. Skill ifc-element-naming gives the IFC classes and attributes.
 
@@ -42,13 +42,12 @@ The author set this use on 1 December 2026:
 2. **One field, not two.** Write the Object once, in Name (IfcRoot.Name), and not again in ObjectType (IfcObject.ObjectType), which some authoring tools fill from a field of their own. Writing the Object in both says it twice. Name is the field chosen because it is the IFC attribute that every tool and agent reads. Leave ObjectType as the tool wrote it.
 3. **The class says as much as IFC can.** Use the IFC class and predefined type that fit (skill ifc-element-naming). Where IFC has no type that separates the parts, as for roadway, shoulder and gore, the Name carries the difference.
 4. **The Work area is the spatial structure.** Put the element in the site, building and storey of the place where it is built; split a storey into sub-storeys (composition type PARTIAL) for zones, pours or station ranges. A storey whose name says an era or a use, not a place, is not a Work area: move the element, or rename the storey for the place.
-5. **Codes go in Tag.** Keep an old code or an old name in Tag (IfcElement.Tag), so that notes and other files still find it.
-6. **The Resource and the Action stay out of the product model's names,** except where the element is itself a resource, such as a form or a K-rail section: then its Name says the resource and the object it serves ("Wall form stud 2x6").
-7. **One word for one thing,** across the model and the skills (source 1, p. 43). Take the word from the governing source, not from a software tool: for a road, the design manual of the agency that owns the road, such as the Caltrans Highway Design Manual. The slope from the edge of the shoulder down or up to the ground is a "side slope" (Highway Design Manual, Chapter 300, Topic 304, Side Slopes); Civil 3D calls it daylight, and its foot or top on the ground is the catch point (Index 304.1).
+5. **The Resource and the Action stay out of the product model's names,** except where the element is itself a resource, such as a form or a K-rail section: then its Name says the resource and the object it serves ("Wall form stud 2x6").
+6. **One word for one thing,** across the model and the skills (source 1, p. 43). Take the word from the governing source, not from a software tool: for a road, the design manual of the agency that owns the road, such as the Caltrans Highway Design Manual. The slope from the edge of the shoulder down or up to the ground is a "side slope" (Highway Design Manual, Chapter 300, Topic 304, Side Slopes); Civil 3D calls it daylight, and its foot or top on the ground is the catch point (Index 304.1).
 
 ## Writing the names
 
-- Name is IfcRoot.Name and Tag is IfcElement.Tag.
+- Name is IfcRoot.Name.
 - Edit them as text on the element's line of the IFC file, as AGENTS.md says under "How to edit one line of an `*.ifc` file", or in the tool that wrote the model.
 - Read the element back after the edit.
 
@@ -56,7 +55,7 @@ The root `README.md` of this repository records the names set in its model.
 
 ## Check before answering
 
-Before naming or renaming, check each part: the Name holds the Object and nothing of the Work area; the Object is not written a second time in ObjectType; the element sits in the storey of its place; any code is in Tag; and the words match the words already used for the same thing. Read the element back after the change.
+Before naming or renaming, check each part: the Name holds the Object and nothing of the Work area; the Object is not written a second time in ObjectType; the element sits in the storey of its place; and the words match the words already used for the same thing. Read the element back after the change.
 
 ## Sources
 

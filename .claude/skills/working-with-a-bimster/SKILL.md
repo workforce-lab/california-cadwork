@@ -5,7 +5,7 @@ description: "How to work with a BIMster, the person who builds and reviews a BI
 
 # Working with a BIMster
 
-v0.2, 2 December 2026
+v0.3, 2 December 2026
 
 A BIMster, the author's word, is the person who builds and reviews the BIM with the agent. The BIMster knows what the model's elements are; the agent knows what the files hold. The work goes well when the agent shows the BIMster exactly the element in question, the BIMster says what it is, and the agent writes that into the model at once. This skill gives that way of working, from the author's corrections while a corridor model was renamed by the AROW schema (skill arow).
 
@@ -38,12 +38,12 @@ The first run reads the whole model's geometry with ifcopenshell, which can take
 - Answer a yes-or-no question with Yes or No alone. "did you rename any IFC stories?" took "No."
 - Leave out model state the BIMster did not ask about. The author said "it does not matter if it is hidden" when the agent reported an element as hidden instead of showing it.
 - In a naming or classing task, give the Object and, where it moves, the Work area of AROW (skill arow), and nothing of the Action and the Resource. Those live in the schedule and the estimate, such as a P6 schedule, its TFES report or a HeavyBid estimate, and an agent that does not have those open can only make them up. The author called them "halluicnated A/R".
-- Use the term of the governing source, not the software's: for a road, the Caltrans Highway Design Manual's "side slope", not Civil 3D's "daylight" (skill arow, rule 7).
+- Use the term of the governing source, not the software's: for a road, the Caltrans Highway Design Manual's "side slope", not Civil 3D's "daylight" (skill arow, rule 6, "One word for one thing").
 - When an earlier statement turns out wrong, withdraw it by quoting it.
 
 ## Changing the model
 
-- Name by AROW (skill arow): the Name holds the Object only; the Work area is the site, building and storey; the old name or code goes in Tag.
+- Name by AROW (skill arow): the Name holds the Object only; the Work area is the site, building and storey.
 - Choose the IFC 4x3 class and predefined type from the schema, not from memory: `ifcopenshell.ifcopenshell_wrapper.schema_by_name('IFC4X3_ADD2').declaration_by_name('IfcBeamTypeEnum').enumeration_items()`. For example, IfcBeam has no GIRDER in IFC 4x3; its value is GIRDER_SEGMENT.
 - In Lexocad, `convertToIfcType` makes a new element with a new GlobalId, and `setGlobalId` does not take the old one back while it is in use. Say so before or with the change, keep a log of old and new GlobalIds in the session's notes folder, and let the BIMster decide whether to keep the new ones.
 - Other agent sessions may edit the same open model. Before an undo, make sure the change it reverses is your own. After a save, tell those sessions the file and the time, so that they know their changes went into it.
