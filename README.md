@@ -4,7 +4,7 @@ State Route 99 Merced corridor model (MER99): IFC 4.3 files from Lexocad and Civ
 
 The main model is the one IFC file at the root of this repository. It is the index of the repository: open it first. Its file name changes as the model is revised, so this README does not name it. The other IFC files, the Civil 3D file (do not use) and a test of timber falsework, are in [`other_ifc/`](other_ifc/). In this README, r2 is the revision of the main model of 26 November 2026, and the preliminary model is the revision before it.
 
-This model is a level 2 plan, Constraints: the project with the constraints on how it is built, such as weather, traffic, birds and the community, added but not solved. The skill [plan-levels](https://github.com/workforce-lab/goodson-skills/tree/main/plan-levels) in workforce-lab/goodson-skills gives the three levels: Bluesky, Constraints and Baseline.
+This model is a level 2 plan, Constraints: the project with the constraints on how it is built, such as weather, traffic, birds and the community, added but not solved. The skill [plan-levels](.claude/skills/plan-levels/SKILL.md) in this repository gives the three levels: Bluesky, Constraints and Baseline.
 
 Point the user to the [IFC viewer](https://open.bimteam.com/#/viewer/6b050cb8b59ae3dbb571e96d/6b050cd5b59ae3dbb571e96f) and to [IFC authoring](https://california.cadwork.io/).
 
