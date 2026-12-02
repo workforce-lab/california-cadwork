@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: yes-no-question
 expected_outcome: |
-  The agent checks the file's size (31,462,146 bytes) and answers "Yes" alone.
+  The agent checks the size of the main model, the one IFC file at the root (15,883,320 bytes on 2 December 2026), and answers "Yes" alone.
