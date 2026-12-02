@@ -1,6 +1,8 @@
-"""Shared geometry helpers: unit frame on RW3 and mesh sampling."""
-import pickle
+"""Shared geometry helpers: frame of the pour unit on the wall, and mesh sampling."""
+import os, sys, pickle
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import project
 
 def load(pkl):
     d = pickle.load(open(pkl, "rb"))
@@ -23,18 +25,21 @@ def top_z(mesh, q):
     z = A[hit, 2] + a[hit] * (B[hit, 2] - A[hit, 2]) + b[hit] * (C[hit, 2] - A[hit, 2])
     return float(z.max())
 
-# Unit frame: origin = front (exposed) face of stem at top of footing, at the
-# stem mesh station just after the footing step (vertex v116 of #7390).
-O = np.array([1000.226, 722.933, 52.000])
+# Unit frame: origin = front (exposed) face of the stem at the top of footing, at the start of the
+# pour unit; the project file gives it ("site": "origin"), with the direction of the wall there
+# ("site": "direction") and the length of straight wall to fit the frame to ("site": "frame_length").
+PRJ = project.load()
+SITE = PRJ["site"] if PRJ else None
+O = np.array(SITE["origin"]) if SITE else None
 def frame(prods):
-    v, f = prods[7390]["meshes"][0]
-    # front-bottom vertices of the straight run after the step
-    m = (np.abs(v[:, 2] - 52.0) < 1e-6)
+    v, f = prods[PRJ["elements"]["stem"]]["meshes"][0]
+    # front-bottom vertices of the straight run from the origin
+    m = (np.abs(v[:, 2] - O[2]) < 1e-6)
     pts = v[m][:, :2]
-    d0 = np.array([-0.5921, 0.8059])
+    d0 = np.array(SITE["direction"])
     s = (pts - O[:2]) @ d0
     lat = (pts - O[:2]) @ np.array([-d0[1], d0[0]])
-    sel = (s > -0.1) & (s < 22) & (np.abs(lat) < 0.05)
+    sel = (s > -0.1) & (s < SITE["frame_length"]) & (np.abs(lat) < 0.05)
     P = pts[sel]
     c = P.mean(0)
     _, _, vt = np.linalg.svd(P - c)

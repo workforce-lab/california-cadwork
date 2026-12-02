@@ -1,19 +1,30 @@
-"""Write the design note (README.md) of the RW3 wall forms from the element list and the design check.
+"""Write the design note (README.md) of a wall-form design from the element list and the design check.
 
-    python -I rw3_report.py ELEMENTS.pkl ZONES.pkl OUT_README.md
+    python -I report.py ELEMENTS.pkl ZONES.pkl OUT_README.md
+
+The method's text is here. The passages about one wall, its model and its plans come from "note" in
+the project file, as format strings that take the values in V below.
 """
 import sys, re, pickle, collections, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-import rw3_design as D
+import design as D
+import forms as F
+import project
 
+PRJ = project.need()
+NOTE = PRJ["note"]
 d = pickle.load(open(sys.argv[1], "rb"))
 zones = pickle.load(open(sys.argv[2], "rb"))
 el, site, meta, des, P = d["el"], d["site"], d["meta"], d["design"], d["P"]
 Lu, Hf = meta["Lu"], meta["Hf"]
-IFC = "merced_sr99_lexo_ifc43_rw3_wall_forms.ifc"
-SRC = "merced_sr99_lexo_ifc43_preliminary_r2.ifc"
+IFC = PRJ["output_ifc"]
+SRC = PRJ["source_ifc"]
 NOM = {"2x4": (2, 4), "2x6": (2, 6), "2x8": (2, 8), "2x12": (2, 12), "6x6": (6, 6), "6x12": (6, 12)}
+WORDS = {1: "once", 2: "twice"}
+NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+times = lambda n: WORDS.get(n, "%s times" % NUM[n])
+mm = lambda x: "%.0f mm" % (x * 1000)
 
 # ---------------------------------------------------------------- quantities
 rows = collections.OrderedDict()
@@ -47,73 +58,80 @@ kk = meta["kick"]
 def rng(face, key):
     v = [k[key] for k in kk if k["face"].startswith(face)]
     return (min(v), max(v))
+n_groups = len(F.GROUPS)
+n_psets = len({F.pset_key(e) for e in el})
+n_guids = len(el) + 6 + 3 * n_groups + 2 + 2 * n_psets     # project, site, building, 3 aggregations; per storey 3; context 2; per property set 2
+
+# values for the format strings of the project file
+V = dict(ifc=IFC, src=SRC, length=zones["length"], Lu=Lu, Hf=Hf, O0=site["O"][0], O1=site["O"][1], O2=site["O"][2], tow0=tw0, tow1=tw1,
+         H=P["H_pour_max"], bench=-site["bench"], slope_inv=1 / site["slope"], n_el=len(el),
+         kick_back_upper_C=kick["back upper"]["C"], stopend=des["F_lat"] * sec_area / twm)
 
 W = []
 w = W.append
-w("# RW3 wall forms")
+w("# " + NOTE["title"])
 w("")
-w("v0.1, 30 November 2026")
+w(NOTE["version"])
 w("")
-w("Wall forms for the stem of Retaining Wall 3 (RW3) of the MER99 corridor model: the falsework that holds the fresh concrete of one stem pour. "
+w(NOTE["intro"].format(**V) + " "
   "The forms are built the standard job-built way. Plywood panels sit on studs and double walers, through ties hold the two faces together, "
   "and strongbacks with timber kickers hold the forms plumb. This folder holds the structural check and two figures. "
   "The components are in `../%s`. The scripts that build all of it are in the skill `caltrans-wall-spec`, in `.claude/skills/`." % IFC)
 w("")
 w("Status: a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction.")
 w("")
-w("![Typical section of the wall forms](rw3_wall_forms_typical_section.png)")
+w("![Typical section of the wall forms](%s)" % PRJ["figures"]["section"])
 w("")
-w("![The pour unit on the wall and ground of the corridor model](rw3_wall_forms_3d.png)")
+w("![The pour unit on the wall and ground of the source model](%s)" % PRJ["figures"]["view3d"])
 w("")
 w("## The wall, as the model has it")
 w("")
-w("All numbers in this section are measured in `%s`, in the file's own coordinates (metres). The contract plans, `Contract_Plans_Merced_Rte_99.pdf`, "
-  "are named where they add a fact." % SRC)
+w(("All numbers in this section are measured in `%s`, in the file's own coordinates (metres)." % SRC) + NOTE["model_lead_extra"].format(**V))
 w("")
-w("- RW3 is the building \"Retaining Wall 3 NB east\". Its stem is the element \"NB retaining wall new\", GlobalId `1VkYhYBzP5he5oBHdiNsSb` (#7390), "
-  "and its footing is \"NB retaining wall footing new\", GlobalId `1$REUiTPb67xnr_k7MXT4k` (#8832).")
-w("- The plans call RW3 a Type 1 retaining wall, 304.202 m long, on the \"RW3\" layout line from station 21+06.000 to 24+08.202 (sheet R-11, PDF page 176). "
-  "The exposed face takes an architectural surface, a cobblestone texture in stained concrete (retaining wall details, PDF page 205). "
-  "The stem element of the model is %.0f m long along its exposed face, longer than the plans' RW3. The forms follow the model." % zones["length"])
+for b in NOTE["wall"]:
+    w(b.format(**V))
 w("- The exposed face of the stem is vertical. The back face is battered. The stem is %.0f mm thick at the base and %.0f mm under the corbel, "
   "and the corbel at the top is %.0f mm wide and %.0f mm high over a 45 degree chamfer." % (site["B0"] * 1000, site["NECK_Y"] * 1000, site["CORB_Y"] * 1000, site["CORB_DROP"] * 1000))
 w("- The footing under the pour unit is %.2f m wide and %.2f m thick, with a toe of %.2f m in front of the exposed face, a heel of %.2f m behind the stem, and a key." % (
     site["HEEL"] - site["TOE"], -site["FT_BOT"], -site["TOE"], site["HEEL"] - site["B0"]))
-w("- The footing steps down three times, so the stem height changes along the wall:")
+w("- The footing steps down %s, so the stem height changes along the wall:" % times(len(zones["zones"]) - 1))
 w("")
 w("| Top of footing (z) | Length of wall | Stem height |")
 w("|---|---|---|")
 for z in zones["zones"]:
     w("| %.1f m | %.0f m | %.2f to %.2f m |" % (z["base"], z["s1"] - z["s0"], z["hmin"], z["hmax"]))
 w("")
-w("- The ground around the wall is the excavated ground of the model, the element \"SR 99 NB terrain\" (#384518). In front of the exposed face it is a flat bench, "
-  "%.2f m below the top of footing and more than 8 m wide. Behind the heel it is a cut slope of 1 : %.2f in the 1950 embankment, about 4 m high." % (-site["bench"], 1 / site["slope"]))
+w(NOTE["ground"].format(**V))
 w("")
 w("## The pour unit")
 w("")
-w("The file holds the forms of one pour, %.2f m long: six plywood sheets along the wall and seven up, a form %.2f m high. "
-  "The unit starts at the first footing step, at the point (%.3f, %.3f, %.3f) on the exposed face at the top of footing, and runs north-west along the wall, "
-  "which is straight there. The stem is %.2f m tall at the start of the unit and %.2f m at its end, the tallest stretch of clean, straight wall. "
-  "The check below is made for a pour of %.2f m, the tallest stem in the model, so the same forms serve every pour of RW3 with fewer rows." % (
-      Lu, Hf, site["O"][0], site["O"][1], site["O"][2], tw0, tw1, P["H_pour_max"]))
+w(("The file holds the forms of one pour, %.2f m long: %s plywood sheets along the wall and %s up, a form %.2f m high. " % (
+    Lu, NUM[P["sheets_along"]], NUM[P["sheet_rows"]], Hf)) + NOTE["unit"].format(**V))
 w("")
 w("| Component | Size | Spacing | Pieces in the unit |")
 w("|---|---|---|---|")
 def cnt(sub):
     return sum(r["n"] for (g_, n_), r in rows.items() if sub in n_)
-w("| Sheathing | 19 mm (3/4 in) Plyform Class I, 1.22 by 2.44 m, face grain across the studs | | %d sheets and strips, %.0f m2 |" % (cnt("sheathing"), ply_area))
-w("| Studs | 2x6 | 203 mm (8 in) | %d |" % cnt("stud 2x6"))
-w("| Walers | two 2x8, 25 mm apart | 610 mm (24 in), first row 305 mm above the footing; 14 rows on the exposed face, 13 on the back | %d |" % cnt("waler"))
-w("| Form ties | 13 mm threaded rod system, safe working load 30 kN or more | 610 by 610 mm, 13 rows | %d |" % cnt("tie 13"))
-w("| Strongbacks | two 2x12, 140 mm apart on spacer blocks | 2.44 m | %d |" % cnt("strongback"))
-w("| Upper kickers | 6x6, %.2f m long on the exposed side, %.2f to %.2f m on the fill side | 2.44 m, head 6.10 m above the footing | %d |" % (
-    rng("front", "Lup")[0], rng("back", "Lup")[0], rng("back", "Lup")[1], cnt("kicker 6x6, upper")))
-w("| Lower kickers | 6x6, %.2f m long on the exposed side, %.2f to %.2f m on the fill side | 2.44 m, head 3.05 m above the footing | %d |" % (
-    rng("front", "Llo")[0], rng("back", "Llo")[0], rng("back", "Llo")[1], cnt("kicker 6x6, lower")))
+L_ = F.LAB
+w("| Sheathing | %s Plyform Class I, %.2f by %.2f m, face grain across the studs | | %d sheets and strips, %.0f m2 |" % (
+    L_["ply_size"], P["sheet_h"], P["sheet_w"], cnt("sheathing"), ply_area))
+w("| Studs | %s | %s (%.0f in) | %d |" % (P["stud"], mm(P["stud_s"]), P["stud_s"] / D.IN, cnt("stud " + P["stud"])))
+w("| Walers | two %s, %s apart | %s (%.0f in), first row %s above the footing; %d rows on the exposed face, %d on the back | %d |" % (
+    P["waler"], mm(P["waler_gap"]), mm(P["waler_s"]), P["waler_s"] / D.IN, mm(P["waler_first"]), len(meta["rows"]), P["tie_rows"], cnt("waler")))
+w("| Form ties | %s threaded rod system, safe working load %.0f kN or more | %.0f by %.0f mm, %d rows | %d |" % (
+    F.ROD, P["tie_swl"], P["waler_s"] * 1000, P["tie_s"] * 1000, P["tie_rows"], cnt("tie " + F.ROD)))
+w("| Strongbacks | two %s, %s apart on spacer blocks | %.2f m | %d |" % (P["sb"], mm(P["sb_gap"]), P["sb_s"], cnt("strongback")))
+w("| Upper kickers | %s, %.2f m long on the exposed side, %.2f to %.2f m on the fill side | %.2f m, head %.2f m above the footing | %d |" % (
+    P["kicker"], rng("front", "Lup")[0], rng("back", "Lup")[0], rng("back", "Lup")[1], P["sb_s"], P["h2"], cnt("kicker %s, upper" % P["kicker"])))
+w("| Lower kickers | %s, %.2f m long on the exposed side, %.2f to %.2f m on the fill side | %.2f m, head %.2f m above the footing | %d |" % (
+    P["kicker"], rng("front", "Llo")[0], rng("back", "Llo")[0], rng("back", "Llo")[1], P["sb_s"], P["h1"], cnt("kicker %s, lower" % P["kicker"])))
 w("| Kicker lacing | 2x6: a web each side from the upper kicker's mid-length down to the lower kicker, a runner along each line of upper kickers, sway braces in the end bays | | %d |" % cnt("lacing"))
-w("| Kicker pads and stakes | 6x12 pad, 1.22 m long under an upper kicker and 0.61 m under a lower one, set square to the kicker; two 2x4 stakes behind each | | %d pads, %d stakes |" % (cnt("kicker pad"), cnt("stake")))
-w("| Sole plates and hold-downs | 2x6 plate under the studs; 13 mm rods from the bottom waler to anchors in the footing, 20 kN or more | hold-downs at 1.22 m on each face | %d plates, %d rods |" % (cnt("sole plate"), cnt("hold-down")))
-w("| Corbel form | 45 degree soffit strip and a side strip of Plyform, 2x4 cleats, 2x4 spreaders across the top | cleats at 610 mm, spreaders at 1.22 m | %d cleats, %d spreaders |" % (cnt("corbel cleat"), cnt("top spreader")))
+w("| Kicker pads and stakes | %s pad, %.2f m long under an upper kicker and %.2f m under a lower one, set square to the kicker; two 2x4 stakes behind each | | %d pads, %d stakes |" % (
+    P["pad"], P["pad_len_upper"], P["pad_len_lower"], cnt("kicker pad"), cnt("stake")))
+w("| Sole plates and hold-downs | %s plate under the studs; %s rods from the bottom waler to anchors in the footing, %.0f kN or more | hold-downs at %.2f m on each face | %d plates, %d rods |" % (
+    P["stud"], F.ROD, P["hd_swl"], P["hd_s"], cnt("sole plate"), cnt("hold-down")))
+w("| Corbel form | 45 degree soffit strip and a side strip of Plyform, 2x4 cleats, 2x4 spreaders across the top | cleats at %s, spreaders at %.2f m | %d cleats, %d spreaders |" % (
+    mm(P["tie_s"]), 2 * P["tie_s"], cnt("corbel cleat"), cnt("top spreader")))
 w("")
 w("Quantities of the unit, derived from the %d components: %.0f m2 of sheathing for %.0f m2 of formed face, and %.1f m3 of lumber:" % (len(el), ply_area, contact, sum(q["vol"] for q in lumber.values())))
 w("")
@@ -161,13 +179,13 @@ w("")
 w("- Pressure: liquid head for the top %.2f m of the pour, then %.0f kPa down to the footing. One face takes %.0f kN per metre of wall." % (des["head_full"], des["p"], des["F_lat"]))
 w("- Sheathing, studs and walers are continuous over three or more spans: M = w L^2 / 10, V = 0.6 w L less the load within the member depth of the support, deflection w L^4 / (145 E I) against L/360. "
   "The sheathing also takes its shear deflection, by the APA equation.")
-w("- A tie carries the pressure on 610 by 610 mm: %.1f kN." % des["T_tie"])
+w("- A tie carries the pressure on %.0f by %.0f mm: %.1f kN." % (P["waler_s"] * 1000, P["tie_s"] * 1000, des["T_tie"]))
 w("- A strongback is a beam on the sole plate and the two kickers, with %.2f m of form cantilevering above the upper kicker. Under wind it takes %.2f kN/m." % (Hf - P["h2"], des["wl"]))
 w("- A kicker works in compression only, so each face has its own set. The upper kicker is sized as if it took the whole overturning alone: %.1f kN horizontal. "
   "The upper kickers are laced at mid-length in both directions, which halves their buckling length. Without lacing the %.2f m kicker has L/d = %.0f, more than the limit of 50." % (
-      des["R_up_env"], rng("front", "Lup")[1], rng("front", "Lup")[1] * 1000 / D.SEC["6x6"]["d"]))
+      des["R_up_env"], rng("front", "Lup")[1], rng("front", "Lup")[1] * 1000 / D.SEC[P["kicker"]]["d"]))
 w("- A kicker head is held by two 19 mm bolts in double shear between the two members of the strongback (NDS yield limit equations).")
-w("- A hold-down on the back face carries, over 1.22 m of wall, the lift of the fresh concrete on the battered form plus the lift of the kickers under the wind taken with placing, less the weight of the form.")
+w("- A hold-down on the back face carries, over %.2f m of wall, the lift of the fresh concrete on the battered form plus the lift of the kickers under the wind taken with placing, less the weight of the form." % P["hd_s"])
 w("- The two members of a strongback are blocked apart at 1.2 m or closer, so that the pair bends as one stable beam.")
 w("")
 w("## Placing rate for other conditions")
@@ -186,64 +204,73 @@ w("")
 w("## What the check found")
 w("")
 hd = des["hd"]
-w("- The pressure stays at %.0f kPa only while the placing rate is held. At full liquid head the base of the tallest pour would see %.0f kPa, more than three times what the forms are built for. "
-  "So: no self-consolidating concrete, no pumping from the base, and the rate of the table above." % (des["p"], des["hydrostatic_at_base"]))
+w("- The pressure stays at %.0f kPa only while the placing rate is held. At full liquid head the base of the tallest pour would see %.0f kPa, more than %s what the forms are built for. "
+  "So: no self-consolidating concrete, no pumping from the base, and the rate of the table above." % (
+      des["p"], des["hydrostatic_at_base"], times(int(des["hydrostatic_at_base"] / des["p"]))))
 w("- The battered back form floats. Fresh concrete pushes it up with %.1f kN per metre of wall, and one face of form weighs %.1f kN/m. "
-  "The hold-downs to the footing take the difference: %.1f kN each at 1.22 m while the concrete is placed." % (des["uplift_back"], des["fw"], hd["T_back_pour"]))
+  "The hold-downs to the footing take the difference: %.1f kN each at %.2f m while the concrete is placed." % (des["uplift_back"], des["fw"], hd["T_back_pour"], P["hd_s"]))
 w("- A kicker that pushes also lifts. In the design wind the kickers lift an empty form by %.1f kN/m on the exposed face, so that face has hold-downs too." % hd["up_k_front"])
-w("- Wind sizes the bracing, not the minimum load of ACI. The strongbacks are two 2x12 because %.2f m of form cantilevers above the upper kicker." % (Hf - P["h2"]))
-w("- The kickers on the exposed side are long, %.2f m, longer than common stock lengths, so they are a special order or a splice at the laced mid-length. They work only with their lacing." % rng("front", "Lup")[1])
-w("- The tightest check is the soil under the upper kicker pads, %.2f, and it rests on an assumed bearing value." % max(r["r_p"] for r in des["rows"] if r["group"].startswith("Kicker pad")))
-w("- The kickers on the fill side stand on the cut slope of the old embankment. That slope has not been checked for the kicker thrust of %.0f kN per kicker." % kick["back upper"]["C"])
+w("- Wind sizes the bracing, not the minimum load of ACI. The strongbacks are two %s because %.2f m of form cantilevers above the upper kicker." % (P["sb"], Hf - P["h2"]))
+if rng("front", "Lup")[1] > P["stock_len_ft"] * 12 * D.IN:
+    w("- The kickers on the exposed side are long, %.2f m, longer than common stock lengths, so they are a special order or a splice at the laced mid-length. They work only with their lacing." % rng("front", "Lup")[1])
+worst = max(des["rows"], key=lambda r: r["r_p"])
+if worst["group"].startswith("Kicker pad"):
+    w("- The tightest check is the soil under the upper kicker pads, %.2f, and it rests on an assumed bearing value." % worst["r_p"])
+else:
+    w("- The tightest check is %s, %s: %.2f." % (worst["group"], worst["item"], worst["r_p"]))
+for b in NOTE["findings"]:
+    w(b.format(**V))
 w("")
 w("## Not designed here")
 w("")
-w("- The stop-ends (bulkheads) at the two ends of the pour. Each takes about %.0f kN at full height." % (des["F_lat"] * sec_area / twm))
-w("- The work platform, its brackets and guardrail, and access.")
-w("- The form liner for the cobblestone texture, and the weep holes.")
-w("- The anchors in the footing, the plate washers and the nailing: the check gives the forces they have to carry.")
-w("- The stability of the cut slope and of the excavation.")
-w("- Stripping, reshoring and the reuse of the forms along the wall.")
+for b in NOTE["not_designed"]:
+    w(b.format(**V))
 w("")
 w("## The IFC file")
 w("")
-w("`%s` is IFC 4.3 (IFC4X3_ADD2), in metres, in the frame of `%s`, with the same IfcMapConversion. It was written as text by `rw3_forms.py` of the skill `caltrans-wall-spec`; no CAD program was involved." % (IFC, SRC))
+w("`%s` is IFC 4.3 (IFC4X3_ADD2), in metres, in the frame of `%s`, with the same IfcMapConversion. It was written as text by `forms.py` of the skill `caltrans-wall-spec`; no CAD program was involved." % (IFC, SRC))
 w("")
-w("- The %d components are in one building, \"Wall forms Retaining Wall 3 NB east (falsework)\", in seven storeys that the IFC Structure panel of the cadwork BIM Viewer can turn off one by one: "
-  "Sheathing, Studs and plates, Walers, Form ties and hold-downs, Strongbacks, Kickers, and Context RW3 pour unit." % len(el))
-w("- The storey \"Context RW3 pour unit\" holds a copy of the stem and footing of this pour, so that the file reads on its own. Turn it off when the file is shown together with the corridor model.")
+storeys = [v[0] for v in F.GROUPS.values()]
+w("- The %d components are in one building, \"%s\", in %s storeys that the IFC Structure panel of the cadwork BIM Viewer can turn off one by one: %s, and %s." % (
+    len(el), L_["building"], NUM[len(storeys)], ", ".join(storeys[:-1]), storeys[-1]))
+w("- The storey \"%s\" holds a copy of the stem and footing of this pour, so that the file reads on its own. Turn it off when the file is shown together with the source model." % L_["context_storey"])
 w("- Classes: the sheathing is IfcPlate (SHEET). Everything else is IfcMember: STUD for studs and cleats, PLATE for sole plates, MEMBER for walers, strongbacks and spreaders, BRACE for kickers and lacing, TIEBAR for ties and hold-downs, and USERDEFINED for pads (SILL PAD) and stakes (STAKE).")
-w("- Each component carries the property set MER99_WallForm: component, size, material, spacing, the design pressure and wind, the governing demand/capacity ratio and its check, and the status.")
+w("- Each component carries the property set %s: component, size, material, spacing, the design pressure and wind, the governing demand/capacity ratio and its check, and the status." % L_["pset"])
 w("- Each GlobalId is derived from the component's place in the build, so a rebuild keeps the GlobalIds as long as the layout stays the same.")
 w("")
-w("Checks made on 30 November 2026:")
+w(NOTE["checks_heading"])
 w("")
-w("- No two components overlap by more than 1 mm, ties through sheathing aside, and no component reaches into the concrete of the stem or footing (`rw3_check.py` of the skill).")
-w("- Every reference in the file points to an entity that exists, and the %d GlobalIds are unique." % (len(el) + 2 + 10 + 45))
-w("- A hidden Lexocad opened the file with its IFC importer without an error and registered 1,173 objects, the number of components and spatial elements in the file. "
-  "The same test on `merced_sr99_lexo_ifc43_timber_falsework.ifc` gave the same behaviour. The file has not been looked at in the cadwork BIM Viewer or in an open Lexocad.")
+w("- No two components overlap by more than 1 mm, ties through sheathing aside, and no component reaches into the concrete of the stem or footing (`check.py` of the skill).")
+w("- Every reference in the file points to an entity that exists, and the %d GlobalIds are unique." % n_guids)
+for b in NOTE["checks"]:
+    w(b.format(**V))
 w("")
 w("## How to rebuild")
 w("")
-w("The skill `caltrans-wall-spec`, in `.claude/skills/`, holds the scripts and says how to change the design. One command, run from the root of the repository "
-  "with a Python that has numpy, scipy and matplotlib, rebuilds the IFC, runs the checks, draws the figures and writes this note:")
+prj_rel = PRJ["output_dir"] + "/" + os.path.basename(PRJ["_path"])
+w("The skill `caltrans-wall-spec`, in `.claude/skills/`, holds the scripts and says how to change the design. The design values of this wall are in "
+  "`%s`. One command, run from the root of the repository with a Python that has numpy, scipy and matplotlib, rebuilds the IFC, runs the checks, "
+  "draws the figures and writes this note:" % os.path.basename(PRJ["_path"]))
 w("")
 w("```")
-w("python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py")
+w("python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py --project %s" % prj_rel)
 w("```")
 w("")
-w("The inputs and the check are in `rw3_design.py` of that folder. `rw3_forms.py` places the components and writes the IFC, and `ifctext.py` reads the corridor file as text, "
-  "so the corridor file is never rewritten. The entity numbers #7390, #8832 and #384518 name elements of `%s`; check them if that file is rebuilt." % SRC)
+w("The method and the check are in `design.py` of the skill. `forms.py` places the components and writes the IFC, and `ifctext.py` reads the source model as text, "
+  "so the source model is never rewritten. The entity numbers #%d, #%d and #%d in `%s` name elements of `%s`; check them if that file is rebuilt." % (
+      PRJ["elements"]["stem"], PRJ["elements"]["footing"], PRJ["elements"]["ground"], os.path.basename(PRJ["_path"]), SRC))
 w("")
 w("## Sources")
 w("")
-w("1. ACI Committee 347, Guide to Formwork for Concrete, ACI 347R-14, excerpt of ACI University: https://www.concrete.org/Portals/0/Files/PDF/CEU-347R-14.pdf")
-w("2. APA, Concrete Forming Design/Construction Guide, Form V345: https://www.apawood.org/guides-tools-training/technical-document-library/technical-guides/concrete-forming-designconstruction-guide/")
-w("3. Caltrans, Falsework Manual, chapter 5, Analysis, September 2023: https://dot.ca.gov/-/media/dot-media/programs/engineering/documents/structureconstruction/falsework/fw-chpt05-a11y.pdf")
-w("4. American Wood Council, National Design Specification for Wood Construction, 2018, with its Supplement. Not opened for this note.")
-w("5. `Contract_Plans_Merced_Rte_99.pdf` in this repository, sheet R-11 and the retaining wall details.")
-w("6. `%s` in this repository." % SRC)
+src_list = [
+    "ACI Committee 347, Guide to Formwork for Concrete, ACI 347R-14, excerpt of ACI University: https://www.concrete.org/Portals/0/Files/PDF/CEU-347R-14.pdf",
+    "APA, Concrete Forming Design/Construction Guide, Form V345: https://www.apawood.org/guides-tools-training/technical-document-library/technical-guides/concrete-forming-designconstruction-guide/",
+    "Caltrans, Falsework Manual, chapter 5, Analysis, September 2023: https://dot.ca.gov/-/media/dot-media/programs/engineering/documents/structureconstruction/falsework/fw-chpt05-a11y.pdf",
+    "American Wood Council, National Design Specification for Wood Construction, 2018, with its Supplement. Not opened for this note.",
+] + [b.format(**V) for b in NOTE["sources"]] + ["`%s` in this repository." % SRC]
+for i, b in enumerate(src_list, 1):
+    w("%d. %s" % (i, b))
 w("")
 open(sys.argv[3], "w", encoding="utf-8", newline="\n").write("\n".join(W))
 print("wrote", sys.argv[3], len(W), "lines")
-print("GlobalIds claimed:", len(el) + 2 + 10 + 45)
+print("GlobalIds claimed:", n_guids)
