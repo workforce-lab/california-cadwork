@@ -2,6 +2,8 @@
 
 The skills for this repository are in `.claude/skills/`. Each skill is a folder with a `SKILL.md` file. Before a task, read the `SKILL.md` of each skill whose description matches the task, and follow it.
 
+Before writing or revising a skill, load Anthropic's skill-creator skill and follow it. It gives Anthropic's method for writing a skill and testing it. In Claude Code it is a skill named skill-creator, such as `skill-creator:skill-creator` or `anthropic-skills:skill-creator`; in claude.ai it is a skill from Anthropic, turned on under Customize > Skills. Its source is https://github.com/anthropics/skills/tree/main/skills/skill-creator.
+
 ## Where files go
 
 The author set these rules on 1 December 2026.
