@@ -27,7 +27,7 @@ The 264 elements with no confirmed IFC 4.3 class yet carry the property set lx_M
 
 Every element, GlobalId, building, storey and property set is kept. The file is 11.4 MB, with 174,768 entities in place of 399,344. In the cadwork BIM Viewer 31 on an i7-1165G7 laptop with 32 GB, it opened in 5.9 s and 6.3 s, where r2 opened in 12.0 s and 12.4 s. It has not been opened in Lexocad.
 
-Use r2 for edits; the light copy is for viewing. After a change to r2, rebuild the light copy with `python -I light/build_light.py merced_sr99_lexo_ifc43_preliminary_r2.ifc merced_sr99_lexo_ifc43_preliminary_r2_light.ifc 10000`. The script finds the tree by its entity numbers in r2 (#20335 and #254912), so check them after a new Lexocad export.
+Use r2 for edits; the light copy is for viewing. After a change to r2, rebuild the light copy with the skill `ifc-lighter`: `python -I .claude/skills/ifc-lighter/scripts/decimate_mesh.py merced_sr99_lexo_ifc43_preliminary_r2.ifc a.ifc 20335 10000`, then `python -I .claude/skills/ifc-lighter/scripts/round_coords.py a.ifc merced_sr99_lexo_ifc43_preliminary_r2_light.ifc 4`. #20335 is the tree's face set in r2, so check it after a new Lexocad export. Delete `a.ifc` afterward.
 
 ## RW3 wall forms
 
