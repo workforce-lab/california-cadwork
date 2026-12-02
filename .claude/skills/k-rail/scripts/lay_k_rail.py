@@ -1,7 +1,7 @@
 """Lay K-rail sections in an IFC file, by the steps of the skill k-rail.
 
 Usage:
-    python -I lay_k_rail.py FILE.ifc --line ID[,ID...] [--line ID[,ID...]] ...
+    python -I .claude/skills/k-rail/scripts/lay_k_rail.py FILE.ifc --line ID[,ID...] [--line ID[,ID...]] ...
 
 Each --line names the elements that together hold one line of barrier, in any
 order: for example a short box and the curved run it meets end to end. The

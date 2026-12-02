@@ -1,5 +1,5 @@
 # Clear width between two K-rail lines, per section, and its lane-width tier.
-# Usage: python -I lane_width_tiers.py SECTIONS.json BARRIER.npy LANES OUT.json
+# Usage: python -I .claude/skills/k-rail/scripts/lane_width_tiers.py SECTIONS.json BARRIER.npy LANES OUT.json
 #   SECTIONS.json  list of [name, [x,y,z] start, [x,y,z] end] of each K-rail section of the line to colour
 #                  (export it from the model: the origin of each section's placement, and 6.045 m along its local z)
 #   BARRIER.npy    world vertices (n x 3) of the K-rail on the other side of the lanes

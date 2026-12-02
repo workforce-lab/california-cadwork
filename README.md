@@ -57,7 +57,7 @@ Before this, an agent took the drainage ditch for the lane, because the lane was
 
 ### Names of the RW3 gore haul road by AROW, 1 December 2026
 
-In merced.lxz the haul road's elements are "Haul road pavement" (IfcPavement), "Haul road cut" (IfcEarthworksCut) and "Haul road fill" (IfcEarthworksFill), in IfcRoad "Haul road RW3 gore" / IfcRoadPart "Haul road RW3 gore, construction access". The terrain they cut is "Existing ground", an IfcGeographicElement of predefined type TERRAIN, in Embankment 1950 / Northbound embank w/ excavation; it was "SR 99 NB terrain", an IfcEarthworksFill, until the class change gave it a new GlobalId. "Existing ground, context" is the separate 1,504 x 1,504 m context mesh.
+In merced.lxz the haul road's elements are "Haul road pavement" (IfcPavement), "Haul road cut" (IfcEarthworksCut) and "Haul road fill" (IfcEarthworksFill), in IfcBuilding "Haul road RW3 gore" / IfcBuildingStorey "Haul road RW3 gore, construction access", under Site (1), since `merced_sr99_rw3_design7.lxz` (2 December 2026). They were in IfcRoad "Haul road RW3 gore" / IfcRoadPart "Haul road RW3 gore, construction access" until then, and the IFC Structure pane of Lexocad 31 did not show them. The terrain they cut is "Existing ground", an IfcGeographicElement of predefined type TERRAIN, in Embankment 1950 / Northbound embank w/ excavation; it was "SR 99 NB terrain", an IfcEarthworksFill, until the class change gave it a new GlobalId. "Existing ground, context" is the separate 1,504 x 1,504 m context mesh.
 
 ### Names of the 1950 mainline by AROW, 2 December 2026
 
@@ -144,7 +144,7 @@ The model is the Lexocad file merced.lxz. In Lexocad:
   json.dump(out, open(os.path.join(tempfile.gettempdir(), 'forms_index.json'), 'w'))
   ```
 - Each run is one transaction and can be undone in one step. Save the model file when a change is done and read back, and tell the other chats that have it open (skill `working-with-a-bimster`).
-- To replace an element's geometry and keep its GlobalId, as for the haul road's pavement, cut, fill and terrain (skill `haul-road`, record in [`rw3_haul_road/`](rw3_haul_road/README.md)): `e.setGeometry` of a new `lx.FacetedBrep`. In merced.lxz the road is the IfcRoad "Haul road RW3 gore".
+- To replace an element's geometry and keep its GlobalId, as for the haul road's pavement, cut, fill and terrain (skill `haul-road`, record in [`rw3_haul_road/`](rw3_haul_road/README.md)): `e.setGeometry` of a new `lx.FacetedBrep`. In `merced_sr99_rw3_design7.lxz` the road is the IfcBuilding "Haul road RW3 gore".
 - While a design is still being fixed, overwrite its file: the author said "why not overwrite design 6 since your previous version was not usable and we are fixing 6 still". The Lexocad save can time out on the connector while the file is still written, so check the file on disk.
 - To build a K-rail end (skill `k-rail-ends`, record in [`rw3_krail/`](rw3_krail/README.md)): build each end in one run, so that one undo takes it back (skill lexocad-mcp). Move existing sections with `setLocalPlacement` to keep their GlobalIds; add sections with `copy()` of a neighbouring section. Model the crash cushion as an `lx.ImpactProtectionDevice` with a box `lx.FacetedBrep` of its envelope, and a pad as an `lx.EarthworksFill`. Lexocad 31's road library, `BuildingBlocks/12` in the Lexocad install folder, has no crash cushion (checked 1 December 2026).
 - To colour K-rail sections by lane width (skill `k-rail-lane-width`): export the sections, run `lane_width_tiers.py`, then colour them from its output in one run, so that one undo removes the colours. Read one coloured section back with `e.getDiffuseColor()`.
@@ -179,6 +179,22 @@ The model is the Lexocad file merced.lxz. In Lexocad:
   - `e.getBoundingBox()` is in the geometry's own frame; `Topo.ShapeTool.getBoundingBox(e.getShape())` is in world coordinates.
 
 `merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is a light-weight copy of r2, for viewing. After it is opened in Lexocad and saved to IFC again, the file can be larger. That is OK.
+
+## Bridge barrier
+
+The skill `k-rail` covers temporary barrier, including K-rail that stands on a bridge deck. A bridge barrier is not K-rail: it is the permanent barrier of a bridge, a vehicular barrier railing, whose primary function is "to retain and redirect errant vehicles" (Highway Design Manual, Chapter 200, Index 208.10(1)(a), page 200-42). For general use next to traffic, Chapter 200 lists concrete barriers such as Type 836 and Type 842, TL-4 systems that satisfy MASH 2016 (Index 208.10(3)(a), page 200-43).
+
+- Put a bridge barrier on every deck edge that a vehicle can drive off. Where the two directions of a divided highway cross on two decks that stand apart over an open median, each deck takes a bridge barrier on both edges, the median edge included.
+- Chapter 200 says that a bridge median 36 ft wide or less on a multilane divided highway should be decked (Index 208.3, page 200-41). An open median narrower than that, on an existing bridge, is a condition to model, not a design to copy.
+- Where the bridge's own barrier is not in the model, add a generic, permanent barrier along the deck edge as a simplified envelope with as few points as will show it. Name it as simplified and not a detail of the bridge, and put it in the spatial structure of its bridge, such as a storey of the bridge's building.
+- A temporary barrier on a bridge deck is not the bridge barrier, and no temporary barrier is reported as one. Before reporting the barriers on a bridge, check that each deck edge a vehicle can drive off has a permanent bridge barrier.
+- The ends of a bridge barrier need a treatment of their own. No source read so far gives the rule. The Traffic Safety Systems Manual treats the ends of bridge railings under structure approaches; read that part before designing the end of a bridge barrier, and add the rule here with its page.
+
+Sources:
+
+- Caltrans. Highway Design Manual, Chapter 200, edition of July 2, 2018 with the changes of March 20, 2020, Index 208.3 and Index 208.10. Read in its text on 2 December 2026. https://dot.ca.gov/-/media/dot-media/programs/design/documents/chp0200-032020.pdf. The current Chapter 200, of September 29, 2023 (chp0200-092923-a11y.pdf), was not read; its manual change transmittal shows that it added MASH 2016 bridge rails and deleted Concrete Barrier Type 80 and Type 80SW.
+- Caltrans. Traffic Safety Systems Manual, April 2025. https://dot.ca.gov/-/media/dot-media/programs/safety-programs/documents/safety-devices/20250404-tssm-a11y.pdf
+
 ## Light-weight copy for students' laptops
 
 `merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is `merced_sr99_lexo_ifc43_preliminary_r2.ifc` with two changes, made on 1 December 2026 by editing text lines, with no IFC library:
