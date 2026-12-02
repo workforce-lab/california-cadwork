@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: lexocad-import-superbloc
+expected_outcome: |
+  The answer explains that an import into a new Lexocad document makes one SuperBloc with no GlobalIds, says to open the file from the cadwork BIM Viewer with File > Start Lexocad ... to keep the IFC structure, and says the IFC 4.3 export goes through the export dialog in the Lexocad window.

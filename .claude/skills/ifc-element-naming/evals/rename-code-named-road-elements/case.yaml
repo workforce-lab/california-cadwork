@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rename-code-named-road-elements
+expected_outcome: |
+  The answer gives Names that hold only the object (Traffic lane, Shoulder, Side slope, Drainage ditch or close words) with no place such as North ramp in any Name, gives the lane and shoulder a pavement class with a predefined type instead of the proxy, calls the slope a side slope rather than daylight, leaves ObjectType as the tool wrote it without repeating the Object there, and says to keep the GlobalId when the class changes.
