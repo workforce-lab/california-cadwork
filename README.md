@@ -78,7 +78,11 @@ The skill `wall-form-buildings` gives the method; these are the buildings and co
 
 ### Viewer tests and the round trip through Lexocad, 24 to 26 November 2026
 
-The skill `ifc-layer-structure-type` gives what the tests found; these are the files and the counts of this model.
+The skill `ifc-layer-structure-type` gives what the tests found; these are the files and the counts of this model. The tests and measurements in that skill were made on the files of this model, from 24 to 26 November 2026.
+
+- On 24 November 2026 the instructor opened the files of the skill's table "The tests" in the viewer and turned off IFC Layer lights.
+- On 25 November 2026 the facts of the skill's section "Lexocad's IFC import and the round trip" were found: the SuperBloc import, the test of OpenLxCmd.CmdConvertSuperblocToLexocadElements on the saved .lxz, the buildings, storeys and GlobalIds set by script and exported as IFC4, and the values of setIfcVersion tried. That day, in a hidden Lexocad, an import of `merced_sr99_lexo_ifc43_preliminary.ifc`, then a 13.6 MB file, with IFC_Importer did not finish within the time limit of the MCP tool run_cad_script_headless.
+- The facts of the skill's section "What Lexocad's IFC 4.3 export does in a round trip" were measured on 26 November 2026, on `merced_sr99_lexo_ifc43_preliminary.ifc` opened from the viewer in Lexocad 31.0.50081 and exported again as IFC 4.3 (r2, below), against the file before the round trip.
 
 - The IFC Structure panel of the cadwork BIM Viewer did not list the IfcRoad and the two IfcBridge of `MERCED_SR99_ifc43_mapped.ifc`.
 - The layers of the C3D file are the 56 layers that Civil 3D wrote into `MERCED_SR99_solid.ifc`. The conversion to IFC 4.3 carried them over, and they stay as the record of the Civil 3D layers.
