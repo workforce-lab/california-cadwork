@@ -1,12 +1,17 @@
-"""Structural design check of the job-built wall forms for Retaining Wall 3 (RW3).
+"""Structural design check of job-built wall forms for one stem pour of a retaining wall.
 
 Plywood sheathing -> vertical studs -> horizontal double walers -> through ties,
 with strongbacks and timber kickers for wind and alignment.
 
 Units: m, mm, kN, kPa, MPa (lumber in US nominal sizes, dressed dimensions).
 Every design value names its source in SOURCES; assumptions are marked.
+
+TYPICAL holds typical placing values. The design values of one wall come from its project file
+(project.py), whose "design" values override TYPICAL.
 """
-import math
+import math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import project
 
 IN = 0.0254
 PSI = 0.00689476  # MPa
@@ -36,8 +41,7 @@ SOURCES = {
               "of 8 in or less; horizontal shear 140 psi; compression perpendicular to grain 450 psi; compression "
               "parallel 480,000/(L/d)^2 psi, at most 1,600 psi; E = 1.6e6 psi. Used here only as a second, "
               "stricter check",
-    "MODEL":  "merced_sr99_lexo_ifc43_preliminary_r2.ifc: stem #7390 and footing #8832 of building "
-              "'Retaining Wall 3 NB east'; excavated ground #384518 'SR 99 NB terrain'",
+    "MODEL":  "the model named in the project file (its model_source)",
 }
 
 # ---------------------------------------------------------------- sections
@@ -52,31 +56,31 @@ SEC = {
 }
 
 # ---------------------------------------------------------------- inputs
-P = dict(
-    # concrete placement (assumed; to be shown on the form drawings)
+# Typical placing values. For a project, look them up and recalculate the pressure with
+# placing_rate.py; if the script does not cover the case, elaborate this skill and the script.
+TYPICAL = dict(
     gamma_c=23.56,        # kN/m3 = 150 pcf, normal-weight concrete -> Cw = 1.0            [ACI347]
     Cw=1.0,
     Cc=1.2,               # blend with under 40 % fly ash, no retarder (or Type II + retarder) [ACI347]
     T_c=15.0,             # deg C concrete temperature at placement (assumed lower bound)
     R=1.2,                # m/h rate of placement (assumed limit)
     p_design=62.0,        # kPa, design lateral pressure (rounded up from the equation)
-    H_pour_max=8.53,      # m, tallest stem pour of RW3 in the model                        [MODEL]
-    # geometry of the system (US lumber / plywood modules)
-    sheet_w=96 * IN, sheet_h=48 * IN, ply_t=0.75 * IN,
-    stud="2x6", stud_s=8 * IN,
-    waler="2x8", waler_s=24 * IN, waler_first=12 * IN, waler_gap=1.0 * IN,
-    tie_s=24 * IN, tie_first=12 * IN, tie_swl=30.0,     # kN, specified minimum safe working load
-    tie_plate=5 * IN,                                    # square plate washer side
-    sb="2x12", sb_s=96 * IN, sb_gap=5.5 * IN,
-    kicker="6x6", h1=120 * IN, h2=240 * IN,
-    form_h=7 * 48 * IN,                                  # 7 rows of sheets = 8.534 m
-    wind=0.96,            # kPa (20 psf) design wind on the form, either direction (assumed; >= ACI minimum)
-    wind_pour=0.24,       # kPa (5 psf) wind taken together with concrete placement (assumed)
-    q_soil=72.0,          # kPa (1,500 psf) allowable bearing under kicker pads (assumed; verify in the field)
-    pad="6x12",
-    form_weight=0.46,     # kPa of form face, self-weight of one face (derived below)
-    batter=0.0344,        # back face batter, horizontal per vertical                       [MODEL]
 )
+# Design values a project file must give, in "design" (lengths in m, sizes as nominal lumber names):
+#   H_pour_max  tallest pour [MODEL]; sheet_w, sheet_h, ply_t; sheets_along, sheet_rows, back_sheet_rows;
+#   stud, stud_s; waler, waler_s, waler_first, waler_gap; tie_s, tie_first, tie_swl (kN), tie_plate, tie_rod;
+#   tie_rows (tie rows through both faces); sb, sb_s, sb_gap; kicker, h1, h2; wind, wind_pour (kPa);
+#   q_soil (kPa); pad, pad_len_upper, pad_len_lower (m); hd_s, hd_swl (kN); stock_len_ft (feet).
+# With "design_units": "in" in the project file, the lengths in IN_KEYS are given in inches.
+# form_h is sheet_rows x sheet_h; batter and the kicker geometry are measured from the model by forms.py.
+IN_KEYS = ("sheet_w", "sheet_h", "ply_t", "stud_s", "waler_s", "waler_first", "waler_gap", "tie_s", "tie_first",
+           "tie_plate", "tie_rod", "sb_s", "sb_gap", "h1", "h2", "hd_s")
+PRJ = project.load()
+P = dict(TYPICAL)
+if PRJ:
+    for k_, v_ in PRJ["design"].items():
+        P[k_] = v_ * IN if (k_ in IN_KEYS and isinstance(v_, (int, float)) and PRJ.get("design_units") == "in") else v_
+    P["form_h"] = P["sheet_rows"] * PRJ["design"]["sheet_h"] * (IN if PRJ.get("design_units") == "in" else 1.0)
 
 # ---------------------------------------------------------------- allowables
 def caltrans(sec_name):
@@ -215,7 +219,7 @@ def design(P=P):
         f"cantilever {c:.0f} mm below first waler; also covers a butt splice at mid-span")
     row("Stud " + P["stud"], "bottom cantilever, shear", 1.5 * Vc / stud["A"], "MPa", ct["Fv"], nd["Fv"], "")
     # top of the form: the stud cantilevers above the last tie row under the liquid head of the tallest pour
-    z_last = P["waler_first"] + 12 * P["waler_s"]
+    z_last = P["waler_first"] + (P["tie_rows"] - 1) * P["waler_s"]
     c_top = max(P["H_pour_max"] - z_last, 0.0)
     p_top = min(P["gamma_c"] * c_top, p)
     Mt = p_top * P["stud_s"] * (c_top * 1000) ** 2 / 6.0
@@ -316,11 +320,12 @@ def design(P=P):
         caltrans("6x6")["Fcp"], NDS4D["Fcp"] * PSI, "")
     # pads
     pad = SEC[P["pad"]]
-    for nm, kk, Lp in (("front upper", kf_u, 1.2192), ("front lower", kf_l, 0.6096), ("back upper", kb_u, 1.2192), ("back lower", kb_l, 0.6096)):
+    Lpu, Lpl = P["pad_len_upper"], P["pad_len_lower"]
+    for nm, kk, Lp in (("front upper", kf_u, Lpu), ("front lower", kf_l, Lpl), ("back upper", kb_u, Lpu), ("back lower", kb_l, Lpl)):
         A = pad["d"] / 1000 * Lp
         row("Kicker pad " + P["pad"], f"{nm}, soil bearing", kk["C"] / A, "kPa", P["q_soil"], None,
             f"pad {pad['d']:.0f} x {Lp*1000:.0f} mm set square to the kicker; allowable is an assumption", basis="assumed soil bearing")
-    out["pad_len"] = {"front upper": 1.2192, "front lower": 0.6096, "back upper": 1.2192, "back lower": 0.6096}
+    out["pad_len"] = {"front upper": Lpu, "front lower": Lpl, "back upper": Lpu, "back lower": Lpl}
 
     # ---- 9 hold-downs
     fw = P["form_weight"] * Hf                               # kN/m, one face
@@ -328,15 +333,15 @@ def design(P=P):
     up_k_front = (kf_u["Hh"] * 0 + sbr["Rc"] * math.tan(math.radians(kf_u["th"])) + sbr["Rb"] * math.tan(math.radians(kf_l["th"]))) / P["sb_s"]
     up_k_back = (sbr["Rc"] * math.tan(math.radians(kb_u["th"])) + sbr["Rb"] * math.tan(math.radians(kb_l["th"]))) / P["sb_s"]
     f_pour = P["wind_pour"] / P["wind"]
-    hd_s = 48 * IN
+    hd_s = P["hd_s"]
     T_back_pour = (U + f_pour * up_k_back - fw) * hd_s
     T_back_wind = (up_k_back - fw) * hd_s
     T_front_wind = (up_k_front - fw) * hd_s
     out["hd"] = dict(up_k_front=up_k_front, up_k_back=up_k_back, T_back_pour=T_back_pour, T_back_wind=T_back_wind,
                      T_front_wind=T_front_wind, s=hd_s)
-    row("Hold-down to footing", "back face, during placement", T_back_pour, "kN", 20.0, None,
+    row("Hold-down to footing", "back face, during placement", T_back_pour, "kN", P["hd_swl"], None,
         f"(uplift {U:.1f} + kicker lift at {P['wind_pour']} kPa wind {f_pour*up_k_back:.1f} - form weight {fw:.1f}) kN/m x {hd_s:.2f} m; capacity = specified minimum safe working load", basis="specified rating")
-    row("Hold-down to footing", "front face, empty form in design wind", max(T_front_wind, 0.0), "kN", 20.0, None,
+    row("Hold-down to footing", "front face, empty form in design wind", max(T_front_wind, 0.0), "kN", P["hd_swl"], None,
         f"(kicker lift {up_k_front:.1f} - form weight {fw:.1f}) kN/m x {hd_s:.2f} m", basis="specified rating")
     return out
 
@@ -348,16 +353,17 @@ def self_weight(P=P):
     return 0.105 + st["A"] * g / P["stud_s"] + 2 * wa["A"] * g / P["waler_s"] + 2 * sb["A"] * g / P["sb_s"] + 0.05
 
 
-def geometry(P=P, bench=-0.45, slope=(4.0, 0.15, 0.862)):
+def geometry(P, site, bench, slope):
     """Kicker heads and feet in the section plane: (y, z), y from the stem's front face (+ to the back),
-    z from the top of footing. bench and slope come from the excavated ground of the model [MODEL]."""
+    z from the top of footing. bench and slope come from the excavated ground of the model [MODEL];
+    site is the "site" of the project file: B0 (back face at the base) and the kicker feet."""
     t_form = P["ply_t"] + SEC[P["stud"]]["d"] / 1000 + SEC[P["waler"]]["d"] / 1000    # to outer face of walers
     y_sb = t_form + SEC[P["sb"]]["d"] / 2000                                           # strongback mid-depth
-    B0 = 0.5942
+    B0 = site["B0"]
     yb = lambda z: B0 - P["batter"] * z
     g = dict(t_form=t_form, y_sb=y_sb, B0=B0, bench=bench, slope=slope)
     g["f_head_u"], g["f_head_l"] = (-y_sb, P["h2"]), (-y_sb, P["h1"])
-    g["f_foot_u"], g["f_foot_l"] = (-5.80, bench), (-3.80, bench)
+    g["f_foot_u"], g["f_foot_l"] = (site["foot_front_upper_y"], bench), (site["foot_front_lower_y"], bench)
     g["b_head_u"], g["b_head_l"] = (yb(P["h2"]) + y_sb, P["h2"]), (yb(P["h1"]) + y_sb, P["h1"])
     y0, z0, m = slope
     # upper back kicker square to the slope: foot of the perpendicular from the head
@@ -365,17 +371,18 @@ def geometry(P=P, bench=-0.45, slope=(4.0, 0.15, 0.862)):
     ty, tz = 1 / math.hypot(1, m), m / math.hypot(1, m)          # along the slope, upward
     d = (hy - y0) * ty + (hz - z0) * tz
     g["b_foot_u"] = (y0 + d * ty, z0 + d * tz)
-    yl = 4.20
+    yl = site["foot_back_lower_y"]
     g["b_foot_l"] = (yl, z0 + m * (yl - y0))
     return g
 
 
-P["form_weight"] = round(self_weight(P), 2)
-P["geom"] = geometry(P)
+if PRJ:
+    P["form_weight"] = round(self_weight(P), 2)
 
 if __name__ == "__main__":
     import sys
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    raise SystemExit("design.py has no command line of its own: run rebuild.py, which measures the site first.")
     d = design()
     print(f"ACI 347R-14 equation: {d['ccp_eq']:.1f} kPa -> design {d['p']:.0f} kPa; full pressure below {d['head_full']:.2f} m of head; "
           f"hydrostatic at base would be {d['hydrostatic_at_base']:.0f} kPa; F = {d['F_lat']:.0f} kN/m per face")
