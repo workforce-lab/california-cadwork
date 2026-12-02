@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: crew-choice-and-cost
+expected_outcome: |
+  The answer compares the two crews, takes the lean crew (one machine for the earthwork, chained-gate trucks, laborers, smooth-drum roller) for a short road, gives the reason (moving machines in and out dominates on a short road), labels the hours per 12 ft as recalled rates and the agent's estimate, builds cost from the Caltrans equipment rental rates and the current DIR wage determination, and credits the choice to no person.

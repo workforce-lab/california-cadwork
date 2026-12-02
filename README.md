@@ -12,6 +12,10 @@ A HeavyBid file will be added with applied resources and production -- fornow, a
 
 Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them there, and `AGENTS.md` points ChatGPT's Codex to them.
 
+## Origin point of the files (skill origin-point-ifc)
+
+The skill `origin-point-ifc` says how to read a file's origin point from its IfcMapConversion, site and reference elevations. For the IFC files of this repository, treat the origin point as sea level: in each file, z = 0 is elevation zero. Where a file carries an IfcMapConversion, as `merced_sr99_lexo_ifc43_preliminary_r2.ifc` and `merced_sr99_lexo_ifc43_rw3_wall_forms.ifc` do, its orthogonal height is 0; its IfcProjectedCRS is named 'WKT', gives no vertical datum, and in r2 points to a well-known text with an unknown datum (checked on 2 December 2026). So the answer to "Where is the file's origin in relation to sea level?" is "At sea level."
+
 ## merced_sr99_c3d_ifc43_do_not_use.ifc
 
 The skill `origin-point-ifc` says how to read a file's origin point and elevations; these are the facts of this file.
@@ -20,7 +24,7 @@ The skill `origin-point-ifc` says how to read a file's origin point and elevatio
 - Civil 3D built the model on the origin point: in `MERCED_SR99_solid.ifc` the lowest ground point was at z = 0, the file had no IfcSite, and its IfcBuilding gave zero for both reference elevations.
 - On 24 November 2026 the site was raised by the file's vertical offset from the contract plans, 47.96 m (157.35 ft), so a z value read in the model is a plans elevation. The terrain now runs from about 159 to 177 ft (48 to 54 m). The geometry's own coordinates are still the Civil 3D values; only the site moved.
 - Merced stands about 52 m (171 ft) above sea level (GeoNames; TopoZone, from the USGS Merced topographic map). The offset of 47.96 m is close to that 52 m because Civil 3D built the model on the origin point.
-- On 24 November 2026 an agent, asked where the origin point of `MERCED_SR99_solid.ifc` is in relation to sea level, answered "47.96 m above sea level", the offset from the plans; the answer is "At sea level". Asked next for the roadway's elevation above sea level, it answered from the plans, until the instructor sent it to the published elevation of about 52 m (skill `origin-point-ifc`, "How an agent got confused").
+- On 24 November 2026 an agent, asked where the origin point of `MERCED_SR99_solid.ifc` is in relation to sea level, answered "47.96 m above sea level", the offset from the plans; the answer is "At sea level". Asked next for the roadway's elevation above sea level, it answered from the plans, until the instructor sent it to the published elevation of about 52 m (skill `origin-point-ifc`).
 
 ## merced.lxz in IFC 4.3 (preliminary)
 
@@ -65,6 +69,18 @@ On the 1950 mainline and its bridges, the elements named "Sidewalk" were the roa
 
 The case in skill bim-navigation, "How an agent got lost", was in design6 on 1 December 2026 (pull request 41). The author's screenshot showed IfcPavement "Sidewalk" in Site (1) / Mainline SR 99 / Mainline SR 99 1950. The agent took IfcCivilElement "G30-01" in Embankment 1950 / Northbound embank \<unused\> for the missing lane. The lane was IfcPavement "Sidewalk" with IfcEarthworksFill "Side slope" in Site (1) / Mainline SR 99 / Mainline SR 99 2026.
 
+### working-with-a-bimster
+
+The skill `working-with-a-bimster` gives the form of a figure post; this is the post of this model that set that form, on 2 December 2026:
+
+```
+**Fig. 2:** G03-18 (#310235), and the other 11 boxes of G03
+- A: none set; it belongs in the P6 schedule, which is not open
+- R: none set; it belongs in the estimate, which is not open
+- O: Falsework, envelope; IfcCivilElement
+- W: Bridge_2026 / Falsework / Northbound, Southbound and Median
+```
+
 ### Wall-form buildings of RW3, 1 December 2026
 
 The skill `wall-form-buildings` gives the method; these are the buildings and counts of RW3, made in merced.lxz.
@@ -78,7 +94,11 @@ The skill `wall-form-buildings` gives the method; these are the buildings and co
 
 ### Viewer tests and the round trip through Lexocad, 24 to 26 November 2026
 
-The skill `ifc-layer-structure-type` gives what the tests found; these are the files and the counts of this model.
+The skill `ifc-layer-structure-type` gives what the tests found; these are the files and the counts of this model. The tests and measurements in that skill were made on the files of this model, from 24 to 26 November 2026.
+
+- On 24 November 2026 the instructor opened the files of the skill's table "The tests" in the viewer and turned off IFC Layer lights.
+- On 25 November 2026 the facts of the skill's section "Lexocad's IFC import and the round trip" were found: the SuperBloc import, the test of OpenLxCmd.CmdConvertSuperblocToLexocadElements on the saved .lxz, the buildings, storeys and GlobalIds set by script and exported as IFC4, and the values of setIfcVersion tried. That day, in a hidden Lexocad, an import of `merced_sr99_lexo_ifc43_preliminary.ifc`, then a 13.6 MB file, with IFC_Importer did not finish within the time limit of the MCP tool run_cad_script_headless.
+- The facts of the skill's section "What Lexocad's IFC 4.3 export does in a round trip" were measured on 26 November 2026, on `merced_sr99_lexo_ifc43_preliminary.ifc` opened from the viewer in Lexocad 31.0.50081 and exported again as IFC 4.3 (r2, below), against the file before the round trip.
 
 - The IFC Structure panel of the cadwork BIM Viewer did not list the IfcRoad and the two IfcBridge of `MERCED_SR99_ifc43_mapped.ifc`.
 - The layers of the C3D file are the 56 layers that Civil 3D wrote into `MERCED_SR99_solid.ifc`. The conversion to IFC 4.3 carried them over, and they stay as the record of the Civil 3D layers.
@@ -211,3 +231,5 @@ Use r2 for edits; the light copy is for viewing. After a change to r2, rebuild t
 `merced_sr99_lexo_ifc43_rw3_wall_forms.ifc` holds the wall forms (falsework) for one stem pour of Retaining Wall 3, 14.63 m long and 8.53 m high: plywood panels on studs and double walers, form ties, strongbacks and timber kickers, 1,161 components in the frame of `merced_sr99_lexo_ifc43_preliminary_r2.ifc`. The structural check and two figures are in [`records/rw3_wall_forms/`](records/rw3_wall_forms/README.md). It is a preliminary design for teaching, not checked or sealed by a registered engineer.
 
 The skill `caltrans-wall-spec` in `.claude/skills/` holds the spec of these forms with its sources and the scripts. The design values of these forms are in [`records/rw3_wall_forms/project.json`](records/rw3_wall_forms/project.json). One command rebuilds the file, the check and the figures: `python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py --project records/rw3_wall_forms/project.json`.
+
+The project file of RW3 does not set the placing values `p_design`, `Cc`, `T_c` and `R`, so the design takes them from `TYPICAL` in the skill's `scripts/design.py`: a design pressure of 62 kPa, Cc 1.2, concrete at 15 deg C, placed at 1.2 m/h. These defaults are the values of the RW3 design, as its design note gives them.

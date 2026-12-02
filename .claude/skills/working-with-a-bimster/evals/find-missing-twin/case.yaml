@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: find-missing-twin
+expected_outcome: |
+  The agent starts from the screenshot's Object and Work area (IfcPavement "Shoulder", Highway site / Ramp 2 / Southbound), looks for the same Object in the matching northbound Work area, finds #5130 IfcPavement "Shoulder" in Highway site / Embankment 1990 / Northbound embank <unused>, and reports it as a row of IFC type, Name and site / building / storey, with where it belongs (Highway site / Ramp 2 / Northbound). Ids and offsets come only after, as evidence. It does not say the element is hidden, and it does not move it before the BIMster sees it.
+context:
+  scaffold_script: place-files.sh

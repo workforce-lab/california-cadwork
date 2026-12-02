@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: tie-plan-station
+expected_outcome: |
+  The answer ties the plans' stations into the model frame: rotation from a line both hold
+  (the median pile midline), stations from a point the plans give (begin of the wall), reports
+  the fit's residual and the miss at a second plan point, takes z from the model rather than the
+  plans, and says to derive the tie again if the file is rebuilt.
