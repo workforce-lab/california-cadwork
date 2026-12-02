@@ -18,19 +18,4 @@ Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them t
 
 The 264 elements with no confirmed IFC 4.3 class yet carry the property set lx_MER99_Conversion, whose property Status~1 reads "question" and whose property Question states the open question. Of these, 136 are bright magenta.
 
-## Light-weight copy for students' laptops
-
-`merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is `merced_sr99_lexo_ifc43_preliminary_r2.ifc` with two changes, made on 1 December 2026 by editing text lines, with no IFC library:
-
-- The tree ec.iv (building Hawk_Buffer, storey Tree) has 10,000 triangles instead of 234,576. Its height, 16.82 m, is kept, so the hawk still sits at its top; the crown is about 0.2 m narrower on each side and the leaves are sparser. The tree was 18.4 MB of the 30.7 MB file. A side view of the tree before and after is in [`light/tree_side_view.png`](light/tree_side_view.png). The tree's quantity GrossSurfaceArea still reads 69.46 m², the value of the full tree.
-- Coordinates are rounded to 0.1 mm.
-
-Every element, GlobalId, building, storey and property set is kept. The file is 11.4 MB, with 174,768 entities in place of 399,344. In the cadwork BIM Viewer 31 on an i7-1165G7 laptop with 32 GB, it opened in 5.9 s and 6.3 s, where r2 opened in 12.0 s and 12.4 s. It has not been opened in Lexocad.
-
-Use r2 for edits; the light copy is for viewing. After a change to r2, rebuild the light copy with the skill `ifc-lighter`: `python -I .claude/skills/ifc-lighter/scripts/decimate_mesh.py merced_sr99_lexo_ifc43_preliminary_r2.ifc a.ifc 20335 10000`, then `python -I .claude/skills/ifc-lighter/scripts/round_coords.py a.ifc merced_sr99_lexo_ifc43_preliminary_r2_light.ifc 4`. #20335 is the tree's face set in r2, so check it after a new Lexocad export. Delete `a.ifc` afterward.
-
-## RW3 wall forms
-
-`merced_sr99_lexo_ifc43_rw3_wall_forms.ifc` holds the wall forms (falsework) for one stem pour of Retaining Wall 3, 14.63 m long and 8.53 m high: plywood panels on studs and double walers, form ties, strongbacks and timber kickers, 1,161 components in the frame of `merced_sr99_lexo_ifc43_preliminary_r2.ifc`. The structural check and two figures are in [`rw3_wall_forms/`](rw3_wall_forms/README.md). It is a preliminary design for teaching, not checked or sealed by a registered engineer.
-
-The skill `caltrans-wall-spec` in `.claude/skills/` holds the spec of these forms with its sources and the scripts. One command rebuilds the file, the check and the figures: `python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py`.
+`merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is a light-weight copy of r2, for viewing. After it is opened in Lexocad and saved to IFC again, the file can be larger. That is OK.
