@@ -1,6 +1,6 @@
 ---
 name: bim-navigation
-description: "How to navigate a BIM, such as the MER99 corridor model in Lexocad, cadwork or an IFC file, the way the author does: find, name and report an element by its Object (IFC type and Name) and its Work area (the IFC structure: site, building, storey), the O and W of skill arow. Use this skill whenever an agent looks for an element, reports what an element is or where it is, compares an element with its counterpart, reads a screenshot of the Lexocad or cadwork BIM Viewer panels, or says an element is missing, misnamed or misplaced. Use it before giving an element id, a coordinate, an offset or a component as the answer."
+description: "How to navigate a BIM, in any IFC model or in the tool that writes it, the way the author does: find, name and report an element by its Object (IFC type and Name) and its Work area (the IFC structure: site, building, storey), the O and W of skill arow. Use this skill whenever an agent looks for an element, reports what an element is or where it is, compares an element with its counterpart, reads a screenshot of the Lexocad or cadwork BIM Viewer panels, or says an element is missing, misnamed or misplaced. Use it before giving an element id, a coordinate, an offset or a component as the answer."
 ---
 
 # Navigating a BIM
