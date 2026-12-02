@@ -5,7 +5,7 @@ description: "Temporary K-rail, Caltrans Temporary Railing (Type K): its facts w
 
 # K-rail
 
-v1.0, 2 December 2026
+v1.1, 2 December 2026
 
 K-rail is the common name for Temporary Railing (Type K) of Caltrans, the California Department of Transportation: precast concrete sections of the New Jersey safety shape, joined end to end by a pin through steel loops. A temporary barrier drawn as a plain box, a run that stops with a bare end, or a K-rail number given without its source leaves the user a model that cannot be checked or is unsafe. This skill gives each fact with its source and the method for modelling K-rail, building its ends and checking the lanes beside it. The record of the K-rail in a project's model stays at the root of the repository, with the model.
 
@@ -148,7 +148,7 @@ A run of K-rail stands on a bridge deck when its work area begins at or near the
 3. Take the posted speed and the advertise date from the plans or the project record. If the record lacks them, ask for them before choosing a taper rate.
 4. Approach end: taper to 15 ft at the rate for the speed. Where the room ends first, taper as far as the room allows, then run at least 20 ft straight and parallel, and put the crash cushion at the end. Departure end: 60 ft departure zone.
 5. Build each end as one change that one undo takes back. Move and add sections as the table in "How a line is held" says for the form the model holds.
-6. Model the crash cushion as an IfcImpactProtectionDevice with the predefined type CRASHCUSHION and a box of its envelope, where the authoring tool's library has no crash cushion; name it with the product, its MASH status and its envelope. Model a pad as an IfcEarthworksFill named "not designed".
+6. Model the crash cushion as an IfcImpactProtectionDevice with the predefined type CRASHCUSHION and a box of its envelope, where the authoring tool's library has no crash cushion; name it "Crash cushion" and give the product, its MASH status and its envelope in its properties. Model a pad as an IfcEarthworksFill named "K-rail pad", and record "not designed" in its properties. A Name says the Object only (skill ifc-element-naming, rule 2); a status or a size in a Name is not found by a search on the Object.
 7. Read back every changed section and check: the joints between sections (about 51 mm), the clearance from the base to the lane edge, to a drop-off or edge barrier (the drop-off rule), to kicker feet and to the haul road, and any element whose top lies above the K-rail base.
 8. Report what each end faces, the rule applied with its source and page, the changes made, what was read back, and what is not designed.
 

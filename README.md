@@ -57,7 +57,7 @@ The skill `arow`, now part of `ifc-element-naming`, gave these names to the elem
 | #389510 | 2009 NB to ramp 1 lower | Drainage ditch | 2009 NB to ramp 1 lower | Embankment 1950 / Ramp 1 |
 | #393069 | 2009 NB to ramp 1 | Gore slope | 2009 NB to ramp 1 | Embankment 1950 / Northbound embank <unused> |
 
-Before this, an agent took the drainage ditch for the lane, because the lane was named only G38-01, the ditch's name said "ramp 1", and all four shared one IFC class and one component. Lexocad exports the component as the IFC ObjectType: r2 shows ObjectType "New component 5350" on these elements. Their component and their ObjectType are left as they were. The storey of the gore slope, "Northbound embank <unused>", names a use and not a place, so it is not a Work area (rule 3 of the skill `ifc-element-naming`); that is open.
+Before this, an agent took the drainage ditch for the lane, because the lane was named only G38-01, the ditch's name said "ramp 1", and all four shared one IFC class and one component. Lexocad exports the component as the IFC ObjectType: r2 shows ObjectType "New component 5350" on these elements. Their component and their ObjectType are left as they were. The storey of the gore slope, "Northbound embank <unused>", names a use and not a place, so it is not a Work area (rule 4 of the skill `ifc-element-naming`); that is open.
 
 ### Names of the RW3 gore haul road by AROW, 1 December 2026
 

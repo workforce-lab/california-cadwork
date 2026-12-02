@@ -1,15 +1,15 @@
 ---
 name: caltrans-wall-spec
-description: "The spec for job-built wall forms (the falsework of a retaining wall stem pour) on a Caltrans wall, each rule with its source; one command that rebuilds a wall-form design from its project file (the IFC of the forms, the structural check, the figures and the design note); and the IFC spatial structure of the forms, which was the skill wall-form-buildings: the inner and outer forms in their own IFC buildings, and the kickers within 12 ft of a traffic lane on their own storey. Use this skill whenever the user asks for wall forms, formwork or falsework for a retaining wall; names plywood panels, studs, walers, form ties, strongbacks or kickers; asks to reproduce, rebuild, re-run, change or check a wall-form design or its IFC file; asks how fast a wall can be poured, what pressure fresh concrete puts on a form, or whether a concrete mix, a temperature or a placing rate is acceptable; wants the same design on another wall or another pour; says inner form, outer form, back form, front form, form side, IFC building, IFC floor or storey for wall forms, or kickers near a lane; imports, rebuilds or reorganises wall forms in an IFC model; or needs the two faces of a wall form apart for a schedule or a 4D model. Use it even when the user says only 'the wall design', 'the Caltrans wall spec' or 'wall-form buildings'."
+description: "The spec for job-built wall forms (the falsework of a retaining wall stem pour) on a Caltrans wall, each rule with its source; one command that rebuilds a wall-form design from its project file (the IFC of the forms, the structural check, the figures and the design note); and how the forms go into the wall's IFC spatial structure: a storey for each face of the wall, a sub-storey for each pour, and a zone for the kickers within 12 ft of a traffic lane. Use this skill whenever the user asks for wall forms, formwork or falsework for a retaining wall; names plywood panels, studs, walers, form ties, strongbacks or kickers; asks to reproduce, rebuild, re-run, change or check a wall-form design or its IFC file; asks how fast a wall can be poured, what pressure fresh concrete puts on a form, or whether a concrete mix, a temperature or a placing rate is acceptable; wants the same design on another wall or another pour; says inner form, outer form, back face, front face, form side, or an IFC building, floor or storey for wall forms, or kickers near a lane; imports, rebuilds or reorganises wall forms in an IFC model; or needs the two faces of a wall form apart for a schedule or a 4D model. Use it even when the user says only 'the wall design' or 'the Caltrans wall spec'."
 ---
 
 # Caltrans wall spec
 
-v1.0, 2 December 2026
+v1.1, 2 December 2026
 
-Wall forms hold the fresh concrete of a retaining wall stem until it can stand. Forms drawn without their loads, or a pressure quoted without its source, give the user a model and numbers that nobody can check, and a tall form that fails does so with people beside it. This skill holds the spec for job-built wall forms on a Caltrans retaining wall, each rule with its source, the scripts that build a design of the forms for one pour of a wall in an IFC model, and the method that places the forms in the IFC spatial structure.
+Wall forms hold the fresh concrete of a retaining wall stem until it can stand. Forms drawn without their loads, or a pressure quoted without its source, give the user a model and numbers that nobody can check, and a tall form that fails does so with people beside it. This skill holds the spec for job-built wall forms on a Caltrans retaining wall, each rule with its source, the scripts that build a design of the forms for one pour of a wall in an IFC model, and which face, pour and zone of the wall's IFC spatial structure each form element goes in.
 
-The skill holds the method. The specifics of one wall stay in the output's folder in `records/` at the root of the repository: its project file, `project.json`, and its design note, `README.md`. The project file names the source model and the output IFC, the elements of the wall, where the pour unit sits, the design values and the labels; `scripts/project.py` lists its keys. The root `README.md` says which designs the repository holds, and records the buildings, storeys and counts of the walls whose forms were split. Read a design note for a number. This skill does not repeat it. Keep the specifics of a wall in its project file, not in the scripts, so that the scripts serve any wall.
+The skill holds the method. The specifics of one wall stay in the output's folder in `records/` at the root of the repository: its project file, `project.json`, and its design note, `README.md`. The project file names the source model and the output IFC, the elements of the wall, where the pour unit sits, the design values and the labels; `scripts/project.py` lists its keys. The root `README.md` says which designs the repository holds, and records the storeys and counts of the walls whose forms were placed. Read a design note for a number. This skill does not repeat it. Keep the specifics of a wall in its project file, not in the scripts, so that the scripts serve any wall.
 
 ## Rebuild a design
 
@@ -92,38 +92,42 @@ A shorter pour of the same wall takes the same spacings with fewer rows, because
 
 ## IFC spatial structure of the forms
 
-The two faces of a wall form go up at different times, so the model keeps them apart, for a schedule or a 4D model: one IFC building for each form, both under the wall's IFC site, each with the same storeys. The inner form is the form on the back face of the wall, on the heel side; the outer form is the form on the front face, the exposed face. Give both terms in each building's name, so that a reader who takes inner and outer the other way still sees which face is meant.
+The forms are elements of the wall they hold, so they sit in the wall's Work area, named as skill ifc-element-naming says (rules 4 and 5): in the wall's own IFC building, with a storey for each face of the wall and a sub-storey of the face for each pour. The two faces go up at different times, so the storeys keep them apart for a schedule or a 4D model. This skill adds only which face an element belongs to and which kickers stand near a lane.
 
 ### The structure
 
-Under the site that holds the wall's building:
+In the building that holds the wall:
 
-- A building for the inner form, named for the wall and the form, such as "Wall forms, inner form (back face, heel side)", with the storeys Sheathing, Studs and plates, Walers, Strongbacks, Form ties and hold-downs, and Kickers.
-- A building for the outer form, named the same way, "... outer form (front face, exposed)", with the same six storeys and a seventh, "Kickers within 12 ft of lane", followed by the lane's name.
+- A storey "Back face", for the form on the back face of the wall, the heel side.
+- A storey "Front face", for the form on the front face, the exposed face.
+- Under each face, a sub-storey for each pour, such as "Pour 1". A design of one pour has one.
+- In the front face's pour, a zone for the kickers near the lane, named for the place in words, such as "Within 12 ft of the northbound lane" (section below).
 
-### Which form an element belongs to
+Name each form element by its Object, with "Wall form" before it, as rule 7 of skill ifc-element-naming says for an element that is itself a resource: "Wall form stud 2x6", "Wall form kicker". The kind of element is its Object and its IFC class, not a storey: the IFC Type panel turns studs or kickers off by class (skill ifc-layer-structure-type).
+
+### Which face an element belongs to
 
 1. Take each element's world centre: its global placement applied to the centre of its local bounding box. A centre taken from the local box alone puts every element at the same place.
 2. Take its offset y from the wall's front face line, y > 0 behind the face.
 3. Take the stem mid-line as the mean offset of the form ties, in 2 m bins along the wall.
-4. An element behind the mid-line is in the inner form; in front of it, the outer form.
-5. Form ties and top spreaders go with the outer form, taken as the form set second, which closes the wall and takes the ties. This is a choice of the method, not a rule from a source; name it in the answer.
+4. An element behind the mid-line belongs to the back face; in front of it, to the front face.
+5. Form ties and top spreaders go with the front face, taken as the form set second, which closes the wall and takes the ties. This is a choice of the method, not a rule from a source; name it in the answer.
 
 ### Kickers within 12 ft of a lane
 
-Caltrans's Standard Specifications require K-rail wherever falsework stands within 12 ft of the edge of a traffic lane; the skill k-rail gives the source and the K-rail itself. Take the kicker-storey parts whose box comes within 12 ft (3.658 m) of the lane's edge, or onto the lane, by the 8 world corners of each part's box, and move them to the storey "Kickers within 12 ft of lane", with the lane's name. Find the lane by its name in the model. The selection is part by part, so a kicker's foot can be on the new storey while some of its lacing stays on "Kickers".
+Caltrans's Standard Specifications require K-rail wherever falsework stands within 12 ft of the edge of a traffic lane; the skill k-rail gives the source and the K-rail itself. Take the kicker parts whose box comes within 12 ft (3.658 m) of the lane's edge, or onto the lane, by the 8 world corners of each part's box, and put them in the zone. Find the lane by its Name in the model, and name the zone for the lane in words, not by a code. The selection is part by part, so a kicker's foot can be in the zone while some of its lacing is not.
 
 ### Steps
 
 Run the scripts from the root of the repository.
 
-1. Export from the model, read only, an index of the form elements: for each element its GlobalId, name, storey, site, world centre and building.
-2. `python -I .claude/skills/caltrans-wall-spec/scripts/split_inner_outer.py INDEX.json FACE.npy SITE OUT.json` writes each element's side and storey. FACE.npy is the wall's front face line, rows [x, y, z, top, s], and SITE is the name of the site whose form building is split.
-3. In one change that one undo takes back, create the two buildings under the wall's site, give each its storeys, and move the elements to them, looking each up by its GlobalId. Adding an element to a storey moves it out of its old one. Stop if a building of that name already exists.
-4. For the kickers, export the 8 world corners of each kicker-storey part in the same way, save the lane's surface as an `.npz` of `verts` and `faces`, and run `python -I .claude/skills/caltrans-wall-spec/scripts/kickers_near_lane.py CORNERS.json LANE.npz 12 OUT.json`. Then, in one change, create the storey in the outer-form building and add those parts to it.
-5. Read back the element count of every storey of both buildings, and check that the old form building holds none.
+1. Export from the model, read only, an index of the form elements: for each element its GlobalId, Name, storey, site, world centre and building.
+2. `python -I .claude/skills/caltrans-wall-spec/scripts/split_inner_outer.py INDEX.json FACE.npy SITE OUT.json` writes each element's side: "inner" is the back face, "outer" the front face. FACE.npy is the wall's front face line, rows [x, y, z, top, s], and SITE is the name of the site that holds the wall.
+3. In one change that one undo takes back, give the wall's building the two face storeys and their pour sub-storeys, and move the elements to them, looking each up by its GlobalId. Adding an element to a storey moves it out of its old one. Stop if a storey of that name already exists in the wall's building.
+4. For the kickers, export the 8 world corners of each kicker part of the front face in the same way, save the lane's surface as an `.npz` of `verts` and `faces`, and run `python -I .claude/skills/caltrans-wall-spec/scripts/kickers_near_lane.py CORNERS.json LANE.npz 12 OUT.json`. Then, in one change, make the zone in the front face's pour and assign those parts to it.
+5. Read back the element count of each face's pour and of the zone, and check that the building or storey the forms came from holds none.
 
-Leave the old form building, now empty, in place; deleting it is a separate change.
+Leave the old building or storey of the forms, now empty, in place; deleting it is a separate change.
 
 ## What to say with a result
 
@@ -131,14 +135,14 @@ Leave the old form building, now empty, in place; deleting it is a separate chan
 - Name the assumptions that carry the result: the mix, the temperature and the placing rate; the wind; the soil bearing under the pads; the ground under the kickers.
 - Name what is not designed. The list is in the design note under "Not designed here".
 - Give the largest ratio with its check, and say when a capacity is an assumption or a supplier's rating and not a material strength.
-- For a split of the forms into buildings, name the face each of inner and outer means and the choice on ties and top spreaders.
+- For the forms placed in the wall's storeys, name the face each element went to and the choice on ties and top spreaders.
 - For the IFC, follow the skills `ifc-layer-structure-type` (storeys and classes, which is how elements are turned off in the viewer) and `origin-point-ifc` (z values come from the model, not from the plans).
 
 ## Check before answering
 
 Before handing over a design, check that `rebuild.py` ended with "every check passes", or that the answer says which check failed. Check that the answer carries the status, the assumptions and what is not designed; that each number comes from the design note or from the output of a script, not from memory; that a recalled source is still called recalled; and that `git status` shows the source model unchanged.
 
-Before reporting a split of the forms, check that both buildings sit under the wall's site, that the counts of the two buildings add up to the elements of the old building, that the old building is empty, and that the kicker storey holds the parts the script selected.
+Before reporting the forms placed in the wall's storeys, check that the face storeys sit in the wall's building, that the counts of the two faces add up to the form elements, that the building or storey they came from is empty, that the zone holds the parts the script selected, and that every storey and zone is named for its place (skill ifc-element-naming, rule 4).
 
 A list of rules does not check the answer; this step does.
 

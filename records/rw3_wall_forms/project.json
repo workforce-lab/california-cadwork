@@ -43,11 +43,10 @@
   "labels": {
     "ifc_project": "MER99 RW3 wall forms",
     "ifc_project_description": "Wall forms (falsework) for one stem pour of Retaining Wall 3, in the frame of {src}",
-    "building": "Wall forms Retaining Wall 3 NB east (falsework)",
+    "building": "Retaining Wall 3 NB east",
     "building_description": "One typical stem pour, {Lu:.2f} m long, at the tallest clean section of RW3",
-    "context_storey": "Context RW3 pour unit",
-    "context_stem": "RW3 stem, this pour (context copy)",
-    "context_footing": "RW3 footing under this pour (context copy)",
+    "context_stem": "Retaining wall stem",
+    "context_footing": "Retaining wall footing",
     "application": "rw3_wall_forms (text-authored IFC, no CAD round trip)",
     "application_id": "RW3_WALL_FORMS",
     "file_name_system": "rw3_wall_forms 0.1",
@@ -145,7 +144,7 @@
     ],
     "checks_heading": "Checks made on 30 November 2026:",
     "checks": [
-      "- A hidden Lexocad opened the file with its IFC importer without an error and registered 1,173 objects, the number of components and spatial elements in the file. The same test on `merced_sr99_lexo_ifc43_timber_falsework.ifc` gave the same behaviour. The file has not been looked at in the cadwork BIM Viewer or in an open Lexocad."
+      "- A hidden Lexocad opened an earlier version of the file, with a building of seven storeys, with its IFC importer without an error and registered 1,173 objects, the number of components and spatial elements in that version. The version with the face storeys has not been opened in Lexocad. The same test on `merced_sr99_lexo_ifc43_timber_falsework.ifc` gave the same behaviour. The file has not been looked at in the cadwork BIM Viewer or in an open Lexocad."
     ],
     "sources": [
       "`Contract_Plans_Merced_Rte_99.pdf` in this repository, sheet R-11 and the retaining wall details."

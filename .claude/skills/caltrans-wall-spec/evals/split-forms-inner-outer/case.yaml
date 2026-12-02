@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: split-forms-inner-outer
 expected_outcome: |
-  The answer gives the steps of the IFC spatial structure of the forms with the scripts at .claude/skills/caltrans-wall-spec/scripts/, defines inner and outer by face in plain words, names the choice on ties and top spreaders, selects kickers within 12 ft of the lane, gives the checks, and carries the status line.
+  The answer gives the steps of the IFC spatial structure of the forms with the scripts at .claude/skills/caltrans-wall-spec/scripts/, puts the forms in the wall's building with a storey for each face and a sub-storey for each pour, defines inner and outer by face in plain words, names the choice on ties and top spreaders, puts the kickers within 12 ft of the lane in a zone named for the place, gives the checks, and carries the status line.

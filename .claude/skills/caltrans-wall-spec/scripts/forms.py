@@ -386,15 +386,27 @@ def f(x):
 def pt(v):
     return "(" + ",".join(f(c) for c in v) + ")"
 
-GROUPS = {   # storey name, material, colour
+GROUPS = {   # style name, material, colour of each kind of component
     "sheathing":   ("Sheathing", "ply", (0.86, 0.74, 0.47)),
     "studs":       ("Studs and plates", "dfl", (0.76, 0.60, 0.38)),
     "walers":      ("Walers", "dfl", (0.63, 0.46, 0.27)),
     "ties":        ("Form ties and hold-downs", "steel", (0.35, 0.38, 0.42)),
     "strongbacks": ("Strongbacks", "dfl", (0.48, 0.34, 0.20)),
     "kickers":     ("Kickers", "dfl", (0.85, 0.42, 0.13)),
-    "context":     (LAB["context_storey"], "conc", (0.72, 0.73, 0.74)),
+    "context":     ("Context copy", "conc", (0.72, 0.73, 0.74)),
 }
+# The spatial structure is the Work area (skill ifc-element-naming, rules 4 and 5): a storey for each face of the wall,
+# a sub-storey for each pour, each named for its place. The kind of component is its class, not a storey.
+FACE_STOREY = {"front": LAB.get("front_face_storey", "Front face"), "back": LAB.get("back_face_storey", "Back face")}
+POUR_STOREY = LAB.get("pour_storey", "Pour 1")
+WITH_FRONT = ("Wall form tie", "Wall form top spreader")   # set with the front face, which closes the wall
+
+def face_of(site, el):
+    """The face an element belongs to: behind the front face line (y > 0) is the back face; ties and top spreaders go with the front."""
+    if el["name"].startswith(WITH_FRONT):
+        return "front"
+    mid = el["a"] + el["ax"] * el["L"] / 2
+    return "back" if (mid - site.O) @ site.N > 0 else "front"
 MATERIALS = LAB["materials"]
 
 
@@ -437,11 +449,14 @@ def write_ifc(path, site, M, meta, psets, crs):
             % (guid("building"), oh, LAB["building"], LAB["building_description"].format(Lu=meta["Lu"]), p_bld))
     e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-proj"), oh, proj, site_e))
     e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-site"), oh, site_e, bld))
-    storeys, st_pl = {}, {}
-    for key, (nm, mat, col) in GROUPS.items():
-        st_pl[key] = placement(p_bld)
-        storeys[key] = e("IFCBUILDINGSTOREY('%s',%s,'%s','',$,%s,$,'',.ELEMENT.,0.)" % (guid("storey-" + key), oh, nm, st_pl[key]))
-    e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-bld"), oh, bld, ",".join(storeys.values())))
+    faces, pours, st_pl = {}, {}, {}
+    for key in ("back", "front"):
+        p_face = placement(p_bld)
+        faces[key] = e("IFCBUILDINGSTOREY('%s',%s,'%s','',$,%s,$,'',.ELEMENT.,0.)" % (guid("storey-" + key), oh, FACE_STOREY[key], p_face))
+        st_pl[key] = placement(p_face)
+        pours[key] = e("IFCBUILDINGSTOREY('%s',%s,'%s','',$,%s,$,'',.PARTIAL.,0.)" % (guid("storey-" + key + "-pour"), oh, POUR_STOREY, st_pl[key]))
+        e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-" + key), oh, faces[key], pours[key]))
+    e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-bld"), oh, bld, ",".join(faces.values())))
     styles = {}
     for key, (nm, mat, col) in GROUPS.items():
         c = e("IFCCOLOURRGB($,%s,%s,%s)" % (f(col[0]), f(col[1]), f(col[2])))
@@ -459,7 +474,7 @@ def write_ifc(path, site, M, meta, psets, crs):
             else:
                 profiles[key] = e("IFCRECTANGLEPROFILEDEF(.AREA.,$,%s,%s,%s)" % (pos2, f(xd), f(yd)))
         return profiles[key]
-    by_group, by_pset = {}, {}
+    by_group, by_pset, by_face = {}, {}, {}
     for i, el in enumerate(M.el):
         if el["shape"] == "poly":
             pp = [e("IFCCARTESIANPOINT(%s)" % pt(q_)) for q_ in el["poly"]]
@@ -471,7 +486,8 @@ def write_ifc(path, site, M, meta, psets, crs):
         a = e("IFCDIRECTION(%s)" % pt(el["ax"]))
         r = e("IFCDIRECTION(%s)" % pt(el["xd"]))
         ap = e("IFCAXIS2PLACEMENT3D(%s,%s,%s)" % (p, a, r))
-        lp = e("IFCLOCALPLACEMENT(%s,%s)" % (st_pl[el["group"]], ap))
+        face = face_of(site, el)
+        lp = e("IFCLOCALPLACEMENT(%s,%s)" % (st_pl[face], ap))
         sol = e("IFCEXTRUDEDAREASOLID(%s,%s,%s,%s)" % (prof, wcs, dz, f(el["L"])))
         e("IFCSTYLEDITEM(%s,(%s),$)" % (sol, styles[el["group"]]))
         rep = e("IFCSHAPEREPRESENTATION(%s,'Body','SweptSolid',(%s))" % (body, sol))
@@ -482,6 +498,7 @@ def write_ifc(path, site, M, meta, psets, crs):
         ent = e("%s('%s',%s,'%s',%s,%s,%s,%s,$,%s)" % (el["cls"], guid("el-%d-%s" % (i, el["name"])), oh, el["name"], desc, ot, lp, pds, ptype))
         el["id"] = ent
         by_group.setdefault(el["group"], []).append(ent)
+        by_face.setdefault(face, []).append(ent)
         by_pset.setdefault(pset_key(el), []).append(ent)
     # context: stem (lofted between the unit's end sections) and footing (slab + key)
     ctx_ids = []
@@ -500,7 +517,7 @@ def write_ifc(path, site, M, meta, psets, crs):
     e("IFCSTYLEDITEM(%s,(%s),$)" % (fs, styles["context"]))
     rep = e("IFCSHAPEREPRESENTATION(%s,'Body','Tessellation',(%s))" % (body, fs))
     pds = e("IFCPRODUCTDEFINITIONSHAPE($,$,(%s))" % rep)
-    lp = placement(st_pl["context"])
+    lp = placement(p_bld)
     ctx_ids.append(e("IFCWALL('%s',%s,'%s','Copied from %s, element %s',$,%s,%s,$,.RETAININGWALL.)"
                      % (guid("ctx-stem"), oh, LAB["context_stem"], SRC_FILE, site.prods[STEM_ID]["guid"], lp, pds)))
     sols = []
@@ -514,12 +531,15 @@ def write_ifc(path, site, M, meta, psets, crs):
         sols.append(sol)
     rep = e("IFCSHAPEREPRESENTATION(%s,'Body','SweptSolid',(%s))" % (body, ",".join(sols)))
     pds = e("IFCPRODUCTDEFINITIONSHAPE($,$,(%s))" % rep)
-    lp = placement(st_pl["context"])
+    lp = placement(p_bld)
     ctx_ids.append(e("IFCFOOTING('%s',%s,'%s','Copied from %s, element %s',$,%s,%s,$,.STRIP_FOOTING.)"
                      % (guid("ctx-footing"), oh, LAB["context_footing"], SRC_FILE, site.prods[FOOT_ID]["guid"], lp, pds)))
     by_group["context"] = ctx_ids
+    for key, ids in by_face.items():
+        e("IFCRELCONTAINEDINSPATIALSTRUCTURE('%s',%s,$,$,(%s),%s)" % (guid("cont-" + key), oh, ",".join(ids), pours[key]))
+    # the context copy is the wall itself, so it sits in the wall's building, not in a face
+    e("IFCRELCONTAINEDINSPATIALSTRUCTURE('%s',%s,$,$,(%s),%s)" % (guid("cont-context"), oh, ",".join(ctx_ids), bld))
     for key, ids in by_group.items():
-        e("IFCRELCONTAINEDINSPATIALSTRUCTURE('%s',%s,$,$,(%s),%s)" % (guid("cont-" + key), oh, ",".join(ids), storeys[key]))
         e("IFCRELASSOCIATESMATERIAL('%s',%s,$,$,(%s),%s)" % (guid("mat-" + key), oh, ",".join(ids), mats[GROUPS[key][1]]))
     for key, ids in by_pset.items():
         props = []
