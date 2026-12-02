@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: route-rename-and-lighten
+expected_outcome: |
+  The answer loads ifc-element-naming for the names and ifc-lighter for the size, loads no K-rail, haul road or wall form skill, and says to edit the file as text, not save it through an IFC library.

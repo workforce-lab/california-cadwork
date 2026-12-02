@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: route-p6-xml-float
+expected_outcome: |
+  The answer takes the XML the user gave without asking for another, makes the TFES report with goodson-tfes first, then reads the float with cpm-float-blocks.
