@@ -1,12 +1,12 @@
 # RW3 K-rail
 
-The record of the K-rail at Retaining Wall 3 (RW3) of the MER99 corridor model, northbound SR 99 at ramp 1. The method is in the skills `k-rail`, `k-rail-ends` and `k-rail-lane-width`.
+The record of the K-rail at Retaining Wall 3 (RW3) of the MER99 corridor model, northbound SR 99 at ramp 1. The method is in the skill `k-rail`, which holds the former skills `k-rail-ends` and `k-rail-lane-width`.
 
 Status: a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction.
 
 ## The ends, 1 December 2026
 
-The ends were built with the skill `k-rail-ends` in the open Lexocad document `merced_sr99_rw3_design6.lxz`. Nothing was saved, so no file of this repository holds them. Station s runs along the RW3 face from its south-east end; northbound traffic travels toward higher s.
+The ends were built with the skill `k-rail-ends`, now part of `k-rail`, in the open Lexocad document `merced_sr99_rw3_design6.lxz`. Nothing was saved, so no file of this repository holds them. Station s runs along the RW3 face from its south-east end; northbound traffic travels toward higher s.
 
 | End | Faces | Design built | Lexocad |
 |---|---|---|---|
@@ -28,7 +28,7 @@ The 2009 MER99 contract plans, `Contract_Plans_Merced_Rte_99.pdf` at the root of
 
 ## Lane width, 1 December 2026
 
-The lane width of northbound SR 99 was checked with the skill `k-rail-lane-width`, for two lanes between the 67 sections "K-rail NB shoulder RW3, Temporary Railing (Type K)" and the RW6/7 K-rail "barrier type K" #300068. In `merced_sr99_lexo_ifc43_preliminary_r2.ifc`, "barrier type K" is one element with many mapped sections, so it was the other side, not a line coloured by section. Station s runs along the RW3 face from its south-east end.
+The lane width of northbound SR 99 was checked with the skill `k-rail-lane-width`, now part of `k-rail`, for two lanes between the 67 sections "K-rail NB shoulder RW3, Temporary Railing (Type K)" and the RW6/7 K-rail "barrier type K" #300068. In `merced_sr99_lexo_ifc43_preliminary_r2.ifc`, "barrier type K" is one element with many mapped sections, so it was the other side, not a line coloured by section. Station s runs along the RW3 face from its south-east end.
 
 | Sections | s (m) | Clear width | Lane width | Tier |
 |---|---|---|---|---|
