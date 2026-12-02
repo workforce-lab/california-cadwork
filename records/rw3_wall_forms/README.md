@@ -2,7 +2,7 @@
 
 v0.1, 30 November 2026
 
-Wall forms for the stem of Retaining Wall 3 (RW3) of the MER99 corridor model: the falsework that holds the fresh concrete of one stem pour. The forms are built the standard job-built way. Plywood panels sit on studs and double walers, through ties hold the two faces together, and strongbacks with timber kickers hold the forms plumb. This folder holds the structural check and two figures. The components are in `../merced_sr99_lexo_ifc43_rw3_wall_forms.ifc`. The scripts that build all of it are in the skill `caltrans-wall-spec`, in `.claude/skills/`.
+Wall forms for the stem of Retaining Wall 3 (RW3) of the MER99 corridor model: the falsework that holds the fresh concrete of one stem pour. The forms are built the standard job-built way. Plywood panels sit on studs and double walers, through ties hold the two faces together, and strongbacks with timber kickers hold the forms plumb. This folder holds the structural check and two figures. The components are in `../../merced_sr99_lexo_ifc43_rw3_wall_forms.ifc`. The scripts that build all of it are in the skill `caltrans-wall-spec`, in `.claude/skills/`.
 
 Status: a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction.
 
@@ -183,7 +183,7 @@ Checks made on 30 November 2026:
 The skill `caltrans-wall-spec`, in `.claude/skills/`, holds the scripts and says how to change the design. The design values of this wall are in `project.json`. One command, run from the root of the repository with a Python that has numpy, scipy and matplotlib, rebuilds the IFC, runs the checks, draws the figures and writes this note:
 
 ```
-python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py --project rw3_wall_forms/project.json
+python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py --project records/rw3_wall_forms/project.json
 ```
 
 The method and the check are in `design.py` of the skill. `forms.py` places the components and writes the IFC, and `ifctext.py` reads the source model as text, so the source model is never rewritten. The entity numbers #7390, #8832 and #384518 in `project.json` name elements of `merced_sr99_lexo_ifc43_preliminary_r2.ifc`; check them if that file is rebuilt.

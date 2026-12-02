@@ -9,7 +9,7 @@ v1.0, 2 December 2026
 
 A haul road is a temporary road that the contractor builds so that trucks and machines can reach the work: concrete mixer trucks, dump trucks, material handlers, flatbed trucks with panels, possibly a semi. It is formed by cut, by fill or by both, and taken out when the work is done. This skill gives the method to lay it out, model it and estimate its crew and cost, and the facts on surfacing, compaction and equipment with their sources. A number with no source is marked as a choice of the agent or as recalled.
 
-The skill holds the method. The specifics of one road stay at the root of the repository, in the road's folder: its project file, `project.json`, the inputs of the scripts, and its record, `README.md`. `scripts/haul_project.py` lists the keys of a project file.
+The skill holds the method. The specifics of one road stay in the road's folder in `records/` at the root of the repository: its project file, `project.json`, the inputs of the scripts, and its record, `README.md`. `scripts/haul_project.py` lists the keys of a project file.
 
 Give the status of the design with the result: "This is a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction." The sentence is the same as in skill caltrans-wall-spec; it stands here too because a test run that could not read that skill left the status out.
 

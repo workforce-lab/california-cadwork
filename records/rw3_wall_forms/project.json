@@ -2,7 +2,7 @@
   "name": "RW3 wall forms",
   "source_ifc": "merced_sr99_lexo_ifc43_preliminary_r2.ifc",
   "output_ifc": "merced_sr99_lexo_ifc43_rw3_wall_forms.ifc",
-  "output_dir": "rw3_wall_forms",
+  "output_dir": "records/rw3_wall_forms",
   "figures": {"section": "rw3_wall_forms_typical_section.png", "view3d": "rw3_wall_forms_3d.png"},
   "elements": {"stem": 7390, "footing": 8832, "ground": 384518},
   "model_source": "merced_sr99_lexo_ifc43_preliminary_r2.ifc: stem #7390 and footing #8832 of building 'Retaining Wall 3 NB east'; excavated ground #384518 'SR 99 NB terrain'",

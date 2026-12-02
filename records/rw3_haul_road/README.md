@@ -9,9 +9,9 @@ Status: a preliminary design for teaching. No registered engineer has checked or
 From the root of the repository:
 
 ```
-python -I .claude/skills/haul-road/scripts/lane_edge.py rw3_haul_road/project.json
-python -I .claude/skills/haul-road/scripts/room_to_krail.py rw3_haul_road/project.json
-python -I .claude/skills/haul-road/scripts/haul_road.py rw3_haul_road/project.json
+python -I .claude/skills/haul-road/scripts/lane_edge.py records/rw3_haul_road/project.json
+python -I .claude/skills/haul-road/scripts/room_to_krail.py records/rw3_haul_road/project.json
+python -I .claude/skills/haul-road/scripts/haul_road.py records/rw3_haul_road/project.json
 ```
 
 On 2 December 2026 these commands, run from the root, gave a lane edge, a room table, a profile and solids identical to the run of 1 December 2026 (the results below).

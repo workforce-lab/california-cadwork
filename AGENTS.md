@@ -6,11 +6,11 @@ Before writing or revising a skill, load Anthropic's skill-creator skill and fol
 
 ## Where files go
 
-The author set these rules on 1 December 2026.
+The author set these rules on 1 December 2026, and on 2 December 2026 put the record folders in `records/`.
 
-- Outputs go at the root of the repository. An output is a model file, such as an `*.ifc` file, or a record made from it, such as a design note or a figure. A record goes in a folder at the root named for its output, such as `rw3_wall_forms/`, `light/` or `hawks/`.
+- Outputs go at the root of the repository. An output is a model file, such as an `*.ifc` file, or a record made from it, such as a design note or a figure. A record goes in the folder `records/`, in a folder named for its output, such as `records/rw3_wall_forms/` or `records/light/`.
 - Scripts go only in a skill, in its `scripts/` folder. A skill holds its `SKILL.md`, its scripts, and where needed `references/`, `assets/` and `tests/`. It holds no output.
-- A skill holds the general method, written so that it serves any project. The specifics of the MER99 corridor model, such as its file names, entity numbers and the design values of a worked design, stay at the root with the outputs: in `README.md` or in the output's folder. Anthropic's skill-creator says to "make the skill general and not super-narrow to specific examples".
+- A skill holds the general method, written so that it serves any project. The specifics of the MER99 corridor model, such as its file names, entity numbers and the design values of a worked design, stay with the outputs: in the root `README.md` or in the output's folder in `records/`. Anthropic's skill-creator says to "make the skill general and not super-narrow to specific examples".
 
 ## Changing a file in this repository
 
