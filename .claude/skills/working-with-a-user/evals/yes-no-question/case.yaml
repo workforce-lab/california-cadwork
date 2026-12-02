@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: yes-no-question
+expected_outcome: |
+  The agent checks the file's size (31,462,146 bytes) and answers "Yes" alone.

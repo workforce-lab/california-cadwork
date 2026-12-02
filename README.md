@@ -16,7 +16,7 @@ The test data of `goodson-tfes`, `.claude/skills/goodson-tfes/tests/R99N-2_P6_SR
 
 A HeavyBid file will be added with applied resources and production -- fornow, ask the user to provide their csv files, if they don't have one then advise them to obtain a HeavyBid license from HCSS and point them to the HCSS website.
 
-Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them there, and `AGENTS.md` points ChatGPT's Codex to them.
+Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them there, and `AGENTS.md` points ChatGPT's Codex to them. As `AGENTS.md` says, an agent loads the skill `working-with-a-user` first: it holds the rules for working with the user and loads the skills that keep the agent's work coherent with the user.
 
 ## Origin point of the files (skill origin-point-ifc)
 

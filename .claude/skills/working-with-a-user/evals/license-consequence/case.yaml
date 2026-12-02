@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: license-consequence
+expected_outcome: |
+  The agent reads hawks/README.md, which says that the original source and license of the bird's geometry are not known, and opens with what that means for the user's decision, naming the file it rests on.

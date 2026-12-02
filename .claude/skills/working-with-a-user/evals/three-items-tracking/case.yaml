@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: three-items-tracking
+expected_outcome: |
+  The agent keeps the three items in a tracking list with the step each is at, works the first item only, the storey's name, by observing the record, changes no file, and says whose move is next.
