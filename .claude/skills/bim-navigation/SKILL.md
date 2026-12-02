@@ -34,10 +34,7 @@ Write each element as one row: IFC type, Name, site / building / storey. An elem
 
 ## In Lexocad
 
-- `Base.StringTool.toStlString` turns a Base.String, such as a name, into text.
-- Work area of an element: `e.getSpatialStructure()` gives the storey; `doc.getBuildings()` and `b.getBuildingStoreys()` give the building of that storey; `doc.getSites()` and `site.getBuildings()` give the site.
-- Object: `e.getIfcType()` and `e.getUserName()`.
-- `e.getBoundingBox()` is in the geometry's own frame; `Topo.ShapeTool.getBoundingBox(e.getShape())` is in world coordinates.
+The root `README.md` of this repository, section "Names in Lexocad", gives the Lexocad calls that read an element's Object and Work area.
 
 ## How an agent got lost, 1 December 2026
 

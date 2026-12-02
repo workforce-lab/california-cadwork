@@ -172,6 +172,11 @@ The model is the Lexocad file merced.lxz. In Lexocad:
       if rgb: e.setDiffuseColor(Base.Color(*rgb))
   doc.recompute()
   ```
+- To read an element's Object and Work area (skill `bim-navigation`):
+  - `Base.StringTool.toStlString` turns a Base.String, such as a name, into text.
+  - Work area of an element: `e.getSpatialStructure()` gives the storey; `doc.getBuildings()` and `b.getBuildingStoreys()` give the building of that storey; `doc.getSites()` and `site.getBuildings()` give the site.
+  - Object: `e.getIfcType()` and `e.getUserName()`.
+  - `e.getBoundingBox()` is in the geometry's own frame; `Topo.ShapeTool.getBoundingBox(e.getShape())` is in world coordinates.
 
 `merced_sr99_lexo_ifc43_preliminary_r2_light.ifc` is a light-weight copy of r2, for viewing. After it is opened in Lexocad and saved to IFC again, the file can be larger. That is OK.
 ## Light-weight copy for students' laptops
