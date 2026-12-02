@@ -45,7 +45,7 @@ The first run reads the whole model's geometry with ifcopenshell, which can take
 
 - Name by AROW (skill arow): the Name holds the Object only; the Work area is the site, building and storey.
 - Choose the IFC 4x3 class and predefined type from the schema, not from memory: `ifcopenshell.ifcopenshell_wrapper.schema_by_name('IFC4X3_ADD2').declaration_by_name('IfcBeamTypeEnum').enumeration_items()`. For example, IfcBeam has no GIRDER in IFC 4x3; its value is GIRDER_SEGMENT.
-- In Lexocad, `convertToIfcType` makes a new element with a new GlobalId, and the removed element keeps the old one, so `setGlobalId` on the new element fails. Give the removed element a new GlobalId first, with `old.setGlobalId(Base.GlobalId_createGlobalId())`, then set the old GlobalId on the new element. On 2 December 2026 this kept the GlobalIds of 17 converted elements.
+- A change of class can give the element a new GlobalId. Keep the old GlobalId on the new element; the root `README.md` of this repository, section "Names in Lexocad", gives the Lexocad calls.
 - Other agent sessions may edit the same open model. Before an undo, make sure the change it reverses is your own. After a save, tell those sessions the file and the time, so that they know their changes went into it.
 
 ## Check before answering
