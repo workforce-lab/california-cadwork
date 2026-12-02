@@ -1,21 +1,27 @@
 """Figures from the generated form components.
 
-    python -I rw3_draw.py elements.pkl CACHE.pkl OUT_section.png OUT_3d.png
+    python -I draw.py elements.pkl CACHE.pkl OUT_section.png OUT_3d.png
 
 1. Typical section at a strongback, with a detail of the form build-up, the design pressure and
    the demand/capacity ratios. Drawn from the same element list that is written to the IFC.
 2. Two rendered views of the whole pour unit on the wall (own z-buffer renderer; matplotlib's 3D
    axes cannot hide surfaces correctly).
+
+The drawing method is here. The labels of one wall, their places and the figure titles come from
+"figures_text" in the project file; their texts are format strings that take the values in V below.
 """
 import sys, math, pickle, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+import project
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon, Rectangle
 from scipy.spatial import ConvexHull
 
+PRJ = project.need()
+FT_ = PRJ["figures_text"]
 d = pickle.load(open(sys.argv[1], "rb"))
 el, site, meta, des, P = d["el"], d["site"], d["meta"], d["design"], d["P"]
 O, T, N = site["O"], site["T"], site["N"]
@@ -26,7 +32,7 @@ BLUE = "#2a78d6"
 COL = {"sheathing": "#e2c27a", "studs": "#c79a62", "walers": "#9e7446", "strongbacks": "#74522f", "kickers": "#d96b22",
        "ties": "#3a4047", "context": "#c9cacb"}
 LEG = [("sheathing", "Sheathing"), ("studs", "Studs, plates, cleats"), ("walers", "Walers"), ("strongbacks", "Strongbacks"),
-       ("kickers", "Kickers, lacing, pads, stakes"), ("ties", "Ties and hold-downs"), ("context", "Concrete of RW3")]
+       ("kickers", "Kickers, lacing, pads, stakes"), ("ties", "Ties and hold-downs"), ("context", FT_["legend_concrete"])]
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "axes.edgecolor": BASE, "axes.labelcolor": INK2,
                      "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK})
 
@@ -64,10 +70,11 @@ def second_check():
 
 # =============================================================== typical section
 def section(out):
-    sc = meta["sb_s"][3]                       # the middle strongback
-    half = 1.2192
-    FX = -1.0                                  # looking up-station: fill on the left, exposed face on the right
-    x0, x1, z0, z1 = -9.7, 7.7, -2.40, 9.75
+    SEC_ = FT_["section"]
+    sc = meta["sb_s"][len(meta["sb_s"]) // 2]  # the middle strongback
+    half = P["sb_s"] / 2
+    FX = -1.0                                  # looking along the wall: fill on the left, exposed face on the right
+    x0, x1, z0, z1 = SEC_["window"]
     scale = 0.735                              # inches per metre
     aw, ah = (x1 - x0) * scale, (z1 - z0) * scale
     lm, bm, gap, pw, rm, tm, strip = 0.45, 0.35, 0.70, 2.60, 0.30, 0.85, 3.45
@@ -122,44 +129,37 @@ def section(out):
         if abs(km["s"] - sc) < 1e-6:
             side = "front" if km["face"].startswith("front") else "back"
             k[side + " upper"].update(L=km["Lup"], th=km["thu"]); k[side + " lower"].update(L=km["Llo"], th=km["thl"])
-    # exposed (right) side: left-aligned stack
-    lab("Sheathing 19 mm (3/4 in) Plyform Class I,\nface grain across the studs", (-0.012, 8.02), (-1.70, 9.05))
-    lab("Studs 2x6 at 203 mm (8 in)", (-0.09, 7.36), (-1.70, 8.36))
-    lab("Double walers 2-2x8 at 610 mm (24 in),\nfirst row 305 mm above the footing", (-0.25, 6.705), (-1.70, 7.72))
-    lab("Strongbacks 2-2x12 at 2.44 m,\nfull height", (-0.50, 5.60), (-2.30, 6.95))
-    lab("Upper kicker 6x6 at 2.44 m,\n%.2f m long, %.0f deg,\nhead 6.10 m above the footing" % (k["front upper"]["L"], k["front upper"]["th"]), (-2.20, 3.99), (-3.35, 5.75))
-    lab("Lacing 2x6 at mid-length:\nrunner along the wall, web each\nside down to the lower kicker,\nsway braces in the end bays", (-3.22, 2.05), (-4.45, 4.05))
-    ax.text(FX * -0.80, 0.72, "Lower kicker 6x6,\n%.2f m, %.0f deg,\nhead at 3.05 m" % (k["front lower"]["L"], k["front lower"]["th"]), fontsize=8.3, ha="left", va="center", zorder=30, linespacing=1.25)
-    ax.annotate("Pads 6x12 set square to the kickers (1.22 m upper, 0.61 m lower),\ntwo 2x4 stakes behind each", xy=(FX * -5.93, -0.52), xytext=(FX * -4.75, -1.50),
-                ha="center", va="center", fontsize=8.3, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=2, shrinkB=0), zorder=30, linespacing=1.25)
-    ax.annotate("", xy=(FX * -3.93, -0.52), xytext=(FX * -4.05, -1.33), arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=0, shrinkB=0), zorder=30)
-    ax.text(FX * -7.62, -0.82, "Excavated bench", ha="right", fontsize=7.8, color=INK2)
-    # fill (left) side: right-aligned stack
-    lab("Corbel form: 45 deg soffit strip, side strip,\n2x4 cleats at 610 mm; 2x4 spreaders\nacross the top at 1.22 m", (0.47, 8.22), (1.85, 9.05), ha="right")
-    lab("Battered back face, 1 : %.0f; top strip of\nsheathing ripped to the corbel" % (1 / P["batter"]), (0.36, 7.55), (1.85, 8.22), ha="right")
-    lab("Form ties 13 mm rod at 610 x 610 mm,\n13 rows, safe working load 30 kN or more", (0.72, 6.705), (1.85, 7.50), ha="right")
-    lab("Upper kicker 6x6 at 2.44 m,\n%.2f m long, %.0f deg,\nsquare to the cut slope" % (k["back upper"]["L"], k["back upper"]["th"]), (2.62, 4.07), (3.70, 5.85), ha="right")
-    ax.text(FX * 1.42, 0.92, "Lower kicker 6x6,\n%.2f m, %.0f deg" % (k["back lower"]["L"], k["back lower"]["th"]), fontsize=8.3, ha="right", va="center", zorder=30, linespacing=1.25)
-    lab("Cut slope 1 : %.2f in the 1950 embankment\n(ground as modelled)" % (1 / site["slope"]), (7.1, 2.80), (9.55, 5.05), ha="left")
-    lab("Pads 6x12 benched into the cut slope,\ntwo 2x4 stakes behind each", (5.30, 1.10), (9.55, 4.40), ha="left")
-    lab("Sole plate 2x6 and hold-down rods at 1.22 m\nto anchors in the footing, 20 kN or more each", (0.99, 0.22), (5.6, -1.25), ha="center")
-    ax.text(FX * 1.2, -0.25, "Footing %.2f x %.2f m, cast first" % (site["HEEL"] - site["TOE"], -site["FT_BOT"]), ha="center", va="center", fontsize=7.6, color=INK2, zorder=31)
-    ax.text(FX * 0.2, 9.42, "Top of form 8.53 m\nTop of pour %.2f m" % tw, ha="center", va="center", fontsize=8.3, color=INK, zorder=31, linespacing=1.25)
+    stv = site
+    V = dict(fu_L=k["front upper"]["L"], fu_th=k["front upper"]["th"], fl_L=k["front lower"]["L"], fl_th=k["front lower"]["th"],
+             bu_L=k["back upper"]["L"], bu_th=k["back upper"]["th"], bl_L=k["back lower"]["L"], bl_th=k["back lower"]["th"],
+             batter_inv=1 / P["batter"], slope_inv=1 / stv["slope"], ft_w=stv["HEEL"] - stv["TOE"], ft_t=-stv["FT_BOT"], tw=tw, Hf=Hf, Lu=Lu)
+    KW = {"INK": INK, "INK2": INK2, "MUTED": MUTED}
+    for it in SEC_["items"]:
+        txt = it.get("text", "").format(**V)
+        if it["kind"] == "label":
+            lab(txt, it["at"], it["to"], ha=it.get("ha", "left"))
+        elif it["kind"] == "leader":
+            ax.annotate("", xy=(FX * it["at"][0], it["at"][1]), xytext=(FX * it["to"][0], it["to"][1]),
+                        arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=0, shrinkB=0), zorder=30)
+        else:
+            kw = {k_: (KW.get(v_, v_) if k_ == "color" else v_) for k_, v_ in it.items() if k_ not in ("kind", "text", "at")}
+            ax.text(FX * it["at"][0], it["at"][1], txt, **kw)
 
     # ---- dimensions
-    xd = FX * -7.05
-    for a, b, txt in ((0, P["h1"], "3.05 m"), (P["h1"], P["h2"], "3.05 m"), (P["h2"], Hf, "2.44 m")):
+    DM = SEC_["dimensions"]
+    xd = FX * DM["height_y"]
+    for a, b in ((0, P["h1"]), (P["h1"], P["h2"]), (P["h2"], Hf)):
+        txt = "%.2f m" % (b - a)
         ax.annotate("", xy=(xd, a), xytext=(xd, b), arrowprops=dict(arrowstyle="<->", color=INK2, lw=0.7, shrinkA=0, shrinkB=0))
         ax.text(xd + 0.10, (a + b) / 2, txt, va="center", ha="left", fontsize=8, color=INK2)
     for zz in (P["h1"], P["h2"], Hf):
-        ax.plot([FX * -0.70, xd + 0.08], [zz, zz], color=GRID, lw=0.6, zorder=0)
-    ax.plot([FX * -1.25, xd + 0.08], [0, 0], color=GRID, lw=0.6, zorder=0)
-    for yy, txt, zz in ((k["front lower"]["foot"][0], "3.80 m", -1.93), (k["front upper"]["foot"][0], "5.80 m", -2.25)):
+        ax.plot([FX * DM["grid_y"][0], xd + 0.08], [zz, zz], color=GRID, lw=0.6, zorder=0)
+    ax.plot([FX * DM["grid_y"][1], xd + 0.08], [0, 0], color=GRID, lw=0.6, zorder=0)
+    for yy, zz in ((k["front lower"]["foot"][0], DM["foot_z"][0]), (k["front upper"]["foot"][0], DM["foot_z"][1])):
+        txt = "%.2f m" % abs(yy)
         ax.annotate("", xy=(0, zz), xytext=(FX * yy, zz), arrowprops=dict(arrowstyle="<->", color=INK2, lw=0.7, shrinkA=0, shrinkB=0))
         ax.text(FX * yy / 2, zz + 0.05, txt, ha="center", va="bottom", fontsize=8, color=INK2)
-    ax.plot([0, 0], [-0.55, -2.32], color=GRID, lw=0.6, zorder=0)
-    ax.text(FX * -6.2, 9.40, "Exposed face (ramp side)", ha="center", va="center", fontsize=9.5, color=INK2, style="italic")
-    ax.text(FX * 7.9, 9.40, "Fill side (SR 99 mainline)", ha="center", va="center", fontsize=9.5, color=INK2, style="italic")
+    ax.plot([0, 0], DM["origin_line_z"], color=GRID, lw=0.6, zorder=0)
     ax.set_xticks([]); ax.set_yticks([])
     for sp in ax.spines.values():
         sp.set_visible(False)
@@ -174,8 +174,8 @@ def section(out):
     px.plot([0, 0], [0, tw], color=BASE, lw=1)
     zk = tw - des["head_full"]
     px.plot([p, p + 17], [zk, zk - 17 / gam], color=BLUE, lw=1, ls=(0, (3, 3)))
-    px.set_xlim(0, 92); px.set_ylim(z0, z1)
-    px.set_xticks([0, 20, 40, 62]); px.set_xticklabels(["0", "20", "40", "62"])
+    px.set_xlim(0, SEC_["pressure_xmax"]); px.set_ylim(z0, z1)
+    px.set_xticks([0, 20, 40, p]); px.set_xticklabels(["0", "20", "40", "%.0f" % p])
     px.set_yticks([0, 2, 4, 6, 8]); px.tick_params(length=0, labelsize=8)
     px.xaxis.set_ticks_position("top")
     px.grid(axis="x", color=GRID, lw=0.7); px.set_axisbelow(True)
@@ -183,35 +183,40 @@ def section(out):
         sp.set_visible(False)
     px.set_title("Design pressure of fresh concrete, kPa", fontsize=9.3, color=INK, loc="left", pad=20)
     px.text(-9, 8.75, "m above\nfooting", fontsize=7.4, color=MUTED, ha="center", va="bottom")
-    px.text(65, 2.4, "62 kPa\n(1,295 psf)\nbelow %.2f m\nof head" % des["head_full"], fontsize=8.3, va="center", ha="left", color=INK, linespacing=1.25)
-    px.text(3, zk + 1.05, "liquid head,\n23.56 kN/m3\nx depth", fontsize=7.8, va="center", ha="left", color=INK2, linespacing=1.25)
-    px.text(66, zk - 0.95, "full head would\nreach %.0f kPa\nat the base:\nnot designed for" % (gam * tw), fontsize=7.4, va="top", ha="left", color=MUTED, linespacing=1.25)
+    px.text(p + 3, 2.4, "%.0f kPa\n(%s psf)\nbelow %.2f m\nof head" % (p, format(p / 0.04788, ",.0f"), des["head_full"]), fontsize=8.3, va="center", ha="left", color=INK, linespacing=1.25)
+    px.text(3, zk + 1.05, "liquid head,\n%.2f kN/m3\nx depth" % gam, fontsize=7.8, va="center", ha="left", color=INK2, linespacing=1.25)
+    px.text(p + 4, zk - 0.95, "full head would\nreach %.0f kPa\nat the base:\nnot designed for" % (gam * tw), fontsize=7.4, va="top", ha="left", color=MUTED, linespacing=1.25)
     px.text(1, tw + 0.10, "top of pour", fontsize=7.6, color=INK2, va="bottom")
-    px.text(0, -0.45, "ACI 347R-14, walls placed\nmore than 4.2 m high:\nCc 1.2, Cw 1.0, concrete at\n15 deg C, 1.2 m/h, slump\n175 mm or less, internal\nvibration only", fontsize=7.6, color=INK2, va="top", linespacing=1.3)
+    px.text(0, -0.45, "ACI 347R-14, walls placed\nmore than 4.2 m high:\nCc %.1f, Cw %.1f, concrete at\n%.0f deg C, %.1f m/h, slump\n175 mm or less, internal\nvibration only" % (P["Cc"], P["Cw"], P["T_c"], P["R"]), fontsize=7.6, color=INK2, va="top", linespacing=1.3)
 
     # ---- bottom strip: detail, design basis, demand/capacity
     ix = fig.add_axes([lm / fw, (bm + 0.05) / fh, 4.55 / fw, 2.95 / fh], facecolor="white")
     ix.set_xlim(-170, 1190); ix.set_ylim(-420, 462); ix.set_aspect("equal")
+    import design as D
+    t1 = P["ply_t"] * 1000; t2 = D.SEC[P["stud"]]["d"]; t3 = D.SEC[P["waler"]]["d"]; t4 = D.SEC[P["sb"]]["d"]
+    wb = D.SEC[P["waler"]]["b"]; gp = P["waler_gap"] * 1000 / 2; pl = P["tie_plate"] * 1000
+    xa, xb, xc = t1, t1 + t2, t1 + t2 + t3           # faces: sheathing/stud, stud/waler, waler/strongback
     ix.add_patch(Rectangle((-170, -420), 170, 900, fc=COL["context"], ec="none"))
-    ix.add_patch(Rectangle((0, -420), 19.05, 900, fc=COL["sheathing"], ec="#7a6431", lw=0.6))
-    ix.add_patch(Rectangle((19.05, -420), 139.7, 900, fc=COL["studs"], ec="#3b2a17", lw=0.6))
-    for y0 in (12.7, -12.7 - 38.1):
-        ix.add_patch(Rectangle((158.75, y0), 184.15, 38.1, fc=COL["walers"], ec="#3b2a17", lw=0.6))
-    ix.add_patch(Rectangle((342.9, -420), 285.75, 900, fc=COL["strongbacks"], ec="#3b2a17", lw=0.6, alpha=0.30, ls=(0, (4, 3))))
-    ix.plot([-170, 412], [0, 0], color=COL["ties"], lw=2.2, solid_capstyle="butt", zorder=5)
-    ix.add_patch(Rectangle((342.9, -63.5), 10, 127, fc="#6b7178", ec=COL["ties"], lw=0.6, zorder=6))
-    ix.add_patch(Rectangle((352.9, -16), 22, 32, fc="#6b7178", ec=COL["ties"], lw=0.6, zorder=6))
+    ix.add_patch(Rectangle((0, -420), t1, 900, fc=COL["sheathing"], ec="#7a6431", lw=0.6))
+    ix.add_patch(Rectangle((xa, -420), t2, 900, fc=COL["studs"], ec="#3b2a17", lw=0.6))
+    for y0 in (gp, -gp - wb):
+        ix.add_patch(Rectangle((xb, y0), t3, wb, fc=COL["walers"], ec="#3b2a17", lw=0.6))
+    ix.add_patch(Rectangle((xc, -420), t4, 900, fc=COL["strongbacks"], ec="#3b2a17", lw=0.6, alpha=0.30, ls=(0, (4, 3))))
+    ix.plot([-170, xc + 69.1], [0, 0], color=COL["ties"], lw=2.2, solid_capstyle="butt", zorder=5)
+    ix.add_patch(Rectangle((xc, -pl / 2), 10, pl, fc="#6b7178", ec=COL["ties"], lw=0.6, zorder=6))
+    ix.add_patch(Rectangle((xc + 10, -16), 22, 32, fc="#6b7178", ec=COL["ties"], lw=0.6, zorder=6))
     def il(txt, xy, xt, ha="left", va="center"):
         ix.annotate(txt, xy=xy, xytext=xt, fontsize=7.6, ha=ha, va=va, color=INK, linespacing=1.25,
                     arrowprops=dict(arrowstyle="-", color=INK2, lw=0.55, shrinkA=1.5, shrinkB=0), zorder=9)
     il("concrete", (-85, 150), (-85, 395), ha="center")
-    il("Plyform 19", (9.5, 250), (75, 330), ha="center")
-    il("stud 2x6 at 203 mm", (100, 190), (660, 395))
-    il("waler pair 2-2x8 at 610 mm,\n25 mm apart for the tie", (300, 32), (660, 250))
-    il("tie rod 13 mm, 127 mm square\nplate washer and nut", (366, 0), (660, 60))
-    il("strongback 2-2x12 at 2.44 m\n(beyond the section), with a\n140 mm gap for the kickers", (560, -160), (660, -150))
+    il("Plyform %.0f" % t1, (9.5, 250), (75, 330), ha="center")
+    il("stud %s at %.0f mm" % (P["stud"], P["stud_s"] * 1000), (100, 190), (660, 395))
+    il("waler pair 2-%s at %.0f mm,\n%.0f mm apart for the tie" % (P["waler"], P["waler_s"] * 1000, P["waler_gap"] * 1000), (300, 32), (660, 250))
+    il("tie rod %.0f mm, %.0f mm square\nplate washer and nut" % (P["tie_rod"] * 1000, pl), (366, 0), (660, 60))
+    il("strongback 2-%s at %.2f m\n(beyond the section), with a\n%.0f mm gap for the kickers" % (P["sb"], P["sb_s"], P["sb_gap"] * 1000), (560, -160), (660, -150))
     yb = -385
-    for a, b, txt in ((0, 19.05, "19"), (19.05, 158.75, "140"), (158.75, 342.9, "184"), (342.9, 628.65, "286")):
+    for a, b in ((0, xa), (xa, xb), (xb, xc), (xc, xc + t4)):
+        txt = "%.0f" % (b - a)
         for xx in (a, b):
             ix.plot([xx, xx], [yb - 12, yb + 12], color=INK2, lw=0.6)
         ix.plot([a, b], [yb, yb], color=INK2, lw=0.6)
@@ -224,19 +229,21 @@ def section(out):
     nx = (lm + 4.95) / fw
     fig.text(nx, (bm + 3.10) / fh, "Design basis", fontsize=9.5, color=INK, va="bottom", weight="bold")
     U = des["uplift_back"]
+    tw_ = (site["tow0"] + site["tow1"]) / 2
+    sec_area = (site["B0"] + site["NECK_Y"]) / 2 * (tw_ - site["NECK_DROP"]) + (site["NECK_Y"] + site["CORB_Y"]) / 2 * (site["NECK_DROP"] - site["CORB_DROP"]) + site["CORB_Y"] * site["CORB_DROP"]
+    V["stopend"] = des["F_lat"] * sec_area / tw_      # the same estimate as the design note
     notes = [
-        "Fresh concrete: 62 kPa on each face (ACI 347R-14, walls placed more than 4.2 m high).",
+        "Fresh concrete: %.0f kPa on each face (ACI 347R-14, walls placed more than 4.2 m high)." % des["p"],
         "    Not for self-consolidating concrete or pumping from the base.",
-        "Wind: 0.96 kPa on the form, either direction. Kickers work in compression only,",
+        "Wind: %.2f kPa on the form, either direction. Kickers work in compression only," % P["wind"],
         "    so each face has its own set.",
         "Lumber: Douglas Fir-Larch No. 2, checked to NDS 2018 (load duration 1.25, wind 1.6), the basis",
         "    Caltrans uses for falsework timber. The fixed stresses of older Caltrans specifications",
         "    also pass: largest ratio %.2f (%s)." % (second_check()[0], second_check()[1].lower()),
         "Uplift: fresh concrete lifts the battered back form by %.0f kN/m; the hold-downs take it." % U,
-        "Assumed, to verify: 72 kPa soil bearing under the pads, the cut slope under the back",
+        "Assumed, to verify: %.0f kPa soil bearing under the pads, the cut slope under the back" % P["q_soil"],
         "    kickers, tie and anchor ratings from the supplier.",
-        "Not designed here: stop-ends at the ends of the pour (about %.0f kN each), work platform," % (des["F_lat"] * 0.46),
-        "    guardrail, form liner for the cobblestone texture.",
+    ] + [x.format(**V) for x in SEC_["notes_not_designed"]] + [
         "Stem here: %.0f mm at the base, %.0f mm under the corbel, %.2f to %.2f m tall." % (site["B0"] * 1000, site["NECK_Y"] * 1000, site["tow1"], site["tow0"]),
     ]
     fig.text(nx, (bm + 2.95) / fh, "\n".join(notes), fontsize=8.1, color=INK2, va="top", linespacing=1.42)
@@ -258,8 +265,8 @@ def section(out):
     fig.text((lm + aw + gap + pw - 4.10) / fw, (bm + 3.10) / fh, "Demand / capacity, governing check of each", fontsize=9.5, color=INK, va="bottom", weight="bold")
 
     # ---- title
-    fig.text(lm / fw, 1 - 0.32 / fh, "Retaining Wall 3 (NB east): wall forms for the tallest stem pour, typical section", fontsize=14, color=INK, weight="bold", va="center")
-    fig.text(lm / fw, 1 - 0.62 / fh, "MER99 corridor model. One 14.63 m pour unit after the first footing step; section at a strongback, looking up-station (north-west). "
+    fig.text(lm / fw, 1 - 0.32 / fh, SEC_["title"].format(**V), fontsize=14, color=INK, weight="bold", va="center")
+    fig.text(lm / fw, 1 - 0.62 / fh, SEC_["subtitle"].format(**V) + " "
              "Preliminary design for teaching, not checked or sealed by a registered engineer.", fontsize=8.8, color=INK2, va="center")
     fig.savefig(out, dpi=170, facecolor=SURF)
     plt.close(fig)
@@ -351,7 +358,7 @@ def cut_loop(L, faces, s_cut):
 
 def scene(prods, s0, s1, ylim):
     """Triangles (local coords) and colours of the unit, its neighbours and the ground."""
-    import rw3_geo as g
+    import geo as g
     tris, cols, edges, ecol = [], [], [], []
     def add_poly(pts, c):
         for i in range(1, len(pts) - 1):
@@ -375,7 +382,7 @@ def scene(prods, s0, s1, ylim):
             for (i, j, k_) in ear_clip(loop):
                 tris.append([np.r_[sc_, loop[i]], np.r_[sc_, loop[j]], np.r_[sc_, loop[k_]]]); cols.append(c)
     # ground: height field of the excavated terrain over the window, with a skirt down to the bottom of the block
-    ter = prods[384518]["meshes"][0]
+    ter = prods[PRJ["elements"]["ground"]]["meshes"][0]
     gs_ = np.arange(s0, s1 + 1e-6, 0.75); gy_ = np.arange(ylim[0], ylim[1] + 1e-6, 0.25)
     Z = np.zeros((len(gs_), len(gy_)))
     for i, s_ in enumerate(gs_):
@@ -397,8 +404,8 @@ def scene(prods, s0, s1, ylim):
         for i in (0, len(gs_) - 1):
             add_poly([np.array([gs_[i], gy_[j], Z[i, j]]), np.array([gs_[i], gy_[j + 1], Z[i, j + 1]]),
                       np.array([gs_[i], gy_[j + 1], zb_]), np.array([gs_[i], gy_[j], zb_])], cs)
-    add_mesh(8832, hexrgb("#d9dadb"))                        # footing of RW3
-    add_mesh(7390, hexrgb("#d9dadb"))                        # stem of RW3 (all pours)
+    add_mesh(PRJ["elements"]["footing"], hexrgb("#d9dadb"))  # footing
+    add_mesh(PRJ["elements"]["stem"], hexrgb("#d9dadb"))     # stem (all pours)
     quads = [(0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5)]
     bedges = [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)]
     for e, L in zip(el, LOC):
@@ -479,9 +486,9 @@ def views(out, cache):
     Wpx, Hpx = 1500, 1060
     fig = plt.figure(figsize=(2 * Wpx / 150 + 0.3, Hpx / 150 + 1.25), facecolor=SURF)
     fw, fh = fig.get_size_inches()
-    specs = [(-38, 24, "Exposed face (ramp side): kickers to pads on the excavated bench"),
-             (150, 44, "Fill side (SR 99 mainline), seen from above: battered face, kickers to pads benched into the cut slope")]
-    for j, (az, elv, title) in enumerate(specs):
+    VW = FT_["views"]
+    for j, view in enumerate(VW["views"]):
+        az, elv, title = view["azimuth"], view["elevation"], view["title"]
         img, proj, ss = render(tris, cols, edges, ecol, az, elv, Wpx, Hpx, centre, 33.0)
         ax = fig.add_axes([(0.1 + j * (Wpx / 150 + 0.1)) / fw, 0.30 / fh, (Wpx / 150) / fw, (Hpx / 150) / fh])
         ax.imshow(img, interpolation="lanczos"); ax.set_axis_off()
@@ -493,24 +500,17 @@ def views(out, cache):
             ax.annotate(txt, xy=(x, y), xytext=(x + off[0], y + off[1]), fontsize=8.3, color=INK, ha=ha, va="center", linespacing=1.25,
                         arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=2, shrinkB=0),
                         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.85))
-        if j == 0:
-            note("14.63 m pour unit,\nforms 8.53 m high", (Lu * 0.62, -0.3, Hf), (40, -110))
-            note("footing step:\nthe unit starts here", (0.0, -0.2, Hf), (-150, -70))
-            note("RW3 stem continues", (Lu + 4.5, 0.2, 8.1), (40, -80))
-            note("excavated bench", (Lu * 0.55, -8.6, -0.45), (-60, 60))
-            note("upper and lower kickers,\nlaced at mid-length", (Lu, -3.3, 2.6), (170, 40))
-        else:
-            note("cut slope in the\n1950 embankment", (Lu + 3.5, 6.6, 2.4), (150, 60))
-            note("footing heel", (Lu + 4.5, 2.6, 0.0), (190, -30))
-            note("corbel form along\nthe top of the back face", (Lu * 0.45, 0.6, Hf), (-60, -105))
-            note("pads benched\ninto the slope", (0.11, 5.2, 1.1), (-170, 30))
-            note("existing embankment,\ntop of the cut", (Lu / 2, 9.4, 3.9), (-40, 95))
+        # a point is [s, y, z]; s = a Lu + b when given as [a, b], z = c Hf + d when given as [c, d]
+        lin = lambda v, L: v[0] * L + v[1] if isinstance(v, list) else v
+        for n_ in view["notes"]:
+            s_, y_, z_ = n_["at"]
+            note(n_["text"], (lin(s_, Lu), y_, lin(z_, Hf)), n_["offset"])
     hx = 0.1 / fw
     for key, name in LEG:
         fig.patches.append(Rectangle((hx, 0.10 / fh), 0.16 / fw, 0.12 / fh, transform=fig.transFigure, fc=COL[key], ec="#3b2a17", lw=0.4))
         fig.text(hx + 0.22 / fw, 0.16 / fh, name, fontsize=8.6, va="center", color=INK)
         hx += (0.42 + 0.075 * len(name)) / fw
-    fig.text(0.1 / fw, 1 - 0.30 / fh, "RW3 wall forms: the pour unit as written to the IFC (%d components), on the wall and ground of the corridor model" % len(el),
+    fig.text(0.1 / fw, 1 - 0.30 / fh, VW["title"].format(n_el=len(el)),
              fontsize=13, weight="bold", color=INK, va="center")
     fig.savefig(out, dpi=150, facecolor=SURF)
     plt.close(fig)

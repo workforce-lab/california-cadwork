@@ -8,7 +8,7 @@ Status: a preliminary design for teaching. No registered engineer has checked or
 
 ![Typical section of the wall forms](rw3_wall_forms_typical_section.png)
 
-![The pour unit on the wall and ground of the corridor model](rw3_wall_forms_3d.png)
+![The pour unit on the wall and ground of the source model](rw3_wall_forms_3d.png)
 
 ## The wall, as the model has it
 
@@ -164,29 +164,29 @@ Cc = 1.0: Type I, II or III cement, no retarder. Cc = 1.2: the same with a retar
 
 ## The IFC file
 
-`merced_sr99_lexo_ifc43_rw3_wall_forms.ifc` is IFC 4.3 (IFC4X3_ADD2), in metres, in the frame of `merced_sr99_lexo_ifc43_preliminary_r2.ifc`, with the same IfcMapConversion. It was written as text by `rw3_forms.py` of the skill `caltrans-wall-spec`; no CAD program was involved.
+`merced_sr99_lexo_ifc43_rw3_wall_forms.ifc` is IFC 4.3 (IFC4X3_ADD2), in metres, in the frame of `merced_sr99_lexo_ifc43_preliminary_r2.ifc`, with the same IfcMapConversion. It was written as text by `forms.py` of the skill `caltrans-wall-spec`; no CAD program was involved.
 
 - The 1161 components are in one building, "Wall forms Retaining Wall 3 NB east (falsework)", in seven storeys that the IFC Structure panel of the cadwork BIM Viewer can turn off one by one: Sheathing, Studs and plates, Walers, Form ties and hold-downs, Strongbacks, Kickers, and Context RW3 pour unit.
-- The storey "Context RW3 pour unit" holds a copy of the stem and footing of this pour, so that the file reads on its own. Turn it off when the file is shown together with the corridor model.
+- The storey "Context RW3 pour unit" holds a copy of the stem and footing of this pour, so that the file reads on its own. Turn it off when the file is shown together with the source model.
 - Classes: the sheathing is IfcPlate (SHEET). Everything else is IfcMember: STUD for studs and cleats, PLATE for sole plates, MEMBER for walers, strongbacks and spreaders, BRACE for kickers and lacing, TIEBAR for ties and hold-downs, and USERDEFINED for pads (SILL PAD) and stakes (STAKE).
 - Each component carries the property set MER99_WallForm: component, size, material, spacing, the design pressure and wind, the governing demand/capacity ratio and its check, and the status.
 - Each GlobalId is derived from the component's place in the build, so a rebuild keeps the GlobalIds as long as the layout stays the same.
 
 Checks made on 30 November 2026:
 
-- No two components overlap by more than 1 mm, ties through sheathing aside, and no component reaches into the concrete of the stem or footing (`rw3_check.py` of the skill).
+- No two components overlap by more than 1 mm, ties through sheathing aside, and no component reaches into the concrete of the stem or footing (`check.py` of the skill).
 - Every reference in the file points to an entity that exists, and the 1218 GlobalIds are unique.
 - A hidden Lexocad opened the file with its IFC importer without an error and registered 1,173 objects, the number of components and spatial elements in the file. The same test on `merced_sr99_lexo_ifc43_timber_falsework.ifc` gave the same behaviour. The file has not been looked at in the cadwork BIM Viewer or in an open Lexocad.
 
 ## How to rebuild
 
-The skill `caltrans-wall-spec`, in `.claude/skills/`, holds the scripts and says how to change the design. One command, run from the root of the repository with a Python that has numpy, scipy and matplotlib, rebuilds the IFC, runs the checks, draws the figures and writes this note:
+The skill `caltrans-wall-spec`, in `.claude/skills/`, holds the scripts and says how to change the design. The design values of this wall are in `project.json`. One command, run from the root of the repository with a Python that has numpy, scipy and matplotlib, rebuilds the IFC, runs the checks, draws the figures and writes this note:
 
 ```
-python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py
+python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py --project rw3_wall_forms/project.json
 ```
 
-The inputs and the check are in `rw3_design.py` of that folder. `rw3_forms.py` places the components and writes the IFC, and `ifctext.py` reads the corridor file as text, so the corridor file is never rewritten. The entity numbers #7390, #8832 and #384518 name elements of `merced_sr99_lexo_ifc43_preliminary_r2.ifc`; check them if that file is rebuilt.
+The method and the check are in `design.py` of the skill. `forms.py` places the components and writes the IFC, and `ifctext.py` reads the source model as text, so the source model is never rewritten. The entity numbers #7390, #8832 and #384518 in `project.json` name elements of `merced_sr99_lexo_ifc43_preliminary_r2.ifc`; check them if that file is rebuilt.
 
 ## Sources
 

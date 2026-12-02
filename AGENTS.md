@@ -2,6 +2,14 @@
 
 The skills for this repository are in `.claude/skills/`. Each skill is a folder with a `SKILL.md` file. Before a task, read the `SKILL.md` of each skill whose description matches the task, and follow it.
 
+## Where files go
+
+The author set these rules on 1 December 2026.
+
+- Outputs go at the root of the repository. An output is a model file, such as an `*.ifc` file, or a record made from it, such as a design note or a figure. A record goes in a folder at the root named for its output, such as `rw3_wall_forms/`, `light/` or `hawks/`.
+- Scripts go only in a skill, in its `scripts/` folder. A skill holds its `SKILL.md`, its scripts, and where needed `references/`, `assets/` and `tests/`. It holds no output.
+- A skill holds the general method, written so that it serves any project. The specifics of the MER99 corridor model, such as its file names, entity numbers and the design values of a worked design, stay at the root with the outputs: in `README.md` or in the output's folder. Anthropic's skill-creator says to "make the skill general and not super-narrow to specific examples". On 1 December 2026, 12 of the 15 skills here named MER99 files or parts of the model in their `SKILL.md`, so they do not yet meet this rule.
+
 ## Changing a file in this repository
 
 A change reaches the main branch this way. The user logs the agent in to GitHub. The agent pushes the change to a new branch of this repository, workforce-lab/california-cadwork, and opens a request for review (a pull request) from that branch. An admin of this repository reviews the change and accepts it. Do not make a fork of this repository: students read only the main branch of this repository, and work on a fork does not reach them. Do not ask the user for a token.

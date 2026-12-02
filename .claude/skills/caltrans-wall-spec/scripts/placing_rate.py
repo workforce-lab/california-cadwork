@@ -1,6 +1,9 @@
-"""Can this concrete go into the RW3 wall forms at this rate? Pressure of fresh concrete by ACI 347R-14.
+"""Can this concrete go into the wall forms at this rate? Pressure of fresh concrete by ACI 347R-14.
 
-    python -I .claude/skills/caltrans-wall-spec/scripts/placing_rate.py --temp 25 --cc 1.4 --rate 1.5
+    python -I .claude/skills/caltrans-wall-spec/scripts/placing_rate.py --project FOLDER/project.json --temp 25 --cc 1.4 --rate 1.5
+    python -I .claude/skills/caltrans-wall-spec/scripts/placing_rate.py --height 8.5 --temp 25 --cc 1.4 --rate 1.5
+
+    --project the project file of the wall: the height and design pressure come from it
 
     --temp    concrete temperature at placing, deg C                        (default 15)
     --rate    rate of placing, m of wall height per hour                   (default 1.2)
@@ -11,26 +14,34 @@
                 1.4  such a blend with a retarder; or a blend with more fly ash or slag, no retarder
                 1.5  a blend with more fly ash or slag, with a retarder
               A retarder is any admixture that delays setting, a high-range water reducer included.
-    --height  height of the pour, m                                        (default: the tallest stem, 8.53)
+    --height  height of the pour, m                    (default: the tallest pour of the project file)
     --cw      unit weight coefficient, 1.0 for concrete of 2,240 to 2,400 kg/m3 (default 1.0)
+    --design  design pressure of the forms, kPa        (default: the project file, else the typical 62)
 
-The forms are built for the design pressure in rw3_design.py (62 kPa). The answer says whether the
-condition stays at or under it, and the fastest rate that does.
+The defaults of --temp, --rate and --cc are the typical values of design.TYPICAL, and a project file
+overrides them. The answer says whether the condition stays at or under the design pressure, and the
+fastest rate that does.
 """
 import argparse, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import rw3_design as D
+if "--project" in sys.argv:                      # design.py reads the project file when it is imported
+    os.environ["WALL_FORMS_PROJECT"] = os.path.abspath(sys.argv[sys.argv.index("--project") + 1])
+import design as D
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--project")
+    ap.add_argument("--design", type=float, default=D.P["p_design"])
     ap.add_argument("--temp", type=float, default=D.P["T_c"])
     ap.add_argument("--rate", type=float, default=D.P["R"])
     ap.add_argument("--cc", type=float, default=D.P["Cc"])
     ap.add_argument("--cw", type=float, default=D.P["Cw"])
-    ap.add_argument("--height", type=float, default=D.P["H_pour_max"])
+    ap.add_argument("--height", type=float, default=D.P.get("H_pour_max"))
     a = ap.parse_args()
-    cap = D.P["p_design"]
+    if a.height is None:
+        ap.error("give --height, or --project with the project file of the wall")
+    cap = a.design
     p = D.ccp_wall(a.temp, a.rate, a.cc, a.cw, a.height, D.P["gamma_c"])
     head = D.P["gamma_c"] * a.height
     print("pour %.2f m high, concrete at %.0f deg C, Cc %.1f, Cw %.1f, placed at %.2f m/h" % (a.height, a.temp, a.cc, a.cw, a.rate))

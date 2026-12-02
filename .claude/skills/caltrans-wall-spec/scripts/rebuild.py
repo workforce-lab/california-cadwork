@@ -1,20 +1,17 @@
-"""Rebuild the RW3 wall forms in one command: the IFC, the checks, the figures and the design note.
+"""Rebuild a wall-form design in one command: the IFC, the checks, the figures and the design note.
 
-Run from the root of the repository:
+Run from the root of the repository, with the project file of the wall:
 
-    python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py
+    python -I .claude/skills/caltrans-wall-spec/scripts/rebuild.py --project FOLDER/project.json
 
-It reads merced_sr99_lexo_ifc43_preliminary_r2.ifc as text (it never rewrites that file) and writes
-
-    merced_sr99_lexo_ifc43_rw3_wall_forms.ifc
-    rw3_wall_forms/README.md
-    rw3_wall_forms/rw3_wall_forms_typical_section.png
-    rw3_wall_forms/rw3_wall_forms_3d.png
+It reads the source model of the project file as text (it never rewrites that file) and writes the
+output IFC of the project file, and in its output folder README.md and the two figures.
 
 Options:
+    --project FILE  the project file (project.py lists its keys)
     --repo DIR      root of the repository (default: the current folder)
     --work DIR      folder for the intermediate files; kept and reused, so a second run skips the
-                    reading of the corridor file (default: a temporary folder, removed afterwards)
+                    reading of the source model (default: a temporary folder, removed afterwards)
     --no-figures    skip the two figures, the slowest step
     --verbose       show the output of every step
 
@@ -24,9 +21,8 @@ reference in the IFC, and every demand/capacity ratio at or under 1.00.
 import argparse, os, pickle, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = "merced_sr99_lexo_ifc43_preliminary_r2.ifc"
-OUT = "merced_sr99_lexo_ifc43_rw3_wall_forms.ifc"
-IDS = ("7390", "8832", "384518")       # stem, footing and excavated ground of RW3 in SRC
+sys.path.insert(0, HERE)
+import project
 
 
 def step(name, script, args, verbose):
@@ -44,32 +40,38 @@ def step(name, script, args, verbose):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--project", required=True)
     ap.add_argument("--repo", default=".")
     ap.add_argument("--work")
     ap.add_argument("--no-figures", action="store_true")
     ap.add_argument("--verbose", action="store_true")
     a = ap.parse_args()
     repo = os.path.abspath(a.repo)
+    prj_path = a.project if os.path.isabs(a.project) else os.path.join(repo, a.project)
+    prj = project.load(prj_path)
+    os.environ[project.ENV] = prj["_path"]          # every step reads the project file from here
+    SRC, OUT, DIR = prj["source_ifc"], prj["output_ifc"], prj["output_dir"]
+    IDS = [str(prj["elements"][k]) for k in ("stem", "footing", "ground")]
     src = os.path.join(repo, SRC)
     if not os.path.exists(src):
         sys.exit("Cannot find %s in %s. Run from the root of the repository, or pass --repo." % (SRC, repo))
-    work = os.path.abspath(a.work) if a.work else tempfile.mkdtemp(prefix="rw3_wall_forms_")
+    work = os.path.abspath(a.work) if a.work else tempfile.mkdtemp(prefix="wall_forms_")
     os.makedirs(work, exist_ok=True)
-    os.makedirs(os.path.join(repo, "rw3_wall_forms"), exist_ok=True)
+    os.makedirs(os.path.join(repo, DIR), exist_ok=True)
     cache, elems, zones = (os.path.join(work, n) for n in ("CACHE.pkl", "ELEMENTS.pkl", "ZONES.pkl"))
     out = os.path.join(repo, OUT)
-    fig = [os.path.join(repo, "rw3_wall_forms", n) for n in ("rw3_wall_forms_typical_section.png", "rw3_wall_forms_3d.png")]
+    fig = [os.path.join(repo, DIR, prj["figures"][k]) for k in ("section", "view3d")]
     try:
         if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(src):
-            print("%-34s %s" % ("read the corridor model", "reused " + cache))
+            print("%-34s %s" % ("read the source model", "reused " + cache))
         else:
-            step("read the corridor model", "rw3_extract.py", [src, cache, *IDS], a.verbose)
-        step("place the forms, write the IFC", "rw3_forms.py", [cache, out, elems], a.verbose)
-        chk = step("check clashes and references", "rw3_check.py", [elems, out], a.verbose)
+            step("read the source model", "extract.py", [src, cache, *IDS], a.verbose)
+        step("place the forms, write the IFC", "forms.py", [cache, out, elems], a.verbose)
+        chk = step("check clashes and references", "check.py", [elems, out], a.verbose)
         if not a.no_figures:
-            step("draw the figures", "rw3_draw.py", [elems, cache, *fig], a.verbose)
-        step("stem heights along the wall", "rw3_zones.py", [cache, zones], a.verbose)
-        step("write the design note", "rw3_report.py", [elems, zones, os.path.join(repo, "rw3_wall_forms", "README.md")], a.verbose)
+            step("draw the figures", "draw.py", [elems, cache, *fig], a.verbose)
+        step("stem heights along the wall", "zones.py", [cache, zones], a.verbose)
+        step("write the design note", "report.py", [elems, zones, os.path.join(repo, DIR, "README.md")], a.verbose)
         d = pickle.load(open(elems, "rb"))
     finally:
         if not a.work:
@@ -90,7 +92,7 @@ def main():
         for r in over:
             print("OVER THE LIMIT: %s, %s: %.2f" % (r["group"], r["item"], r["r_p"]))
         sys.exit(1)
-    print("every check passes; the design note is rw3_wall_forms/README.md")
+    print("every check passes; the design note is %s/README.md" % DIR)
 
 
 if __name__ == "__main__":
