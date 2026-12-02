@@ -1,6 +1,6 @@
 ---
 name: ooda-loop
-description: "Run the OODA loop (observe, orient, decide, act) as a procedure, one phase to a post: observe the record, orient in a discussion with the user until the two reach a consensus, decide by a debate between competing motions with an action plan, act, and read the result back. It tracks each open item's step and whose court the ball is in. Use it whenever the work ends in an action: an edit to a file, a model or a repository, a push, a draft, or an answer the user will act on, including an edit the user has directed, and whenever the user corrects the agent, says it is confused, or says stop. The working-with-a-user skill depends on it, so load it when that skill is loaded."
+description: "Run the OODA loop (observe, orient, decide, act) as a procedure, one phase to a post: observe the record, orient in a discussion with the user until the two reach a consensus, decide by a debate between competing motions with an action plan, act, and read the result back. It tracks each open item's step and whose court the ball is in. Use it whenever the work ends in an action: an edit to a file, a model or a repository, a push, a draft, or an answer the user will act on, including an edit the user has directed, and whenever the user corrects the agent, says it is confused, or says stop. The working-with-a-user skill loads it before an action."
 ---
 
 # OODA loop

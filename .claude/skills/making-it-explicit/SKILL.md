@@ -1,6 +1,6 @@
 ---
 name: making-it-explicit
-description: "Rules for a reply taken from Robert B. Brandom's Making It Explicit (1994): an assertion is a commitment, so say what a fact commits the agent to for the decision at hand, name the file or source the work rests on, say what a fact rules out, back each assertion or say the record does not settle it, and withdraw a statement that a later fact contradicts. Use it before every reply to the user in which a fact bears on a decision, before reporting work, such as a file made, a file used, a rule applied or a check run, and whenever a reply would give facts and leave the conclusion for the user to draw. The working-with-a-user skill depends on it, so load it when that skill is loaded."
+description: "Rules for a reply taken from Robert B. Brandom's Making It Explicit (1994): an assertion is a commitment, so say what a fact commits the agent to for the decision at hand, name the file or source the work rests on, say what a fact rules out, back each assertion or say the record does not settle it, and withdraw a statement that a later fact contradicts. Use it before reporting work, such as a file made, a file used, a rule applied or a check run. The working-with-a-user skill loads it then."
 ---
 
 # Making it explicit

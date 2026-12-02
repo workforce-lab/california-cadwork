@@ -1,6 +1,6 @@
 ---
 name: long-chats
-description: "Use in every chat in which an agent works with a user, from the first reply that calls tools, and whenever a chat may be getting long: many turns, long tool results (a whole web page, file or spreadsheet), or a notice that the chat will be compressed. It says how to measure the chat's context with the meter, the skill explain-usage, against the point at which the app compresses the chat, and not by the number of turns or tool calls or by the agent's estimate of the text. It says when to tell the user that the chat is long and to recommend a new chat, and when to stop new work and write the prompt for the new chat. The working-with-a-user skill depends on it, so load it when that skill is loaded. When a new chat is recommended, load the prompt-writing skill for the prompt that starts the new chat."
+description: "Use whenever a chat may be getting long: many turns, long tool results (a whole web page, file or spreadsheet), or a notice that the chat will be compressed. It says how to measure the chat's context with the meter, the skill explain-usage, against the point at which the app compresses the chat, and not by the number of turns or tool calls or by the agent's estimate of the text. It says when to tell the user that the chat is long and to recommend a new chat, and when to stop new work and write the prompt for the new chat. The working-with-a-user skill loads it then. When a new chat is recommended, load the prompt-writing skill for the prompt that starts the new chat."
 ---
 
 # Long chats
