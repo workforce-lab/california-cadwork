@@ -61,7 +61,7 @@ The sizes, spacings, ratings and assumptions of a design are in `design` of its 
 
 ## The rules behind the spec, and their sources
 
-"Read" means the document was opened on 30 November 2026. "Recalled" means the value was not read from its source that day. Confirm a recalled value at its source before anyone relies on it, and keep calling it recalled until then. Open a source before naming it as the rule: a value recalled from memory once carried the label of a Caltrans rule that is no longer there.
+"Read" means the document was opened on 30 November 2026. "Recalled" means the value was not read from its source that day. Confirm a recalled value at its source before anyone relies on it, and keep calling it recalled until then. Open a source before naming it as the rule, because a value recalled from memory can carry the label of a rule that the current source no longer holds.
 
 - Pressure of fresh concrete on a wall: ACI 347R-14, Table 4.2.2.1b and eq. 4.2.2.1b(c), with the coefficients Cc and Cw of Tables 4.2.2.1a(b) and (c). The limits: slump of 175 mm or less, internal vibration no deeper than 1.2 m. Read.
 - Bracing of a wall form: wind not less than 0.72 kPa, and not less than 1.5 kN per metre of wall at the top of the form: ACI 347R-14, 4.2.3.1 and 4.2.3.3. Read. A design wind above that minimum is an assumption of the project.

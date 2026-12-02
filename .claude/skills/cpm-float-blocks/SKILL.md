@@ -5,6 +5,8 @@ description: Read a CPM schedule through its float blocks. Computes early and la
 
 # CPM float blocks
 
+v1.0, 2 December 2026
+
 This method reads a schedule by its float. Each activity's total float names the block it belongs to: "block 5" means every activity with 5 days of total float, and block 0 is the critical work. Blocks pair with fragments, the pieces of linked logic inside them. Activities usually share a float value because they are linked into one fragment, and checking that block by block shows how the schedule's slack is actually arranged.
 
 ## Terms
