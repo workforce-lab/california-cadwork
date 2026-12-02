@@ -59,6 +59,12 @@ Before this, an agent took the drainage ditch for the lane, because the lane was
 
 In merced.lxz the haul road's elements are "Haul road pavement" (IfcPavement), "Haul road cut" (IfcEarthworksCut) and "Haul road fill" (IfcEarthworksFill), in IfcRoad "Haul road RW3 gore" / IfcRoadPart "Haul road RW3 gore, construction access". The terrain they cut is "Existing ground", an IfcGeographicElement of predefined type TERRAIN, in Embankment 1950 / Northbound embank w/ excavation; it was "SR 99 NB terrain", an IfcEarthworksFill, until the class change gave it a new GlobalId. "Existing ground, context" is the separate 1,504 x 1,504 m context mesh.
 
+### Names of the 1950 mainline by AROW, 2 December 2026
+
+On the 1950 mainline and its bridges, the elements named "Sidewalk" were the roadways, and the elements named "Side slope" beside them were the shoulders; an earlier agent had taken the source names literally. On 2 December 2026 they became IfcPavement "Roadway" and IfcPavement "Shoulder" (pull request 55). r2 on main has no element named "Roadway" or "Shoulder".
+
+The case in skill bim-navigation, "How an agent got lost", was in design6 on 1 December 2026 (pull request 41). The author's screenshot showed IfcPavement "Sidewalk" in Site (1) / Mainline SR 99 / Mainline SR 99 1950. The agent took IfcCivilElement "G30-01" in Embankment 1950 / Northbound embank \<unused\> for the missing lane. The lane was IfcPavement "Sidewalk" with IfcEarthworksFill "Side slope" in Site (1) / Mainline SR 99 / Mainline SR 99 2026.
+
 ### Wall-form buildings of RW3, 1 December 2026
 
 The skill `wall-form-buildings` gives the method; these are the buildings and counts of RW3, made in merced.lxz.
