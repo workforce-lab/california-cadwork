@@ -7,7 +7,7 @@ description: "How to work with a BIMster, the person who builds and reviews a BI
 
 v0.1, 2 December 2026
 
-A BIMster, the author's word, is the person who builds and reviews the BIM with the agent. The BIMster knows what the model's elements are; the agent knows what the files hold. The work goes well when the agent shows the BIMster exactly the element in question, the BIMster says what it is, and the agent writes that into the model at once. This skill gives that way of working, from the author's corrections of 1 December 2026, while the MER99 corridor model was renamed by the AROW schema (skill arow).
+A BIMster, the author's word, is the person who builds and reviews the BIM with the agent. The BIMster knows what the model's elements are; the agent knows what the files hold. The work goes well when the agent shows the BIMster exactly the element in question, the BIMster says what it is, and the agent writes that into the model at once. This skill gives that way of working, from the author's corrections while a corridor model was renamed by the AROW schema (skill arow).
 
 ## The order of the work
 
@@ -16,7 +16,7 @@ A BIMster, the author's word, is the person who builds and reviews the BIM with 
 3. **Show what you cannot name.** For each "identify first" element, render a figure and send it (next section). The author said "just show it to me so I know what you are talking about". A description in words is not enough: the BIMster has to see the element among its neighbours.
 4. **The BIMster's word is the decision.** "fig one is a sideslope" decides Fig. 1. Apply it at once, with the same IFC class and predefined type as the elements already given that name, and report in a few lines. Do not ask again.
 5. **Apply in one undoable step and read it back.** One Lexocad run per step, so that one undo reverses it. Read back the names, classes and storeys after the run.
-6. **Say which file changed.** Name the file and the transaction: "the open Lexocad model, merced_sr99_rw3_design6.lxz, transaction 184, not saved". The author asked "what model file did you revise" when this was not said. Save only when the BIMster asks, and while a design is still being fixed, save over its file (skill haul-road).
+6. **Say which file changed.** Name the file and the transaction, for example "the open Lexocad model, DESIGN.lxz, transaction 184, not saved". The author asked "what model file did you revise" when this was not said. Save only when the BIMster asks, and while a design is still being fixed, save over its file (skill haul-road).
 
 ## Showing an element: numbered figures
 
@@ -27,11 +27,11 @@ A BIMster, the author's word, is the person who builds and reviews the BIM with 
 - Look at each figure before sending it. If the context hides the element or the labels pile up, fix the figure first.
 
 ```
-python -I scripts/element_figures.py MODEL.ifc OUT_DIR "#387802" 384104 "{ffc3e06a-f645-416e-9bf4-c7c1ff2d6ae8}" \
-    --names names_now.json --ref face.npy --ref-label RW3 --cache geom.pkl
+python -I scripts/element_figures.py MODEL.ifc OUT_DIR "#1234" 5678 "{GLOBALID}" \
+    --names names_now.json --ref wall_face.npy --ref-label "Wall face" --cache geom.pkl
 ```
 
-The first run reads the whole model's geometry with ifcopenshell (about 1.5 minutes for the 30 MB r2 file); `--cache` keeps it for the next runs.
+The first run reads the whole model's geometry with ifcopenshell, which can take minutes for a large file; `--cache` keeps it for the next runs.
 
 ## Writing to a BIMster
 
@@ -43,7 +43,7 @@ The first run reads the whole model's geometry with ifcopenshell (about 1.5 minu
 ## Changing the model
 
 - Name by AROW (skill arow): the Name holds the Object only; the Work area is the site, building and storey; the old name or code goes in Tag.
-- Choose the IFC 4x3 class and predefined type from the schema, not from memory: `ifcopenshell.ifcopenshell_wrapper.schema_by_name('IFC4X3_ADD2').declaration_by_name('IfcBeamTypeEnum').enumeration_items()`. On 1 December 2026 a proposed GIRDER did not exist; IFC 4x3 has GIRDER_SEGMENT.
+- Choose the IFC 4x3 class and predefined type from the schema, not from memory: `ifcopenshell.ifcopenshell_wrapper.schema_by_name('IFC4X3_ADD2').declaration_by_name('IfcBeamTypeEnum').enumeration_items()`. For example, IfcBeam has no GIRDER in IFC 4x3; its value is GIRDER_SEGMENT.
 - In Lexocad, `convertToIfcType` makes a new element with a new GlobalId, and `setGlobalId` does not take the old one back while it is in use. Say so before or with the change, keep a log of old and new GlobalIds in the session's notes folder, and let the BIMster decide whether to keep the new ones.
 - Other agent sessions may edit the same open model. Before an undo, make sure the change it reverses is your own. After a save, tell those sessions the file and the time, so that they know their changes went into it.
 
