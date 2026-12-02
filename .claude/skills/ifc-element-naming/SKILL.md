@@ -38,7 +38,7 @@ The method finds an element by matching these values, so it finds only what is n
 | A, Action | a verb in the style of a CSI specification: Place, Excavate, Build, Set, Pour | the activity's name, in the schedule and in the skills |
 | R, Resource | labor, equipment and material (L/E/M), OAR's broader Resource, which suits scheduling and costing crews | the schedule, the estimate and the skills, for example the crews of skill haul-road |
 | O, Object | the element and the detail that tells one part from another, such as a traffic lane from a shoulder | the IFC class and predefined type, then the element's Name |
-| W, Work area | site, building or facility, storey, and a sub-storey below it | the IFC spatial structure, never the Name |
+| W, Work area | site, building or facility, storey, and a sub-storey below it | the IFC spatial structure, never an element's Name. A site, building or storey is the Work area, so its own Name names the place, as source 1's "Building 3" and "Foundations" do |
 
 A sub-storey is a storey split into parts: a storey with composition type PARTIAL. Use it for zones, pours or station ranges.
 
@@ -47,7 +47,7 @@ For a road, no IFC element type tells the roadway, the shoulder and the gore apa
 ## The rules
 
 1. **The class says what the element is.** Give each element the IFC class and predefined type that match it, not IfcBuildingElementProxy. In IFC 4.3 (source 4): IfcPavement (FLEXIBLE, RIGID) for a pavement, IfcEarthworksCut, IfcEarthworksFill (EMBANKMENT, SLOPEFILL, BACKFILL, SUBGRADE and others), IfcWall, IfcFooting, and so on. When no class fits, use the proxy with ObjectType set to what it is.
-2. **The Name says Object and Subgroup, in words, and nothing of the Work area.** Write the element, then the subgroup where one is needed: "Traffic lane", "Shoulder", "Drainage ditch", "Gore slope", "Wall footing, type A". The place (a ramp, a wall, a pour) is the Work area and belongs in the spatial structure (rule 3); a Name such as "Shoulder, north ramp" repeats the Work area that the storey already holds.
+2. **An element's Name says Object and Subgroup, in words, and nothing of the Work area.** Write the element, then the subgroup where one is needed: "Traffic lane", "Shoulder", "Drainage ditch", "Gore slope", "Wall footing, type A". The place (a ramp, a wall, a pour) is the Work area and belongs in the spatial structure (rule 3); a Name such as "Shoulder, north ramp" repeats the Work area that the storey already holds.
 3. **The spatial structure is the work area.** Site, then facility, then part or storey, as source 1's Building, Level and Zone. For a building: IfcBuilding and IfcBuildingStorey. For a road (source 4): IfcRoad and IfcRoadPart, with the predefined types TRAFFICLANE, SHOULDER, HARDSHOULDER, SOFTSHOULDER, CARRIAGEWAY, ROADSIDE, ROADSEGMENT, CENTRALRESERVE and others; a station range or a pour is an IfcZone or a construction zone. A storey named for an era or a use, not a place, does not tell where the element is.
 4. **Write the Object in one field: Name.** Within one class, IFC offers two fields that can carry the Object: Name (IfcRoot.Name) and ObjectType (IfcObject.ObjectType), which some authoring tools fill from a field of their own. One of them is enough; use Name, because every tool and agent reads it. Leave ObjectType as the tool wrote it, except where rule 1 or a USERDEFINED predefined type (the gore above) needs it.
 5. **The Resource and the Action stay out of the product model's names,** except where the element is itself a resource, such as a form or a K-rail section: then its Name says the resource and the object it serves: "Wall form stud 2x6", "Rebar, wall footing".
@@ -68,7 +68,7 @@ The root `README.md` records the names set in this repository's model.
 ## Check before answering
 
 - Before relying on a name: the class, the Name and the geometry agree.
-- Before naming or renaming: the class and predefined type are the closest IFC has; the Name says the object and its subgroup in words and nothing of the Work area; the Object is not written a second time in ObjectType; the element sits in the storey of its place; the word is the one already used for the same thing in the model and the governing source.
+- Before naming or renaming: the class and predefined type are the closest IFC has; an element's Name says the object and its subgroup in words and nothing of the Work area; a site, building or storey is named for its place; the Object is not written a second time in ObjectType; the element sits in the storey of its place; the word is the one already used for the same thing in the model and the governing source.
 - When describing an activity: the Action is a specification verb, the Resource is labor, equipment and material, the Object and the Work area are named as in the model.
 
 ## Sources
