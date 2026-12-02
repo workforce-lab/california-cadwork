@@ -31,7 +31,7 @@ On 2 December 2026, run from the root, the first two commands gave the light cop
 
 ## Size and times
 
-In the cadwork BIM Viewer 31 on an i7-1165G7 laptop, r2, 30.7 MB with 399,344 entities, opened in 12.0 s and 12.4 s. The 11.4 MB copy, with 174,768 entities, opened in 5.9 s and 6.3 s (root `README.md`). The 6.8 MB copy, with 67,395 entities, opened in 4.2 s to 5.2 s.
+In the cadwork BIM Viewer 31 on an i7-1165G7 laptop, r2, 30.7 MB with 399,344 entities, opened in 12.0 s and 12.4 s. The 11.4 MB copy, with 174,768 entities, opened in 5.9 s and 6.3 s (root `README.md`). The 6.8 MB copy, with 67,395 entities, opened in 4.2 s to 5.2 s. The viewer's peak working set was 825 MB with r2, and 621 MB and 501 MB with the 11.4 MB copy (measured on 1 December 2026).
 
 ## A save from Lexocad
 
