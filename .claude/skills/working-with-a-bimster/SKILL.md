@@ -5,14 +5,14 @@ description: "How to work with a BIMster, the person who builds and reviews a BI
 
 # Working with a BIMster
 
-v0.1, 2 December 2026
+v0.2, 2 December 2026
 
 A BIMster, the author's word, is the person who builds and reviews the BIM with the agent. The BIMster knows what the model's elements are; the agent knows what the files hold. The work goes well when the agent shows the BIMster exactly the element in question, the BIMster says what it is, and the agent writes that into the model at once. This skill gives that way of working, from the author's corrections while a corridor model was renamed by the AROW schema (skill arow).
 
 ## The order of the work
 
 1. **Inventory first.** Before changing anything, list what the model holds: elements by site, building, storey, IFC class and name, with counts. Report the groups that need work, such as names that are codes, elements with no IFC class, and names that break AROW. Change nothing in this step.
-2. **Propose in a bullet list.** One bullet per change: old name → new Name, IFC class and predefined type. Group the bullets under short headings. Never run a list inline in a sentence: the author said "put them in a bullet list so i can skim: that is in a rule somewhere to never make inline lists". Mark what the record cannot settle as "identify first", with the evidence: size, height, place and neighbours.
+2. **Propose in a bullet list, and only what changes.** One bullet per change: old name → new Name, and old → new IFC class and predefined type where they change. Leave out every field that stays as it is, such as a storey that does not move; the author asked "if workzone does not change, why show me what is not chnaging". Group the bullets under short headings. Never run a list inline in a sentence: the author said "put them in a bullet list so i can skim: that is in a rule somewhere to never make inline lists". Mark what the record cannot settle as "identify first", with the evidence: size, height, place and neighbours.
 3. **Show what you cannot name.** For each "identify first" element, render a figure and send it (next section). The author said "just show it to me so I know what you are talking about". A description in words is not enough: the BIMster has to see the element among its neighbours.
 4. **The BIMster's word is the decision.** "fig one is a sideslope" decides Fig. 1. Apply it at once, with the same IFC class and predefined type as the elements already given that name, and report in a few lines. Do not ask again.
 5. **Apply in one undoable step and read it back.** One Lexocad run per step, so that one undo reverses it. Read back the names, classes and storeys after the run.
@@ -37,6 +37,7 @@ The first run reads the whole model's geometry with ifcopenshell, which can take
 
 - Answer a yes-or-no question with Yes or No alone. "did you rename any IFC stories?" took "No."
 - Leave out model state the BIMster did not ask about. The author said "it does not matter if it is hidden" when the agent reported an element as hidden instead of showing it.
+- In a naming or classing task, give the Object and, where it moves, the Work area of AROW (skill arow), and nothing of the Action and the Resource. Those live in the schedule and the estimate, such as a P6 schedule, its TFES report or a HeavyBid estimate, and an agent that does not have those open can only make them up. The author called them "halluicnated A/R".
 - Use the term of the governing source, not the software's: for a road, the Caltrans Highway Design Manual's "side slope", not Civil 3D's "daylight" (skill arow, rule 7).
 - When an earlier statement turns out wrong, withdraw it by quoting it.
 
