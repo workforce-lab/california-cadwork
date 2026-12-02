@@ -32,6 +32,7 @@ It prints the bytes by entity class, by building and by element, and lists the l
 | Write each all-triangle IfcPolygonalFaceSet as one IfcTriangulatedFaceSet | `triangulate.py` | Most of the IfcIndexedPolygonalFace bytes that step 1 prints on its last line | Nothing: same coordinates, same triangles, same entity number for the face set |
 | Round coordinates to 0.1 mm | `round_coords.py` | Part of the IfcCartesianPoint and point-list bytes that step 1 prints: the digits after the fourth decimal, and trailing zeros | Nothing visible. Rounding to 1 mm can collapse small triangles, so keep 0.1 mm |
 | Reduce one heavy mesh, such as a tree, by vertex clustering | `decimate_mesh.py` | That element's bytes that step 1 prints, in proportion to the triangles removed | Detail: the mesh is coarser, and its outline can change a little, so check its height and outline in a side view. Its quantities, such as GrossSurfaceArea, still read the full mesh's values |
+| Replace the hawk and the tree with a pole named Tree and a ball named Hawk above it, for the lightweight version | `pole_ball.py` | The bytes of the two elements that step 1 prints under the building Hawk_Buffer, less about 10 KB | The shapes of the hawk and the tree; their places, classes, GlobalIds and properties stay |
 
 Choose the lossless cut first, because it costs nothing. Run `triangulate.py` last, as step 3 shows, because `decimate_mesh.py` refuses a face set that `triangulate.py` has rewritten. Reduce a mesh only when one element holds a large share of the file and its detail does not matter for the lesson; compare a side view of the mesh before and after.
 
@@ -67,4 +68,5 @@ All in `scripts/`, all text statements, none changes its input file:
 - `triangulate.py IN.ifc OUT.ifc`: the lossless rewrite to IfcTriangulatedFaceSet.
 - `round_coords.py IN.ifc OUT.ifc [DECIMALS]`: rounds IfcCartesianPoint and point-list coordinates; 4 decimals is 0.1 mm in a file in metres.
 - `decimate_mesh.py IN.ifc OUT.ifc FACESET TARGET`: reduces one triangle face set to about TARGET triangles. It needs numpy.
+- `pole_ball.py IN.ifc OUT.ifc TREE HAWK`: replaces the meshes of the tree and the hawk, given by their element entity numbers, with a pole of radius 0.15 m from the tree's base to the ball, and a ball of radius up to 0.6 m at the hawk's centre. Run it first, before `round_coords.py` and `triangulate.py`.
 - `check.py SOURCE.ifc LIGHT.ifc`: missing references, GlobalIds and classes.
