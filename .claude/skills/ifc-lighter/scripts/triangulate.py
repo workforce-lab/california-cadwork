@@ -1,7 +1,7 @@
 # Rewrite each IfcPolygonalFaceSet whose faces are all triangles as an IfcTriangulatedFaceSet
 # with the same entity number, coordinates and Closed flag, and delete its IfcIndexedPolygonalFace lines.
 # Text statements only, no IFC library. Untouched statements are written byte for byte.
-# Usage: python -I light/triangulate.py IN.ifc OUT.ifc
+# Usage: python -I triangulate.py IN.ifc OUT.ifc
 import re, sys
 src, dst = sys.argv[1], sys.argv[2]
 lines = open(src, 'r', encoding='latin-1', newline='').read().split('\n')

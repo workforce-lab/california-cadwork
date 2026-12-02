@@ -30,14 +30,15 @@ Every element, GlobalId, building, storey and property set is kept. The file is 
 
 A save from Lexocad makes the file larger again. On 1 December 2026 the instructor opened the light file in Lexocad 31.0.50081 and exported it with the IFC4.3 option. The export was 18.3 MB. The same export of the light file without the third change, 11.4 MB, was 18.1 MB. In both exports Lexocad wrote most meshes as faceted shells (IfcFace), split Carls_hawks into two elements, SurfaceModel_Carls_hawks and Tessellation_Carls_hawks, and wrote new type objects. The export of the 6.8 MB file lost G28-01 (Bridge_2026, storey Median). The export of the 11.4 MB file kept G28-01 and split G24-02 (Embankment 1950, storey Ramp 1) into two elements.
 
-Use r2 for edits; the light copy is for viewing. After a change to r2, rebuild the light copy with two commands:
+Use r2 for edits; the light copy is for viewing. After a change to r2, rebuild the light copy with the skill `ifc-lighter`:
 
 ```
-python -I light/build_light.py merced_sr99_lexo_ifc43_preliminary_r2.ifc merced_sr99_lexo_ifc43_preliminary_r2_light.ifc 10000
-python -I light/triangulate.py merced_sr99_lexo_ifc43_preliminary_r2_light.ifc merced_sr99_lexo_ifc43_preliminary_r2_light.ifc
+python -I .claude/skills/ifc-lighter/scripts/decimate_mesh.py merced_sr99_lexo_ifc43_preliminary_r2.ifc a.ifc 20335 10000
+python -I .claude/skills/ifc-lighter/scripts/round_coords.py a.ifc b.ifc 4
+python -I .claude/skills/ifc-lighter/scripts/triangulate.py b.ifc merced_sr99_lexo_ifc43_preliminary_r2_light.ifc
 ```
 
-`build_light.py` finds the tree by its entity numbers in r2 (#20335 and #254912), so check them after a new Lexocad export.
+#20335 is the tree's face set in r2, so check it after a new Lexocad export. Delete `a.ifc` and `b.ifc` afterward.
 
 ## RW3 wall forms
 
