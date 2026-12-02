@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: keep-each-float-value
+expected_outcome: |
+  The answer keeps each total float value as its own block, explains that a range mixes blocks that are discussed one at a time and hides whether each block is one fragment, and offers the per-value summary instead.

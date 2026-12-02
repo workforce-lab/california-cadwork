@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: blocks-from-a-listed-network
+expected_outcome: |
+  The answer writes the network as P6 XML, runs the bundled cpm_blocks.py, and reports block 0 as Excavate and Footings in one fragment, and block 2 as three activities in two fragments, Order rebar to Deliver rebar and Utility relocation alone, noting that block 2 shares a value by coincidence.
