@@ -2,7 +2,7 @@
 
 v0.1, 30 November 2026
 
-Wall forms for the stem of Retaining Wall 3 (RW3) of the MER99 corridor model: the falsework that holds the fresh concrete of one stem pour. The forms are built the standard job-built way. Plywood panels sit on studs and double walers, through ties hold the two faces together, and strongbacks with timber kickers hold the forms plumb. This folder holds the structural check and two figures. The components are in `../../merced_sr99_lexo_ifc43_rw3_wall_forms.ifc`. The scripts that build all of it are in the skill `caltrans-wall-spec`, in `.claude/skills/`.
+Wall forms for the stem of Retaining Wall 3 (RW3) of the MER99 corridor model: the falsework that holds the fresh concrete of one stem pour. The forms are built the standard job-built way. Plywood panels sit on studs and double walers, through ties hold the two faces together, and strongbacks with timber kickers hold the forms plumb. This folder holds the structural check and two figures. The components were in `merced_sr99_lexo_ifc43_rw3_wall_forms.ifc` at the root of the repository, which was deleted from the repository in commit e248893; the rebuild command of the root README writes it again. The scripts that build all of it are in the skill `caltrans-wall-spec`, in `.claude/skills/`.
 
 Status: a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction.
 
