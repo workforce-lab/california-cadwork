@@ -1,11 +1,11 @@
 ---
 name: haul-road
-description: "How to lay out, model and check a temporary haul road for construction access beside a retaining wall in the MER99 corridor model: where it runs, how wide, its profile, how it ends at a traffic lane, its surfacing and compaction, and the crews that build it and their estimated productivity, each with its source or marked as a choice. Use this skill whenever the user says haul road, access road, construction access, work road, pioneer road or gore access; whenever concrete trucks, material handlers or flatbed trucks with wall panels need to reach a wall; and whenever an agent adds, changes or checks a haul road, its cut or its fill in Lexocad or in an IFC file. Use it even when the user does not say haul road."
+description: "How to lay out, model and check a temporary haul road for construction access beside a retaining wall in the MER99 corridor model: where it runs, how wide, its profile, how it ends at a traffic lane, its surfacing and compaction, and the crews that build it and their estimated productivity and cost, each with its source or marked as a choice. Use this skill whenever the user says haul road, access road, construction access, work road, pioneer road or gore access; whenever concrete trucks, material handlers or flatbed trucks with wall panels need to reach a wall; and whenever an agent adds, changes or checks a haul road, its cut or its fill in Lexocad or in an IFC file. Use it even when the user does not say haul road."
 ---
 
 # Haul road
 
-v0.3, 1 December 2026
+v0.4, 1 December 2026
 
 A haul road here is a temporary road that the contractor builds so that trucks and machines can reach the work: for the retaining wall RW3 of the MER99 corridor model, concrete mixer trucks, material handlers and flatbed trucks with wall panels, possibly a semi. It is formed by cut, by fill or by both. This skill gives the method that was worked out with the author on 1 December 2026, the author's corrections, and the facts on surfacing, compaction and equipment with their sources. A number with no source is marked as a choice of the agent or as recalled.
 
@@ -89,6 +89,34 @@ This is the agent's estimate. The hours are recalled rates, not taken from a sou
 
 So crew B takes about twice as long as crew A, and uses about a third fewer machine-hours and four fewer machines to bring to the site and take away.
 
+### Estimated cost difference, without material
+
+Material, the gravel trucks, the water truck and the flaggers are the same for both crews and are left out. Each machine is paid for the whole of the crew's time, idle or not.
+
+| Resource | Machine $/h (source 7) | Operator $/h, total rate (source 8 or 9) plus 10 percent labor surcharge (source 7) | Crew-hour $/h |
+|---|---|---|---|
+| Excavator, CAT 320, code 0310 | 103.77 | 98.64, Group 3 → 108.50 | 212.27 |
+| Dozer, CAT D-6R XL, code 3815 | 138.68 | 97.26, Group 4 → 106.99 | 245.67 |
+| Motor grader, CAT 140M, code 3266 | 185.67 | 100.12, Group 2 (finish blade) → 110.13 | 295.80 |
+| Wheel loader, CAT 950, code 2270 | 104.71 | 97.26, Group 4 → 106.99 | 211.70 |
+| Padfoot roller, CAT CP 563, code 8082 | 125.79 | 93.53, Group 7 → 102.88 | 228.67 |
+| Smooth-drum roller, CAT CS 563, code 8083 | 121.77 | 93.53, Group 7 → 102.88 | 224.65 |
+| Laborer, Group 1 | none | 69.31 → 76.24 | 76.24 each |
+
+| Cost | Crew A | Crew B |
+|---|---|---|
+| Crew rate | 1,418.76 $/h, six machines | 665.64 $/h, two machines and three laborers |
+| 12 ft of road | 0.35 h → about $497 | 0.7 h → about $466 |
+| Whole road | 36 h → about $51,100 | 73 h → about $48,600 |
+| Moving machines in and out | 6 × $926 → about $5,560 | 2 × $926 → about $1,850 |
+| Whole road with moves | about $56,600 | about $50,400 |
+
+A move is a truck tractor of 48,000 to 60,000 lb ($99.04/h) with a low bed B trailer, 8 tires per axle ($32.54/h) (source 7), and a driver at an assumed $100/h, for 2 h in and 2 h out: 4 h × $231.58 = $926 per machine. The driver's rate, the 2 h each way and the hours of production are assumptions; the rest is from the sources.
+
+So crew B costs about $6,200 less, about 11 percent, over the whole road, and about $3,700 of that is the moves. For a short piece of road the moves decide it: 12 ft alone costs about $6,060 with crew A and about $2,320 with crew B.
+
+The wage determination for operating engineers, NC-23-63-1-2026-1, expired on 28 June 2026, and the rate after that date was not read for this skill; take the current rates from DIR before using these numbers. Crew B's longer time can add supervision and site costs that this estimate does not count.
+
 ## In the model
 
 - In Lexocad, make an IfcRoad "Haul road RW3 gore" with an IfcRoadPart for construction access, under the site. Make one IfcPavement, one IfcEarthworksCut and one IfcEarthworksFill, and replace the terrain's geometry with the terrain less the cut. Keep each element's GlobalId: replace only its geometry, with `e.setGeometry` of a new `lx.FacetedBrep`.
@@ -112,7 +140,7 @@ Before handing over a haul road, check that it starts and ends where the author 
 
 ## Sources
 
-Sources 1 and 2 were read on 1 December 2026. Sources 3 to 6 were read through the passages that a web search returned that day, not in full. When the current Caltrans Standard Specifications are at hand, take Sections 19, 26 and 17 from them and update this skill.
+Sources 1, 2, 7, 8 and 9 were read on 1 December 2026. Sources 3 to 6 were read through the passages that a web search returned that day, not in full. When the current Caltrans Standard Specifications are at hand, take Sections 19, 26 and 17 from them and update this skill.
 
 1. Caltrans. Construction Manual, Chapter 4, Section 19, Earthwork, July 2019. Section 4-1903E, Compaction. https://dot.ca.gov/-/media/dot-media/programs/construction/documents/policies-procedures-publications/construction-manual/sec-4-19.pdf
 2. Caltrans. Construction Manual, Chapter 4, Section 26, Aggregate Bases. https://dot.ca.gov/programs/construction/construction-manual/section-4-26-aggregate-bases
@@ -120,3 +148,6 @@ Sources 1 and 2 were read on 1 December 2026. Sources 3 to 6 were read through t
 4. Caltrans. Foundation Manual, Chapter 4, Footing Foundations. https://dot.ca.gov/-/media/dot-media/programs/engineering/documents/structureconstruction/foundation/sc-foundation-chapt4-a11y.pdf
 5. Chadwick-Baross, a dealer. Road Building Equipment: Guide to Construction Stages. https://www.chadwick-baross.com/blog/road-construction-equipment-guide/
 6. Equipment Radar. 7 Most Common Types of Compaction Rollers Used in Construction. https://www.equipmentradar.com/blog/most-common-types-of-compaction-rollers-used-in-construction-R952161
+7. Caltrans. Labor Surcharge and Equipment Rental Rates, effective 1 September 2026 through 31 March 2027, and its workbook equip2026_intv2.xlsx. https://dot.ca.gov/programs/construction/equipment-rental-rates-and-labor-surcharge
+8. California Department of Industrial Relations. General Prevailing Wage Determination NC-23-63-1-2026-1, Operating Engineer (Heavy and Highway Work), Area 1, which includes Merced County. Issued 22 February 2026. https://www.dir.ca.gov/OPRL/2026-1/PWD/Determinations/Northern/NC-023-63-1.pdf
+9. California Department of Industrial Relations. General Prevailing Wage Determination NC-23-102-1-2026-1, Laborer and Related Classifications, Area 2, which includes Merced County. https://www.dir.ca.gov/OPRL/2026-1/PWD/Determinations/Northern/NC-023-102-1.pdf
