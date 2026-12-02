@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: place-new-ramp-spatial-structure
+expected_outcome: |
+  The answer puts the new ramp in an IfcBuilding under the site with an IfcBuildingStorey for each part (lane, shoulder, gore), each named for its place, says why (Lexocad's IFC Structure pane and the cadwork BIM Viewer list sites, buildings and storeys, not IfcRoad or IfcRoadPart), and keeps the place out of the elements' Names.
