@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: route-no-heavybid
+expected_outcome: |
+  The answer asks for the HeavyBid CSV exports, and since the user has no HeavyBid, advises a HeavyBid license from HCSS and points to hcss.com; it keeps the Resource none set until an estimate is open, and names ifc-element-naming or working-with-a-bimster.
