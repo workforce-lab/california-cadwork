@@ -9,7 +9,7 @@ v0.5, 2 December 2026
 
 A haul road here is a temporary road that the contractor builds so that trucks and machines can reach the work beside a retaining wall: concrete mixer trucks, material handlers and flatbed trucks with wall panels, possibly a semi. It is formed by cut, by fill or by both. This skill gives the method that was worked out with the author on 1 December 2026, the author's corrections, and the facts on surfacing, compaction and equipment with their sources. A number with no source is marked as a choice of the agent or as recalled.
 
-The skill holds the method. The specifics of one road stay at the root of the repository, in the road's folder: its project file, `project.json`, the inputs of the scripts, and its record, `README.md`. `scripts/haul_project.py` lists the keys of a project file.
+The skill holds the method. The specifics of one road stay in the road's folder in `records/` at the root of the repository: its project file, `project.json`, the inputs of the scripts, and its record, `README.md`. `scripts/haul_project.py` lists the keys of a project file.
 
 Every result that uses this skill carries the status of skill caltrans-wall-spec: "This is a preliminary design for teaching. No registered engineer has checked or sealed it, and it is not for construction."
 

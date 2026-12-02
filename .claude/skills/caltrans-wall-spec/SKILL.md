@@ -9,7 +9,7 @@ v0.2, 1 December 2026
 
 Wall forms hold the fresh concrete of a retaining wall stem until it can stand. Forms drawn without their loads, or a pressure quoted without its source, give the user a model and numbers that nobody can check, and a tall form that fails does so with people beside it. This skill holds the spec for job-built wall forms on a Caltrans retaining wall, each rule with its source, and the scripts that build a design of the forms for one pour of a wall in an IFC model.
 
-The skill holds the method. The specifics of one wall stay at the root of the repository, in the output's folder: its project file, `project.json`, and its design note, `README.md`. The project file names the source model and the output IFC, the elements of the wall, where the pour unit sits, the design values and the labels; `scripts/project.py` lists its keys. The root `README.md` says which designs the repository holds. Read a design note for a number. This skill does not repeat it.
+The skill holds the method. The specifics of one wall stay in the output's folder in `records/` at the root of the repository: its project file, `project.json`, and its design note, `README.md`. The project file names the source model and the output IFC, the elements of the wall, where the pour unit sits, the design values and the labels; `scripts/project.py` lists its keys. The root `README.md` says which designs the repository holds. Read a design note for a number. This skill does not repeat it.
 
 ## Rebuild a design
 
