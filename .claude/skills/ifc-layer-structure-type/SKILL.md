@@ -21,7 +21,7 @@ Do not change a file's layers, its spatial structure or its schema to make the I
 
 In an IFC 4.3 file, turn elements off with the IFC Structure lights and the IFC Type lights. So an IFC 4.3 file made for the viewer needs two things:
 
-- **A spatial structure that the IFC Structure panel lists.** The panel lists the project, the sites, the buildings and the storeys. It does not list IfcRoad or IfcBridge, so the elements in them cannot be turned off there. Put the elements in buildings and storeys.
+- **A spatial structure that the IFC Structure panel lists.** The panel lists the project, the sites, the buildings and the storeys. It does not list IfcRoad, IfcRoadPart or IfcBridge, so the elements in them cannot be turned off there. Lexocad 31's IFC Structure pane lists the same and no more, so an element in an IfcRoad cannot be found or made active there either. Put the elements in buildings and storeys.
 - **An IFC class for each element.** The IFC Type panel lists the classes, such as IFCWALL, IFCFOOTING and IFCEARTHWORKSFILL, with the count of visible elements over the count of all, such as 18/18.
 
 ## IFC Layer
