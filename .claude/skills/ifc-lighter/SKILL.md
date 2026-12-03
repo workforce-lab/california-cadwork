@@ -5,7 +5,7 @@ description: "How to make an IFC file smaller so that it opens fast on a student
 
 # Making an IFC file lighter
 
-v1.1, 2 December 2026
+v1.2, 2 December 2026
 
 A student opens a model on a laptop. A file that is slow to open and fills the laptop's memory stops the lesson; a light copy that opens in a few seconds does not. This skill makes a light copy for viewing. The source file stays the file for edits.
 
@@ -24,6 +24,8 @@ python -I .claude/skills/ifc-lighter/scripts/measure.py FILE.ifc 20
 ```
 
 It prints the bytes by entity class, by building and by element, and lists the large face sets of the heaviest elements with their entity numbers. In a file whose exporter writes each triangle as its own IfcIndexedPolygonalFace line, the bytes are mostly in triangle meshes, and one element can hold most of them. Removing whole buildings then saves little.
+
+The scripts are written for a file in metres. Check that the file's length unit is IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.). In a file in another unit, make only the cuts of `triangulate.py` and `round_coords.py`, and give `round_coords.py` the decimals that keep 0.1 mm, such as 1 in millimetres: the pole's 0.15 m and the ball's 0.6 m in `pole_ball.py`, and the cell sizes of 1 mm to 2 m in `decimate_mesh.py`, are numbers for a file in metres.
 
 ## Step 2. Choose the cuts, in this order
 
