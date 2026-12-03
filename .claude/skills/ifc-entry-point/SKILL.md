@@ -12,6 +12,7 @@ Load this skill when the work's files include an IFC file. It holds no method of
 ## Skills for an IFC file
 
 - **ifc-element-naming.** To name, class or place an element, a site, a building or a storey, by the AROW schema (Action, Resource, Object, Work area).
+- **ifc-element-from-triangles.** To infer what a coded or unnamed element is from its triangles, before naming it, and to say when an element with no area should be deleted.
 - **origin-point-ifc.** To read or report a file's origin point, elevations or coordinates, or to place an element by a station and offset.
 - **ifc-layer-structure-type.** To make a file show and hide as wanted in the cadwork BIM Viewer, or to take a file through Lexocad and back out.
 - **ifc-lighter.** To make a light copy of a file that is too heavy to open or view.

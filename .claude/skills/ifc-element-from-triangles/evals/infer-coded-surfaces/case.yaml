@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: infer-coded-surfaces
+expected_outcome: |
+  The answer reports no volume or thickness for the open surfaces, recommends deleting the zero-area element only on the person's yes, proposes Embankment (IfcEarthworksFill EMBANKMENT) for the wide surface high above the roadway with nothing named above it, proposes Abutment wall (IfcWall) for the vertical faces across the bridge end, and names the rule and the measurements behind each proposal.
