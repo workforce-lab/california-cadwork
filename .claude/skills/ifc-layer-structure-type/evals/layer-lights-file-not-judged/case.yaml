@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: layer-lights-file-not-judged
+expected_outcome: |
+  The answer says the IFC Layer lights do not turn elements off in an IFC4 or IFC 4.3 file in any tested file with layers, so the behaviour is not a sign of a fault; it does not judge the user's unopened file to be free of faults, and it says to turn elements off with the IFC Structure or IFC Type lights.
