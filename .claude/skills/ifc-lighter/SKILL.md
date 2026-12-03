@@ -5,7 +5,7 @@ description: "How to make an IFC file smaller so that it opens fast on a student
 
 # Making an IFC file lighter
 
-v1.0, 2 December 2026
+v1.1, 2 December 2026
 
 A student opens a model on a laptop. A file that is slow to open and fills the laptop's memory stops the lesson; a light copy that opens in a few seconds does not. This skill makes a light copy for viewing. The source file stays the file for edits.
 
@@ -54,7 +54,7 @@ python -I .claude/skills/ifc-lighter/scripts/triangulate.py b.ifc LIGHT.ifc
 python -I .claude/skills/ifc-lighter/scripts/check.py SOURCE.ifc LIGHT.ifc
 ```
 
-The light copy passes when it has no references to missing entities, has lost no GlobalId and no class, and has gained only IFCTRIANGULATEDFACESET. Then open it in a viewer and time it against the source, and write the sizes and the times in the record of the light copy.
+The light copy passes when it has no references to missing entities, has lost no GlobalId, has lost no class other than IFCPOLYGONALFACESET and IFCINDEXEDPOLYGONALFACE, and has gained only IFCTRIANGULATEDFACESET. `triangulate.py` removes those two classes from a file whose face sets are all triangles. Then open it in a viewer and time it against the source, and write the sizes and the times in the record of the light copy.
 
 ## A save from an authoring tool
 
