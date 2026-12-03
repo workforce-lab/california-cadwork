@@ -5,7 +5,7 @@ description: "Read and report an IFC file's origin point and elevations from the
 
 # Origin point of an IFC file
 
-v1.0, 2 December 2026
+v1.1, 2 December 2026
 
 An agent that mixes up a file's origin point with a site's elevation gives answers that sound exact and are wrong by tens of meters. This skill keeps the two apart: the file's coordinates, the map and height datum the file declares, and elevations published elsewhere.
 
@@ -25,7 +25,7 @@ Answer a question about the file from the file. Read these in order and stop at 
 2. **IfcMapConversion** (IFC4 and later). Find `IFCMAPCONVERSION(SourceCRS, TargetCRS, Eastings, Northings, OrthogonalHeight, XAxisAbscissa, XAxisOrdinate, Scale)`. It maps the file's engineering frame (the source, the model's `IFCGEOMETRICREPRESENTATIONCONTEXT`) to a map frame (the target, an `IFCPROJECTEDCRS`).
    - OrthogonalHeight is the elevation of the file's origin above the target's vertical datum. Elevation of a point = its z × Scale + OrthogonalHeight. OrthogonalHeight 0 means the origin is at the datum, at sea level.
    - Eastings and Northings place the origin on the map; XAxisAbscissa and XAxisOrdinate give the rotation of the file's x axis against grid east.
-   - Read the `IFCPROJECTEDCRS` for its Name (such as an EPSG code), its VerticalDatum and its MapUnit. Eastings, Northings and OrthogonalHeight are in the MapUnit; when it is blank, read them in the file's length unit, and if the named CRS uses another unit (EPSG:2227 is in US survey feet), say that the file leaves the unit open. A CRS with no name and no vertical datum leaves the datum unstated: report OrthogonalHeight with that caveat.
+   - Read the `IFCPROJECTEDCRS` for its Name (such as an EPSG code), its VerticalDatum and its MapUnit. Eastings, Northings and OrthogonalHeight are in the MapUnit; when it is blank, they are in the file's length unit, as IFC 4.3 says ("If MapUnit is omitted, the unit for the coordinate axes is taken from the default units"). If the named CRS uses another unit (EPSG:2227 is in US survey feet), give the numbers in the file's unit and say that the named CRS's unit differs. A CRS with no name and no vertical datum leaves the datum unstated: report OrthogonalHeight with that caveat.
    - In IFC 4.3 an `IFCMAPCONVERSIONSCALED` adds scale factors for x, y and z; apply them the same way.
 3. **Site and building.** With no map conversion, read the `IFCSITE`: its ObjectPlacement (the point many authoring tools call the project base point reaches the file as this placement, or as the WorldCoordinateSystem of the representation context), its RefElevation, and its RefLatitude and RefLongitude. Then the `IFCBUILDING`'s ElevationOfRefHeight and ElevationOfTerrain. A nonzero RefElevation or ElevationOfRefHeight gives the datum elevation of that level.
 4. **Nothing.** If the file has none of these, or gives zero for all of them, the file does not say where its origin is. Say so. Do not fill the gap with a number from another document.
