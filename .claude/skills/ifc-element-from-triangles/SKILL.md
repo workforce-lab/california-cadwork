@@ -5,7 +5,7 @@ description: "Infer what a coded or unnamed element of an IFC or Lexocad model i
 
 # IFC element from triangles
 
-v0.1, 2 December 2026
+v0.2, 2 December 2026
 
 An element imported from a civil model, such as a Civil 3D corridor, often arrives as a triangulated surface with a code for a name and IfcBuildingElementProxy for a class. Its triangles are the only record of what it is. This skill reads them: it measures the element, compares it with the elements around it that already carry a name, and proposes the Name and class of the matching Object, which the person who knows the model then decides.
 
@@ -48,7 +48,7 @@ This gives where the element sits in the stack of the model: on top of a wall, a
 5. **A wide, near-flat surface high above the roadway, with nothing above it, is the top of fill.** On the MER99 model, a surface of about 8,400 m², 5 to 7 m above the roadway, the ground and the lanes beneath it, with no named element above it, was "Embankment", IfcEarthworksFill EMBANKMENT.
 6. **A slope that closes the gap between an abutment fill and a side slope is the abutment slope.** A sloping face of about 20 to 25 degrees at a bridge end, between "Embankment, abutment" and "Side slope", is "Abutment slope", IfcEarthworksFill SLOPEFILL.
 7. **A flat strip whose z follows a ramp's profile is a pavement.** A flat strip 2 to 5 m wide whose z rises and falls with a ramp along its length is a pavement of that ramp. On the MER99 model the person named such a strip "Roadway pavement", IfcPavement NOTDEFINED. A flat pad under K-rail beside a roadway was "Shoulder".
-8. **Propose what the model already has.** Propose a Name and class that are already in the model for the same Object, so that one word stays one thing (skill ifc-element-naming, rule 8). State in the proposal the rule and the measurements it rests on. The person decides; a rule is the reason for the proposal, not the decision.
+8. **Propose what the model already has.** Rules 2 to 7 say what the Object is; the Names in them are the Names the MER99 model used for it. Propose the Name and class that the model in hand already gives the same Object, so that one word stays one thing (skill ifc-element-naming, rule 8). When the model has no Name for that Object, propose the rule's Name and say that it is new to the model. State in the proposal the rule and the measurements it rests on. The person decides; a rule is the reason for the proposal, not the decision.
 
 ## Reading coordinates in Lexocad
 
@@ -59,4 +59,4 @@ In Lexocad, `e.getBoundingBox()` is in the element's own coordinates. To place a
 - Each measurement came from the triangles, and no volume or thickness is reported.
 - An element with zero area is proposed for deletion, and nothing is deleted without the person's yes.
 - The above-and-below test ran in world coordinates.
-- The proposed Name and class are already in the model, and the proposal names the rule and the measurements behind it.
+- The proposed Name and class are the model's own for the same Object, or the proposal says the Name is new, and it names the rule and the measurements behind it.
