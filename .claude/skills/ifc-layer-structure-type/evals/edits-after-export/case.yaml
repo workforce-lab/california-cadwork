@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: edits-after-export
+expected_outcome: |
+  The answer says no: the edits were made to the exported IFC file outside Lexocad, so they are not in the Lexocad model, the new export does not have them, and they have to be done again.
