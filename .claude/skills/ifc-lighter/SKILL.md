@@ -5,7 +5,7 @@ description: "How to make an IFC file smaller so that it opens fast on a student
 
 # Making an IFC file lighter
 
-v1.2, 2 December 2026
+v1.3, 2 December 2026
 
 A student opens a model on a laptop. A file that is slow to open and fills the laptop's memory stops the lesson; a light copy that opens in a few seconds does not. This skill makes a light copy for viewing. The source file stays the file for edits.
 
@@ -48,7 +48,7 @@ python -I .claude/skills/ifc-lighter/scripts/round_coords.py a.ifc b.ifc 4
 python -I .claude/skills/ifc-lighter/scripts/triangulate.py b.ifc LIGHT.ifc
 ```
 
-`decimate_mesh.py` takes the entity number of the IfcPolygonalFaceSet, from step 1, and refuses a face set whose faces are not all triangles or whose points or faces another entity uses. Entity numbers change after a new export of the source, so take them from step 1 each time. Delete `a.ifc` and `b.ifc` afterward. Write the commands, with their entity numbers, in the record of the light copy, so that the next rebuild can repeat them.
+`decimate_mesh.py` takes the entity number of the IfcPolygonalFaceSet, from step 1, and refuses a face set whose faces are not all triangles or whose points or faces another entity uses. Entity numbers change after a new export of the source, so take them from step 1 each time. When step 1 shows a heavy element other than the one the record names, list the cuts again, as step 2 says. Delete `a.ifc` and `b.ifc` afterward. Write the commands, with their entity numbers, in the record of the light copy, so that the next rebuild can repeat them.
 
 ## Step 4. Check the light copy
 
