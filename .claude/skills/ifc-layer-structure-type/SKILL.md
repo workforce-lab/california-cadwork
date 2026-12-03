@@ -63,7 +63,7 @@ To add content in Lexocad to an IFC file, the file makes a round trip through Le
 - Lexocad writes only the spatial structure that its model holds. Lexocad 31's own IFC4.3 export of a model with no buildings or storeys puts every element into "Storey 1" of "Building 1", so buildings and storeys that an IFC file holds and the Lexocad model does not come from outside Lexocad.
 - Buildings and storeys made by script, with lx.Building, lx.BuildingStorey and storey.addElement, come out of Lexocad's IFC export with their elements, and a GlobalId set with setGlobalId comes out on its element. This was tested with an IFC4 export.
 - Lexocad's scripting exporter wrote IFC4 for setIfcVersion(4) and IFC2X3 for every other value tried: 5, 43, and 9, which is LxIfcModel.IFC4X3. An IFC 4.3 export goes through the export dialog in the Lexocad window.
-- A file rebuilt from a Lexocad export loses the work done on the IFC file after the export, and that work has to be done again.
+- Work done on an exported IFC file outside Lexocad is not in the Lexocad model, so a file rebuilt from a new export loses it, and that work has to be done again.
 
 ## Opening an IFC file in Lexocad from the cadwork BIM Viewer
 
