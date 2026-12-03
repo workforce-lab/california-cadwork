@@ -13,7 +13,9 @@ for ln in lines:
 if cur: stmts.append(cur)
 pointre = re.compile(r'^#\d+\s*=\s*IFCCARTESIANPOINT(LIST3D|LIST2D)?\(')
 fl = re.compile(r'-?\d+\.\d*(?:E[-+]?\d+)?')
-fmt = lambda v: f'{v:.{dec}f}'.rstrip('0')
+def fmt(v):
+    s = f'{v:.{dec}f}'
+    return s.rstrip('0') if '.' in s else s + '.'
 out = []; n = 0
 for st in stmts:
     if pointre.match(st[0]):
