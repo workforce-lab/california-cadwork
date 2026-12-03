@@ -30,7 +30,7 @@ In an IFC 4.3 file, turn elements off with the IFC Structure lights and the IFC 
 - The IFC Layer lights turned elements off in an IFC2X3 file and did not in IFC4 or IFC 4.3 files.
 - Lexocad 31's own IFC4.3 export writes no IFC layer. An export made with the IFC4.3 option, and the other settings as the dialog shows them, has no IfcPresentationLayerAssignment, and its IFC Layer panel is empty.
 - In IFC 4.3 these changes did not make the IFC Layer lights work: the elements in the site or in a building storey; IfcPresentationLayerWithStyle or a plain IfcPresentationLayerAssignment; the layer on the shape representation or on its geometric items.
-- Do not convert an IFC 4.3 file to IFC2X3 or IFC4 for the IFC Layer lights.
+- Do not convert an IFC 4.3 file to IFC2X3 or IFC4 for the IFC Layer lights: neither schema has IfcAlignment, IfcReferent, IfcRoad, IfcBridge or IfcEarthworksFill.
 
 ## Layer 2d
 
