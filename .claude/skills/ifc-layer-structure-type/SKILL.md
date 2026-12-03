@@ -76,7 +76,7 @@ A file opened from the viewer in Lexocad 31 and exported again as IFC 4.3, compa
 - Every element kept its GlobalId and its IFC class, except that an IfcGeographicElement became an IfcBuildingElementProxy. Lexocad wrote new type objects, with new GlobalIds.
 - The export wrote the spatial structure that the Lexocad document held, and an empty site and building named Layer 2d.
 - The export kept every property set of the elements and renamed it with the prefix lx_. Lexocad added its own sets: Pset_Stationing, Pset_WallCommon and the other common sets, Qto_ sets and Cadwork_Common.
-- The values came through with three changes: the property Status became Status~1; some properties became IfcPropertyEnumeratedValue; and double quotes in values became spaces. Lexocad's own Pset_Stationing gives Station 0 for every referent, so read the stations from the renamed set, lx_Pset_Stationing.
+- The values came through with three changes: the property Status became Status~1; Status~1 and some other properties became IfcPropertyEnumeratedValue, whose value is read from EnumerationValues, not NominalValue; and double quotes in values became spaces. Lexocad's own Pset_Stationing gives Station 0 for every referent, so read the stations from the renamed set, lx_Pset_Stationing.
 - The elements with faceted geometry kept their place within 1 mm, and their shell-based surface models became IfcPolygonalFaceSet. The K-rail sections kept their place (skill k-rail). The other elements with extruded or mapped geometry were not compared.
 - The export added an IfcMapConversion and an IfcProjectedCRS with no name (skill origin-point-ifc). The file before the round trip had none.
 - The colours came through as the Lexocad document held them.
