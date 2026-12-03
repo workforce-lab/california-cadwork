@@ -5,7 +5,7 @@ description: "How to turn elements off in the cadwork BIM Viewer with its IFC St
 
 # Turning elements off in the cadwork BIM Viewer, and the Lexocad round trip
 
-v1.0, 2 December 2026
+v1.1, 2 December 2026
 
 The cadwork BIM Viewer has three panels with a light beside each line: IFC Structure, IFC Layer and IFC Type. cadwork's manual calls the lights lamps. A light turns off the elements of its line.
 
@@ -34,7 +34,7 @@ In an IFC 4.3 file, turn elements off with the IFC Structure lights and the IFC 
 
 ## Layer 2d
 
-With the option Export Layer 2D on, Lexocad's IFC4.3 export writes a second site and a building, both named Layer 2d. They hold no elements, so their lights in the IFC Structure panel turn nothing off.
+With the option Export Layer 2D on, Lexocad's IFC4.3 export writes a second site and a building, both named Layer 2d. They hold no elements, so their lights in the IFC Structure panel turn nothing off. To export without them, turn the option Export Layer 2D off, and check that the export holds no site or building named Layer 2d.
 
 ## The tests
 
