@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rebuild-heavy-element-changed
+expected_outcome: |
+  The answer sees that step 1 now shows a heavy element, Existing ground, other than the tree the record names, and lists the cuts again (step 2) before giving commands, rather than repeating the record's decimate command on the tree.
