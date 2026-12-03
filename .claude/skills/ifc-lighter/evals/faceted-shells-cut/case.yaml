@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: faceted-shells-cut
+expected_outcome: |
+  The answer names triangulate_shells.py as the cut for the IfcPolyLoop, IfcFaceOuterBound and IfcFace lines, says it loses nothing (same coordinates, same triangles, same entity number and style for each item), gives its saving as about the 8.5 MB of those three classes that measure.py printed, and checks the result with check.py against the source.
