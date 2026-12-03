@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: unit-not-metres
 expected_outcome: |
-  The answer checks the length unit, finds millimetres, and makes only the cuts of triangulate.py and round_coords.py, with 1 decimal for 0.1 mm. It does not run decimate_mesh.py or pole_ball.py, whose lengths are numbers for a file in metres.
+  The answer checks the length unit, finds millimetres, and makes only the cuts of triangulate.py, triangulate_shells.py and round_coords.py, with 1 decimal for 0.1 mm. It does not run decimate_mesh.py or pole_ball.py, whose lengths are numbers for a file in metres.
