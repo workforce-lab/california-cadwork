@@ -13,7 +13,7 @@ In this repository, the root `README.md` names the files on which the facts belo
 
 ## The IFC Layer lights in an IFC 4.3 file
 
-In the cadwork BIM Viewer, the IFC Layer lights do not turn elements off in an IFC4 or IFC 4.3 file: the light changes colour and the elements stay visible. This is how the viewer behaves with these schemas, across files from several writers (table below); it is not a fault in the file. Turn elements off with the IFC Structure lights and the IFC Type lights.
+In the cadwork BIM Viewer, the IFC Layer lights do not turn elements off in an IFC4 or IFC 4.3 file: the light changes colour and the elements stay visible. This is how the viewer behaves with these schemas, in every tested IFC4 and IFC 4.3 file with layers (table below); it is not a sign of a fault in the file. Turn elements off with the IFC Structure lights and the IFC Type lights.
 
 Do not change a file's layers, its spatial structure or its schema to make the IFC Layer lights work. Rewriting the layers in one form after another, each to be tested by hand in the viewer, does not make them work; the tests below already cover those forms, and a Lexocad IFC4.3 export, made in a minute, shows that Lexocad writes no IFC layer at all.
 
