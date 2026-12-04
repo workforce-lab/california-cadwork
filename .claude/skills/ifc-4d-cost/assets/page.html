@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--panel:#f3f4f6;--ink:#1b1d21;--ink2:#5d636b;--rule:#e1e4e8;--early:#2f6fdb;--late:#d9661f;--done:#8b9199;--nop:#c8ccd1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417;--panel:#1b1e22;--ink:#eceef0;--ink2:#a2a8af;--rule:#2d3137;--early:#5b95f0;--late:#f08a4b;--done:#7e858d;--nop:#3b4046}}
+:root[data-theme=dark]{--bg:#121417;--panel:#1b1e22;--ink:#eceef0;--ink2:#a2a8af;--rule:#2d3137;--early:#5b95f0;--late:#f08a4b;--done:#7e858d;--nop:#3b4046}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{padding:24px 0 8px}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.15;margin:0}
+h2{font-size:18px;margin:28px 0 10px}
+.k{color:var(--ink2)}
+.figs{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:12px}
+.figs div b{display:block;font-size:20px}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;margin-top:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.viewer{position:relative;height:min(62vh,560px);min-height:320px;background:var(--panel);border-radius:8px;overflow:hidden}
+.viewer canvas{display:block;width:100%;height:100%}
+.msg{position:absolute;inset:auto 12px 12px 12px;color:var(--ink2)}
+.btn{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+#reset{position:absolute;top:10px;right:10px}
+.legend{position:absolute;top:10px;left:10px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;max-width:calc(100% - 130px);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:4px 8px;border-radius:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.card{position:absolute;left:10px;bottom:10px;max-width:min(360px,calc(100% - 20px));background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:14px}
+.card h3{margin:0 20px 2px 0;font-size:15px}
+.card .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--ink2);font-size:18px;cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;padding:5px 12px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.date{font-size:24px;font-weight:600;margin-top:10px}
+.now div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--rule)}
+.now .sub{display:block;border:0;padding:0 0 4px 18px;font-size:13px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}
+.fig{position:relative;height:240px;margin-top:14px}
+.fig svg{width:100%;height:100%;font-size:12px;fill:var(--ink2)}
+.tip{position:absolute;transform:translate(-50%,-120%);background:var(--ink);color:var(--bg);font-size:12px;padding:3px 7px;border-radius:4px;white-space:nowrap;pointer-events:none}
+.ctrl{display:flex;align-items:center;gap:12px;margin-top:22px}
+.ctrl input{flex:1}
+.months{position:relative;height:18px;font-size:12px;color:var(--ink2);margin:0 0 6px}
+.months span{position:absolute;transform:translateX(-50%)}
+.row{display:grid;grid-template-columns:minmax(120px,260px) 1fr;gap:12px;align-items:center;padding:4px 0;border-bottom:1px solid var(--rule)}
+.lab{font-size:13px}
+.track{position:relative;height:22px}
+.bar{position:absolute;height:8px;border-radius:2px}
+.bar.e{top:2px;background:var(--early)}.bar.l{top:12px;background:var(--late)}
+.bar.dim{opacity:.3}
+.today{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--ink2);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+details{margin-top:8px}
+footer{padding:24px 0 40px;color:var(--ink2);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 id="title"></h1><p class="k" id="sub" style="margin:6px 0 0"></p><div class="figs" id="figs"></div></div></header>
+<main class="wrap">
+<section class="grid">
+<div class="viewer" id="viewer"><div class="msg" id="msg">Loading the model</div><button class="btn" id="reset" type="button">Reset view</button><div class="legend" id="legend"></div><div class="card" id="card" hidden></div></div>
+<div>
+<div class="seg" role="group" aria-label="Dates"><button type="button" id="m-early" aria-pressed="true">Early dates</button><button type="button" id="m-late" aria-pressed="false">Late dates</button></div>
+<div class="date" id="date"></div><div class="k" id="dow"></div>
+<div class="now" id="now" style="margin-top:8px"></div>
+<div class="fig" id="fig"><svg id="chart" role="img" aria-label="Cumulative cost on early and late dates"></svg><div class="tip" id="tip" hidden></div></div>
+</div>
+</section>
+<section>
+<div class="ctrl"><button class="btn" id="play" type="button" style="min-width:80px">Play</button><input type="range" id="slider" aria-label="Day"></div>
+<div class="months" id="months"></div>
+<div id="sched"></div>
+</section>
+<section>
+<h2>Activities</h2>
+<div class="scroll"><table><thead><tr><th>Activity</th><th>Early</th><th>Late</th><th class="n">Float</th><th class="n">Cost</th></tr></thead><tbody id="acts"></tbody></table></div>
+<div id="lines"></div>
+</section>
+</main>
+<footer><div class="wrap">Each activity's cost is spread evenly over its work days, on its early dates and on its late dates. A piece of an element is built on its work day; an element left whole is built over all its activity's days.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const META = /*__META__*/null;
+const INLINE = /*__ELEMENTS__*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const CUR = META.currency || 'USD';
+const money = v => new Intl.NumberFormat('en-US', {style: 'currency', currency: CUR, maximumFractionDigits: 0}).format(v);
+const short = v => new Intl.NumberFormat('en-US', {style: 'currency', currency: CUR, notation: 'compact', maximumFractionDigits: 2}).format(v);
+const DAY = 864e5;
+const dn = s => Math.floor(Date.parse(s.slice(0, 10) + 'T00:00:00Z') / DAY);
+const iso = d => new Date(d * DAY).toISOString().slice(0, 10);
+const fmt = (d, o) => new Date(d * DAY).toLocaleDateString('en-US', Object.assign({timeZone: 'UTC'}, o));
+const DM = {day: 'numeric', month: 'short'}, DMY = {day: 'numeric', month: 'short', year: 'numeric'};
+const dr = (a, b) => `${fmt(a, DM)} to ${fmt(b, DMY)}`;
+const sta = x => META.station_format === 'plain' ? x.toFixed(2) : Math.floor(x / 100) + '+' + (x - 100 * Math.floor(x / 100)).toFixed(2).padStart(5, '0');
+const CAL = {}; for (const [k, c] of Object.entries(META.calendars || {})) CAL[k] = {ww: new Set(c.work_week), off: new Set(c.nonwork || []), on: new Set(c.work || [])};
+const DEF = {ww: new Set([0, 1, 2, 3, 4]), off: new Set(), on: new Set()};
+const isWork = (d, c) => { const s = iso(d); if (c.off.has(s)) return false; return c.ww.has((new Date(d * DAY).getUTCDay() + 6) % 7) || c.on.has(s); };
+const T = META.tasks.map(t => ({...t, cal: CAL[t.calendar] || DEF, s: {early: dn(t.es), late: dn(t.ls)}, f: {early: dn(t.ef), late: dn(t.lf)}}));
+const TID = Object.fromEntries(T.map(t => [t.id, t]));
+const D0 = Math.min(...T.map(t => t.s.early)) - 7, D1 = Math.max(...T.map(t => t.f.late)) + 7, N = D1 - D0 + 1;
+const WD = {early: {}, late: {}}, cum = {early: new Float64Array(N), late: new Float64Array(N)};
+for (const m of ['early', 'late']) {
+  const daily = new Float64Array(N);
+  for (const t of T) {
+    const ds = []; for (let d = t.s[m]; d <= t.f[m]; d++) if (isWork(d, t.cal)) ds.push(d);
+    if (!ds.length) ds.push(t.s[m]);
+    WD[m][t.id] = ds;
+    for (const d of ds) daily[d - D0] += (t.cost || 0) / ds.length;
+  }
+  let c = 0; for (let i = 0; i < N; i++) { c += daily[i]; cum[m][i] = c; }
+}
+const TOTAL = cum.early[N - 1];
+let mode = 'early', els = [], playing = false;
+let day = Math.max(0, Math.min(N - 1, (META.start ? dn(META.start) : T[0].s.early) - D0));
+const pday = e => { const ds = WD[mode][e.task]; return ds[Math.min(ds.length - 1, Math.floor((e.day - 1) * ds.length / e.days))]; };
+function state(e) {
+  if (!e.task || !WD[mode][e.task]) return 'nop';
+  const ds = WD[mode][e.task], d = D0 + day, a = e.day ? pday(e) : ds[0], b = e.day ? a : ds[ds.length - 1];
+  if (d < a) return e.remove ? 'exist' : 'ghost';
+  if (d > b) return e.remove ? 'gone' : 'done';
+  return 'active';
+}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+
+$('title').textContent = META.title; $('sub').textContent = META.subtitle || '';
+const first = Math.min(...T.map(t => t.s.early)), lastE = Math.max(...T.map(t => t.f.early)), lastL = Math.max(...T.map(t => t.f.late));
+const loose = (META.unscheduled || []).reduce((a, u) => a + u.cost, 0);
+$('figs').innerHTML = `<div><span class="k">Activities</span><b>${T.length}</b></div><div><span class="k">Early start</span><b>${fmt(first, DMY)}</b></div><div><span class="k">Early finish</span><b>${fmt(lastE, DMY)}</b></div><div><span class="k">Late finish</span><b>${fmt(lastL, DMY)}</b></div><div><span class="k">Cost on the schedule</span><b>${money(TOTAL)}</b></div>` + (loose ? `<div><span class="k">Cost with no activity</span><b>${money(loose)}</b></div>` : '');
+
+/* ---------- 3D ---------- */
+let R = null, scene, camera, controls, mats = {}, meshes = [], home = null;
+function colours() {
+  if (!R) return;
+  const c = n => new THREE.Color(css(n));
+  mats.done.color = c('done'); mats.ghost.color = c('done'); mats.nop.color = c('nop'); mats.exist.color = c('nop'); mats.active.color = c(mode);
+  R.setClearColor(c('panel'));
+}
+function initThree() {
+  if (!window.THREE || !THREE.OrbitControls) { $('msg').textContent = 'The 3D library did not load, so the model view is off. The schedule and cost curve still work.'; return; }
+  const box = $('viewer');
+  R = new THREE.WebGLRenderer({antialias: true}); R.setPixelRatio(Math.min(2, devicePixelRatio));
+  box.prepend(R.domElement);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1, 0.1, 1e5); camera.up.set(0, 0, 1);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, .75));
+  const sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(-0.6, -0.9, 1.4); scene.add(sun);
+  const DS = THREE.DoubleSide;
+  mats = {done: new THREE.MeshLambertMaterial({side: DS}), active: new THREE.MeshLambertMaterial({side: DS}),
+          ghost: new THREE.MeshLambertMaterial({transparent: true, opacity: .13, depthWrite: false, side: DS}),
+          nop: new THREE.MeshLambertMaterial({transparent: true, opacity: .55, side: DS}), exist: new THREE.MeshLambertMaterial({side: DS})};
+  colours();
+  controls = new THREE.OrbitControls(camera, R.domElement); controls.addEventListener('change', render);
+  new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); render(); }).observe(box);
+  let down = null;
+  R.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+  R.domElement.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) pick(e); });
+}
+function addMeshes() {
+  const bb = new THREE.Box3(), all = new THREE.Box3(), zs = META.z_scale || 1;
+  for (const e of els) {
+    const v = new Float32Array(e.v); if (zs !== 1) for (let i = 2; i < v.length; i += 3) v[i] *= zs;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(v, 3)); g.setIndex(e.f);
+    const geo = g.toNonIndexed(); geo.computeVertexNormals(); geo.computeBoundingBox();
+    const m = new THREE.Mesh(geo, mats.done); m.userData = e; e.mesh = m; meshes.push(m); scene.add(m);
+    all.union(geo.boundingBox); if (e.task) bb.union(geo.boundingBox);
+  }
+  const b = bb.isEmpty() ? all : bb, c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+  const r = Math.max(1, Math.hypot(s.x, s.y, s.z)) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.1;
+  camera.near = r / 1000; camera.far = r * 50; camera.updateProjectionMatrix();
+  home = {t: c.clone(), p: c.clone().add(new THREE.Vector3(.45, -.85, .5).normalize().multiplyScalar(r))};
+  resetView();
+}
+function resetView() { if (!home) return; controls.target.copy(home.t); camera.position.copy(home.p); controls.update(); render(); }
+function render() { if (R) R.render(scene, camera); }
+function pick(ev) {
+  const r = R.domElement.getBoundingClientRect(), p = new THREE.Vector2((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  const ray = new THREE.Raycaster(); ray.setFromCamera(p, camera);
+  const hit = ray.intersectObjects(meshes.filter(m => m.visible))[0];
+  if (!hit) { $('card').hidden = true; return; }
+  showCard(hit.object.userData);
+}
+function showCard(e) {
+  const t = e.task ? TID[e.task] : null;
+  const where = e.r && e.r[0] != null && e.r[1] != null ? `<div>Stations ${sta(e.r[0])} to ${sta(e.r[1])}${e.m3 != null ? `, ${e.m3} m³` : ''}</div>` : '';
+  let when = '<div class="k">No activity</div>';
+  if (t) {
+    const ds = WD[mode][t.id];
+    when = e.day ? `<div>Piece ${e.piece} of ${e.pieces}, work day ${e.day} of ${e.days}: <b>${fmt(pday(e), {weekday: 'short', ...DMY})}</b> on ${mode} dates${e.remove ? ', removed' : ''}</div>`
+                 : `<div>Built over the activity, ${dr(ds[0], ds[ds.length - 1])} on ${mode} dates</div>`;
+    when += `<div class="k">${esc(t.id)} ${esc(t.name)}, ${money(t.cost)}</div>`;
+  }
+  $('card').innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h3>${esc(e.name)}</h3><div class="k">${esc(e.cls || '')}${e.storey ? ', ' + esc(e.storey) : ''}</div>${where}${when}`;
+  $('card').hidden = false; $('card').querySelector('.x').onclick = () => $('card').hidden = true;
+}
+function paint3d() {
+  if (!R) return;
+  mats.active.color = new THREE.Color(css(mode));
+  for (const e of els) { const s = state(e); e.mesh.visible = s !== 'gone'; if (s !== 'gone') e.mesh.material = mats[s]; }
+  render();
+}
+
+/* ---------- cost curve ---------- */
+const svg = $('chart'), fig = $('fig'), tip = $('tip');
+let geom = null;
+function niceStep(max) { const raw = Math.max(max, 1) / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function drawChart() {
+  const W = fig.clientWidth, H = fig.clientHeight, m = {l: 62, r: 12, t: 12, b: 26}, step = niceStep(TOTAL), top = Math.ceil(Math.max(TOTAL, 1) / step) * step;
+  const x = i => m.l + i / (N - 1) * (W - m.l - m.r), y = v => H - m.b - v / top * (H - m.t - m.b);
+  geom = {H, m, x, y};
+  const path = a => Array.from(a, (v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('');
+  let band = path(cum.early); for (let i = N - 1; i >= 0; i--) band += 'L' + x(i).toFixed(1) + ',' + y(cum.late[i]).toFixed(1);
+  let g = '';
+  for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v ? short(v) : '0'}</text>`;
+  let k = 0;
+  for (let i = 0; i < N; i++) { const d = new Date((D0 + i) * DAY); if (d.getUTCDate() === 1) { if (W >= 480 || k % 2 === 0) g += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle">${d.toLocaleDateString('en-US', {month: 'short', timeZone: 'UTC'})}</text>`; k++; } }
+  g += `<path d="${band}Z" fill="var(--early)" opacity=".08"/><line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="var(--ink2)"/>`;
+  g += `<path d="${path(cum.late)}" fill="none" stroke="var(--late)" stroke-width="2" stroke-dasharray="6 4"/><path d="${path(cum.early)}" fill="none" stroke="var(--early)" stroke-width="2"/>`;
+  g += `<g id="cur"></g><rect id="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" style="cursor:crosshair"/>`;
+  svg.innerHTML = g;
+  const hit = svg.querySelector('#hit'), at = ev => { const r = svg.getBoundingClientRect(); return Math.max(0, Math.min(N - 1, Math.round((ev.clientX - r.left - m.l) / (W - m.l - m.r) * (N - 1)))); };
+  hit.onpointermove = ev => { const i = at(ev); tip.hidden = false; tip.style.left = x(i) + 'px'; tip.style.top = Math.min(y(cum.early[i]), y(cum.late[i])) + 'px'; tip.textContent = `${fmt(D0 + i, DMY)}: early ${money(cum.early[i])}, late ${money(cum.late[i])}`; };
+  hit.onpointerleave = () => tip.hidden = true;
+  hit.onclick = ev => setDay(at(ev));
+  cursor();
+}
+function cursor() {
+  if (!geom) return; const {x, y, m, H} = geom, i = day;
+  svg.querySelector('#cur').innerHTML = `<line x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink)"/><circle cx="${x(i)}" cy="${y(cum.late[i])}" r="5" fill="var(--late)" stroke="var(--bg)" stroke-width="2"/><circle cx="${x(i)}" cy="${y(cum.early[i])}" r="5" fill="var(--early)" stroke="var(--bg)" stroke-width="2"/>`;
+}
+new ResizeObserver(drawChart).observe(fig);
+
+/* ---------- schedule bars ---------- */
+const pc = d => ((d - D0) / (N - 1) * 100).toFixed(3) + '%';
+const pw = (a, b) => ((b - a + 1) / (N - 1) * 100).toFixed(3) + '%';
+$('sched').innerHTML = T.map(t => `<div class="row"><div class="lab"><b>${esc(t.id)}</b> ${esc(t.name)}${t.note ? `<br><span class="k">${esc(t.note)}</span>` : ''}</div><div class="track"><span class="bar e" data-m="early" style="left:${pc(t.s.early)};width:${pw(t.s.early, t.f.early)}" title="Early ${dr(t.s.early, t.f.early)}"></span><span class="bar l" data-m="late" style="left:${pc(t.s.late)};width:${pw(t.s.late, t.f.late)}" title="Late ${dr(t.s.late, t.f.late)}"></span><span class="today"></span></div></div>`).join('');
+let mh = ''; for (let i = 0; i < N; i++) { const d = new Date((D0 + i) * DAY); if (d.getUTCDate() === 1) mh += `<span style="left:${pc(D0 + i)}">${d.toLocaleDateString('en-US', {month: 'short', timeZone: 'UTC'})}</span>`; }
+$('months').innerHTML = mh;
+const slider = $('slider'); slider.min = 0; slider.max = N - 1; slider.value = day; slider.oninput = () => setDay(+slider.value);
+
+/* ---------- readout ---------- */
+function readout() {
+  const d = D0 + day, act = T.filter(t => WD[mode][t.id].includes(d));
+  $('date').textContent = fmt(d, {day: 'numeric', month: 'long', year: 'numeric'});
+  $('dow').textContent = fmt(d, {weekday: 'long'}) + (act.length ? '' : ', no activity working');
+  const rows = act.map(t => {
+    const ds = WD[mode][t.id], n = ds.indexOf(d) + 1;
+    const today = {}; for (const e of els) if (e.task === t.id && e.day && pday(e) === d) { const p = today[e.piece] = today[e.piece] || {m3: 0, of: e.pieces}; p.m3 += e.m3 || 0; }
+    const ks = Object.keys(today).map(Number).sort((a, b) => a - b), vol = ks.reduce((a, k) => a + today[k].m3, 0);
+    const sub = ks.length ? `<span class="sub k">${ks.length === 1 ? 'Piece' : 'Pieces'} ${ks.join(' and ')} of ${today[ks[0]].of} today${vol ? `, ${vol.toFixed(1)} m³` : ''}</span>` : '';
+    return `<div><span><span class="sw" style="background:var(--${mode})"></span>${esc(t.id)} ${esc(t.name)}</span><b>day ${n} of ${ds.length}</b></div>${sub}`;
+  }).join('') || `<div><span class="k">No activity on ${mode} dates</span></div>`;
+  $('now').innerHTML = rows + `<div><span>Spent to date, early dates</span><b>${money(cum.early[day])}</b></div><div><span>Spent to date, late dates</span><b>${money(cum.late[day])}</b></div><div><span>Early minus late</span><b>${money(cum.early[day] - cum.late[day])}</b></div>`;
+  document.querySelectorAll('.today').forEach(e => e.style.left = pc(d));
+  document.querySelectorAll('.bar').forEach(b => b.classList.toggle('dim', b.dataset.m !== mode));
+  const all = new Set(), built = new Set(); let nop = false, rem = false;
+  for (const e of els) { if (!e.task) { nop = true; continue; } if (e.remove) rem = true; const key = e.task + ':' + (e.piece || 0); all.add(key); const s = state(e); if (s === 'done' || s === 'gone') built.add(key); }
+  $('legend').innerHTML = `<span><i style="background:var(--${mode})"></i>Today</span><span><i style="background:var(--done)"></i>Built (${built.size} of ${all.size})</span><span><i style="background:var(--done);opacity:.3"></i>Not started</span>` + (rem ? `<span><i style="background:var(--nop)"></i>To be removed</span>` : '') + (nop ? `<span><i style="background:var(--nop);opacity:.6"></i>No activity</span>` : '');
+}
+function setDay(i) { day = Math.max(0, Math.min(N - 1, i)); slider.value = day; readout(); cursor(); paint3d(); }
+function setMode(m) { mode = m; $('m-early').setAttribute('aria-pressed', m === 'early'); $('m-late').setAttribute('aria-pressed', m === 'late'); colours(); setDay(day); }
+$('m-early').onclick = () => setMode('early'); $('m-late').onclick = () => setMode('late');
+$('reset').onclick = resetView;
+let last = 0;
+function step(ts) { if (!playing) return; if (ts - last > 60) { last = ts; if (day >= N - 1) { playing = false; $('play').textContent = 'Play'; return; } setDay(day + 1); } requestAnimationFrame(step); }
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; if (playing) { if (day >= N - 1) setDay(0); requestAnimationFrame(step); } };
+
+/* ---------- tables ---------- */
+$('acts').innerHTML = T.map(t => `<tr><td><b>${esc(t.id)}</b> ${esc(t.name)}</td><td>${dr(t.s.early, t.f.early)}${t.original && t.original.es ? `<br><span class="k">was ${dr(dn(t.original.es), dn(t.original.ef))}</span>` : ''}</td><td>${dr(t.s.late, t.f.late)}${t.original && t.original.ls ? `<br><span class="k">was ${dr(dn(t.original.ls), dn(t.original.lf))}</span>` : ''}</td><td class="n">${t.tf == null ? '' : t.tf + ' d'}</td><td class="n">${money(t.cost)}</td></tr>`).join('')
+  + (META.unscheduled || []).map(u => `<tr><td>${esc(u.description)} <span class="k">(no activity)</span></td><td></td><td></td><td></td><td class="n">${money(u.cost)}</td></tr>`).join('')
+  + `<tr><td><b>Total</b></td><td></td><td></td><td></td><td class="n"><b>${money(TOTAL + loose)}</b></td></tr>`;
+$('lines').innerHTML = T.filter(t => t.lines.length).map(t => `<details><summary>${esc(t.id)}: ${t.lines.length} cost ${t.lines.length === 1 ? 'line' : 'lines'}</summary><div class="scroll"><table><thead><tr><th>Code</th><th>Description</th><th class="n">Cost</th><th>Basis</th></tr></thead><tbody>${t.lines.map(l => `<tr><td>${esc(l.code)}</td><td>${esc(l.description)}</td><td class="n">${money(l.cost)}</td><td>${esc(l.basis)}</td></tr>`).join('')}</tbody></table></div></details>`).join('');
+
+/* ---------- load ---------- */
+async function load() {
+  initThree();
+  try {
+    els = INLINE || await (await fetch('elements.json')).json();
+    if (R) { addMeshes(); $('msg').remove(); }
+  } catch (err) { $('msg').textContent = 'The model data did not load; open the page through a web server. The schedule and cost curve still work.'; }
+  setDay(day);
+}
+const retheme = () => { colours(); drawChart(); paint3d(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+readout(); load();
+}
+</script>
+</body>
+</html>

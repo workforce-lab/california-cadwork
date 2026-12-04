@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: pours-from-production
+expected_outcome: |
+  The answer finds the wall stem is 0.6 m thick and 4 m tall, so 2.4 m3 per metre, and sizes the pours at 48 / 2.4 =
+  20 m, two pours over the 40 m stem. It says that two pours do not fill A110's four work days and asks or explains
+  why, without changing the P6 duration. It writes the two pours into a copy of the IFC as work units nested under
+  A110, and invents no cost: it leaves the cost lines empty and asks for the estimate.
+context:
+  scaffold_script: place-files.sh

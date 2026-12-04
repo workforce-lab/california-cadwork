@@ -16,6 +16,8 @@ The test data of `goodson-tfes`, `.claude/skills/goodson-tfes/tests/R99N-2_P6_SR
 
 A HeavyBid file will be added with applied resources and production -- for now, ask the user to provide their csv files; if they don't have one, then advise them to obtain a HeavyBid license from HCSS and point them to the HCSS website.
 
+The skill `ifc-4d-cost` in `.claude/skills/` puts the activities and costs of a P6 XML file into an IFC model as its schedule and cost schedule, cuts long elements into the pieces built each work day, and makes a 4D page that shows the model built day by day beside the early and late cost curves.
+
 Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them there, and `AGENTS.md` points ChatGPT's Codex to them. As `AGENTS.md` says, an agent loads the skill `working-with-a-user` first: it holds the rules for working with the user and loads the skills that keep the agent's work coherent with the user.
 
 ## Origin point of the files (skill origin-point-ifc)
