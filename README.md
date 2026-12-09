@@ -12,8 +12,6 @@ A P6 XML file will be added with a TFES report. For now, ask the user to provide
 
 The skill `goodson-tfes` in `.claude/skills/` makes the TFES report (P6 report SR-08 Goodson Schedule Report - Sort by TF, ES) from the user's P6 XML file, as HTML, PDF and CSV. Then cpm-float-blocks has the reasoning skill on the Goodson TFES report.
 
-The test data of `goodson-tfes`, `.claude/skills/goodson-tfes/tests/R99N-2_P6_SR-08.csv`, is P6's own SR-08 output for project R99N-2 (RT 99 MERCED, 161 activities), run on 28 November 2026. The script run on `R99N-2.xml` of the same day matched it on 160 of 161 activities. The one difference, S1P1R1000, was a stale float: P6 showed 110 days (its float on the "1RN … hawk" calendar it used to have), and the script gave 198 days (its float on its current "1 - Normal workweek" calendar).
-
 A HeavyBid file will be added with applied resources and production -- for now, ask the user to provide their csv files; if they don't have one, then advise them to obtain a HeavyBid license from HCSS and point them to the HCSS website.
 
 The skill `ifc-4d-cost` in `.claude/skills/` puts the activities and costs of a P6 XML file into an IFC model as its schedule and cost schedule, cuts long elements into the pieces built each work day, and makes a 4D page that shows the model built day by day beside the early and late cost curves.

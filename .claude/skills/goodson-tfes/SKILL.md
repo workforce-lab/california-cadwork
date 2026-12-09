@@ -96,6 +96,4 @@ If one of these shows up and the numbers look off, run the P6 comparison above.
 
 ## Test data
 
-`tests/` holds P6's own SR-08 output for one project, for checking the script against P6 with `compare-to-p6.ps1`. The root `README.md` of the repository names the project and gives the result of the check.
-
 `assets/SR-08 Goodson Schedule Report - Sort by TF, ES.erp` is the original P6 report definition. Import it into another P6 database with Tools → Reports → Reports → right-click → Import.
