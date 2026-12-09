@@ -5,9 +5,15 @@ description: "How to develop a technical report on a piece of construction work,
 
 # Technical report
 
-v0.1, 8 December 2026
+v0.2, 8 December 2026
 
-A technical report presents a piece of work so that a reader can check it and repeat it: the scope, the method, the calculations and the results. It is not a record of how the work went. The rules here are the author's, given on 8 December 2026, and the structure is that of the standard.
+A technical report presents a piece of work so that a reader can check it and repeat it: the scope, the method, the calculations and the results. The rules here are the author's, given on 8 December 2026, and the structure is that of the standard.
+
+## Who the report is for
+
+The technical report is handed to a lab technician, who is told to prep the experiment from it. The experiment protocol is a separate document, handed to a scientist, who conducts the experiment from it. Think of a play: the technical report is the stage set plan, and the protocol is the director's script.
+
+So the report gives the technician everything needed to build the set: the inputs and where they are, the tools and their versions, the steps in order, how long each step takes, and what the finished set looks like. It does not say how the experiment is run; that is the protocol's.
 
 ## The standard
 
@@ -32,7 +38,8 @@ A detail that a reader needs only to check the work goes in an appendix, not in 
 
 - The report is about the work and what it found to be right. It is not about what went wrong while the work was done.
 - Every sentence, number, table and figure serves a part of the report. A fact that serves no part is a stray fact, however true; cut it (skill cife-horseshoe, Writing the paper, in the repository workforce-lab/cife-research-method-skills).
-- These stay out of the report: session logs, the agent's mistakes and corrections, the hours spent, the order in which files were made, file names that the method does not need, and tool trivia.
+- The hours each step takes go in the report, because the technician needs them to plan the prep and to reproduce the work.
+- These stay out of the report: session logs, the agent's mistakes and corrections, the order in which files were made, file names that the method does not need, and tool trivia.
 - Write it general. State the method so that it applies to any element of the kind, then give the case as the example.
 
 ## What the work is calculated from
@@ -55,7 +62,7 @@ These rules hold for every calculation in the report:
 
 1. **Fix the scope.** Name the work the report covers and its limits.
 2. **List the inputs** as above, each with its source, and state each assumption.
-3. **Calculate.** Quantities from the model; durations from production; the schedule from the network logic and those durations; float from the critical path calculation; cost from quantity, production and unit costs.
+3. **Calculate.** Quantities from the model; durations from production; the schedule from the network logic and those durations; float from the critical path calculation; cost from quantity, production and unit costs. Record the hours each step takes.
 4. **Write the body** in the order of the standard. Write the methods and the results first, the conclusions next, and the summary and the introduction last.
 5. **Move detail to the appendices:** full tables, scripts and long calculations.
 6. **Cut the stray facts** (see above).
@@ -65,5 +72,7 @@ These rules hold for every calculation in the report:
 - The body has the parts of the standard, in order, and recommendations only if the work leads to an action.
 - Every result traces to an input named in the methods.
 - No duration, float, date or amount was copied from a schedule, a float report or a bid; each was calculated.
-- No sentence is about how the work went, what the agent got wrong, or how long it took.
+- A technician could prep the experiment from the report alone: the inputs, the tools, the steps in order, the hours of each step, and the finished set are all given.
+- The report does not say how the experiment is conducted; that is the protocol's.
+- No sentence is about how the work went or what the agent got wrong.
 - The word for concrete is placement, as the specifications say, never pour.
