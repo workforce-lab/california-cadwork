@@ -2,7 +2,7 @@
 
 The scripts of this skill hold the method. A project file, a JSON file kept at the root of the
 repository in the output's folder, holds the specifics: the files, the elements of the model, where
-the pour unit sits, the design values and the labels. rebuild.py passes its path to every step in the
+the placement sits, the design values and the labels. rebuild.py passes its path to every step in the
 environment variable WALL_FORMS_PROJECT.
 
 Keys:
@@ -13,7 +13,7 @@ Keys:
     figures          file names {"section": ..., "view3d": ...}
     elements         entity numbers in source_ifc {"stem": .., "footing": .., "ground": ..}
     date             date written into the IFC header and owner history, "YYYY-MM-DDTHH:MM:SS"
-    site             where the pour unit sits on the wall (see forms.py, geo.py, design.geometry)
+    site             where the placement sits on the wall (see forms.py, geo.py, design.geometry)
     design           design values of this wall; they override the typical values in design.TYPICAL
     labels           names written into the IFC and the figures
     figures_text     labels and notes of the two figures, as format strings

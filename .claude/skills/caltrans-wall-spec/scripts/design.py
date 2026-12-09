@@ -1,4 +1,4 @@
-"""Structural design check of job-built wall forms for one stem pour of a retaining wall.
+"""Structural design check of job-built wall forms for one stem placement of a retaining wall.
 
 Plywood sheathing -> vertical studs -> horizontal double walers -> through ties,
 with strongbacks and timber kickers for wind and alignment.
@@ -67,7 +67,7 @@ TYPICAL = dict(
     p_design=62.0,        # kPa, design lateral pressure (rounded up from the equation)
 )
 # Design values a project file must give, in "design" (lengths in m, sizes as nominal lumber names):
-#   H_pour_max  tallest pour [MODEL]; sheet_w, sheet_h, ply_t; sheets_along, sheet_rows, back_sheet_rows;
+#   H_pour_max  tallest placement [MODEL]; sheet_w, sheet_h, ply_t; sheets_along, sheet_rows, back_sheet_rows;
 #   stud, stud_s; waler, waler_s, waler_first, waler_gap; tie_s, tie_first, tie_swl (kN), tie_plate, tie_rod;
 #   tie_rows (tie rows through both faces); sb, sb_s, sb_gap; kicker, h1, h2; wind, wind_pour (kPa);
 #   q_soil (kPa); pad, pad_len_upper, pad_len_lower (m); hd_s, hd_swl (kN); stock_len_ft (feet).
@@ -131,7 +131,7 @@ def bolt_double_shear(D_in, lm_in, ls_in, theta_m, theta_s, G=0.50, Fyb=45000.0)
 def ccp_wall(T, R, Cc=1.2, Cw=1.0, height=None, gamma=23.56):
     """Maximum lateral pressure on a wall form, kPa: ACI 347R-14, Table 4.2.2.1b (SI version).
 
-    T concrete temperature (deg C), R rate of placing (m/h), height of the pour (m).
+    T concrete temperature (deg C), R rate of placing (m/h), height of the placement (m).
     Walls up to 4.2 m tall placed at less than 2.1 m/h take eq. (b); taller walls, and any wall placed
     at 2.1 to 4.5 m/h, take eq. (c); above 4.5 m/h the form takes the liquid head. The result is at
     least 30 Cw kPa and at most the liquid head. Valid for slump of 175 mm or less and internal
@@ -168,7 +168,7 @@ def design(P=P):
                          "temperature and rate of placing. Slow the placing, or raise p_design and re-check every member." % (p, ccp))
     out["ccp_eq"] = ccp
     out["p"] = p
-    out["head_full"] = p / P["gamma_c"]                      # depth below top of pour where p is reached
+    out["head_full"] = p / P["gamma_c"]                      # depth below top of concrete where p is reached
     H = P["H_pour_max"]
     out["hydrostatic_at_base"] = P["gamma_c"] * H
     hf = out["head_full"]
@@ -218,7 +218,7 @@ def design(P=P):
     row("Stud " + P["stud"], "bottom cantilever, bending", Mc / stud["S"], "MPa", ct["Fb"], nd["Fb"],
         f"cantilever {c:.0f} mm below first waler; also covers a butt splice at mid-span")
     row("Stud " + P["stud"], "bottom cantilever, shear", 1.5 * Vc / stud["A"], "MPa", ct["Fv"], nd["Fv"], "")
-    # top of the form: the stud cantilevers above the last tie row under the liquid head of the tallest pour
+    # top of the form: the stud cantilevers above the last tie row under the liquid head of the tallest placement
     z_last = P["waler_first"] + (P["tie_rows"] - 1) * P["waler_s"]
     c_top = max(P["H_pour_max"] - z_last, 0.0)
     p_top = min(P["gamma_c"] * c_top, p)

@@ -1,4 +1,4 @@
-"""Build the wall-form components for one stem pour of a retaining wall and write them as IFC 4.3.
+"""Build the wall-form components for one stem placement of a retaining wall and write them as IFC 4.3.
 
     python -I forms.py CACHE.pkl OUT.ifc [OUT_elements.pkl]
 
@@ -130,7 +130,7 @@ def build(site):
     gb_, gd_ = SZ[P["sb"]]
     kk = SZ[P["kicker"]][0]
     c24, c26 = SZ["2x4"], SZ["2x6"]
-    Lu = P["sheets_along"] * P["sheet_w"]      # length of the pour unit
+    Lu = P["sheets_along"] * P["sheet_w"]      # length of the placement
     Hf = P["form_h"]
     tf = ply + sd_ + wd_                       # face of concrete to outer face of walers
     # counts follow from the unit, the form height and the spacings
@@ -396,9 +396,9 @@ GROUPS = {   # style name, material, colour of each kind of component
     "context":     ("Context copy", "conc", (0.72, 0.73, 0.74)),
 }
 # The spatial structure is the Work area (skill ifc-element-naming, rules 4 and 5): a storey for each face of the wall,
-# a sub-storey for each pour, each named for its place. The kind of component is its class, not a storey.
+# a sub-storey for each placement, each named for its place. The kind of component is its class, not a storey.
 FACE_STOREY = {"front": LAB.get("front_face_storey", "Front face"), "back": LAB.get("back_face_storey", "Back face")}
-POUR_STOREY = LAB.get("pour_storey", "Pour 1")
+POUR_STOREY = LAB.get("pour_storey", "Placement 1")
 WITH_FRONT = ("Wall form tie", "Wall form top spreader")   # set with the front face, which closes the wall
 
 def face_of(site, el):

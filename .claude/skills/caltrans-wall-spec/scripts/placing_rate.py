@@ -14,7 +14,7 @@
                 1.4  such a blend with a retarder; or a blend with more fly ash or slag, no retarder
                 1.5  a blend with more fly ash or slag, with a retarder
               A retarder is any admixture that delays setting, a high-range water reducer included.
-    --height  height of the pour, m                    (default: the tallest pour of the project file)
+    --height  height of the placement, m                    (default: the tallest placement of the project file)
     --cw      unit weight coefficient, 1.0 for concrete of 2,240 to 2,400 kg/m3 (default 1.0)
     --design  design pressure of the forms, kPa        (default: the project file, else the typical 62)
 
@@ -44,7 +44,7 @@ def main():
     cap = a.design
     p = D.ccp_wall(a.temp, a.rate, a.cc, a.cw, a.height, D.P["gamma_c"])
     head = D.P["gamma_c"] * a.height
-    print("pour %.2f m high, concrete at %.0f deg C, Cc %.1f, Cw %.1f, placed at %.2f m/h" % (a.height, a.temp, a.cc, a.cw, a.rate))
+    print("placement %.2f m high, concrete at %.0f deg C, Cc %.1f, Cw %.1f, placed at %.2f m/h" % (a.height, a.temp, a.cc, a.cw, a.rate))
     print("pressure by ACI 347R-14: %.1f kPa   (liquid head at the base: %.0f kPa)" % (p, head))
     print("the forms are built for: %.0f kPa" % cap)
     # fastest rate that keeps the pressure at or under the design pressure, to 0.05 m/h

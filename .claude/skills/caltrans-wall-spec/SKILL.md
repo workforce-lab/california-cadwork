@@ -1,15 +1,17 @@
 ---
 name: caltrans-wall-spec
-description: "Design, rebuild and check job-built wall forms (falsework) for a Caltrans retaining wall stem pour: the spec with its sources (ACI 347R-14 pressure, APA Plyform, NDS timber, Caltrans Falsework Manual), the command that rebuilds a design's IFC, structural check, figures and design note, the placing-rate check, and how the forms go into the wall's IFC storeys by face and pour. Use it whenever the user mentions wall forms, formwork or falsework for a wall; plywood, studs, walers, form ties, strongbacks or kickers; concrete pressure, placing rate, pour temperature or mix on a form; or rebuilding, changing or splitting a wall-form design in an IFC model, even if they say only 'the wall design'."
+description: "Design, rebuild and check job-built wall forms (falsework) for a Caltrans retaining wall stem placement: the spec with its sources (ACI 347R-14 pressure, APA Plyform, NDS timber, Caltrans Falsework Manual), the command that rebuilds a design's IFC, structural check, figures and design note, the placing-rate check, and how the forms go into the wall's IFC storeys by face and placement. Use it whenever the user mentions wall forms, formwork or falsework for a wall; plywood, studs, walers, form ties, strongbacks or kickers; concrete pressure, placing rate, concrete temperature or mix on a form; or rebuilding, changing or splitting a wall-form design in an IFC model, even if they say only 'the wall design'."
 ---
 
 # Caltrans wall spec
 
-v1.1, 2 December 2026
+v1.2, 8 December 2026
 
-Wall forms hold the fresh concrete of a retaining wall stem until it can stand. Forms drawn without their loads, or a pressure quoted without its source, give the user a model and numbers that nobody can check, and a tall form that fails does so with people beside it. This skill holds the spec for job-built wall forms on a Caltrans retaining wall, each rule with its source, the scripts that build a design of the forms for one pour of a wall in an IFC model, and which face, pour and zone of the wall's IFC spatial structure each form element goes in.
+Call a placing of concrete a placement, as the concrete specification does, never a "pour". Code names such as `H_pour_max` and `wind_pour` keep their old spelling so that existing project files still work.
 
-The skill holds the method. The specifics of one wall stay in the output's folder in `records/` at the root of the repository: its project file, `project.json`, and its design note, `README.md`. The project file names the source model and the output IFC, the elements of the wall, where the pour unit sits, the design values and the labels; `scripts/project.py` lists its keys. The root `README.md` says which designs the repository holds, and records the storeys and counts of the walls whose forms were placed. Read a design note for a number. This skill does not repeat it. Keep the specifics of a wall in its project file, not in the scripts, so that the scripts serve any wall.
+Wall forms hold the fresh concrete of a retaining wall stem until it can stand. Forms drawn without their loads, or a pressure quoted without its source, give the user a model and numbers that nobody can check, and a tall form that fails does so with people beside it. This skill holds the spec for job-built wall forms on a Caltrans retaining wall, each rule with its source, the scripts that build a design of the forms for one placement of a wall in an IFC model, and which face, placement and zone of the wall's IFC spatial structure each form element goes in.
+
+The skill holds the method. The specifics of one wall stay in the output's folder in `records/` at the root of the repository: its project file, `project.json`, and its design note, `README.md`. The project file names the source model and the output IFC, the elements of the wall, where the placement sits, the design values and the labels; `scripts/project.py` lists its keys. The root `README.md` says which designs the repository holds, and records the storeys and counts of the walls whose forms were placed. Read a design note for a number. This skill does not repeat it. Keep the specifics of a wall in its project file, not in the scripts, so that the scripts serve any wall.
 
 ## Rebuild a design
 
@@ -31,13 +33,13 @@ The scripts read the source model as text and never write it. That keeps the rul
 
 ## Answer a question about placing the concrete
 
-The pressure on the forms depends on how fast the concrete rises, how warm it is and what is in the mix. The forms are good for their design pressure and no more, so "can we pour faster" and "can we use this mix" are questions about pressure. Answer them with the script, not from memory:
+The pressure on the forms depends on how fast the concrete rises, how warm it is and what is in the mix. The forms are good for their design pressure and no more, so "can we place it faster" and "can we use this mix" are questions about pressure. Answer them with the script, not from memory:
 
 ```
 python -I .claude/skills/caltrans-wall-spec/scripts/placing_rate.py --project FOLDER/project.json --temp 25 --cc 1.4 --rate 1.5
 ```
 
-It prints the pressure by ACI 347R-14, whether it stays within the design pressure, and the fastest rate that does. Without a project file, give `--height`. `--help` explains the chemistry coefficient Cc. Self-consolidating concrete and concrete pumped from the base put the full liquid head on the form, about 23.6 kPa for each metre of pour height, so job-built forms of this kind do not apply to them. Say so whenever the question comes near it.
+It prints the pressure by ACI 347R-14, whether it stays within the design pressure, and the fastest rate that does. Without a project file, give `--height`. `--help` explains the chemistry coefficient Cc. Self-consolidating concrete and concrete pumped from the base put the full liquid head on the form, about 23.6 kPa for each metre of placement height, so job-built forms of this kind do not apply to them. Say so whenever the question comes near it.
 
 The default placing values, `TYPICAL` in `scripts/design.py`, are the values of one worked design, not values from a standard; the root `README.md` names the design and gives the values. A project file overrides them. For a project, look up the mix, the temperature and the placing rate, put them in its project file, and recalculate the pressure with `placing_rate.py`.
 
@@ -46,7 +48,7 @@ The default placing values, `TYPICAL` in `scripts/design.py`, are the values of 
 | Part | Spec | Sized by |
 |---|---|---|
 | Design pressure | the pressure of fresh concrete on each face; liquid head down to the depth where it reaches the design pressure | ACI 347R-14 for a wall more than 4.2 m tall, from the mix (Cc, Cw), the concrete temperature and the placing rate |
-| Pour | one pour unit of the stem: whole plywood sheets along the wall and up the form, for the tallest pour of the wall | the model |
+| Placement | one placement of the stem: whole plywood sheets along the wall and up the form, for the tallest placement of the wall | the model |
 | Sheathing | Plyform Class I, face grain across the studs | rolling shear between studs |
 | Studs | dimension lumber at a close spacing | the span of the sheathing |
 | Walers | doubled, a gap between the two members for the tie | shear |
@@ -73,26 +75,26 @@ The sizes, spacings, ratings and assumptions of a design are in `design` of its 
 
 ## Change the design
 
-1. Change the values in `design` of the project file: the placing conditions (`T_c`, `R`, `Cc`), the design pressure (`p_design`), the member sizes (`stud`, `waler`, `sb`, `kicker`, `pad`), the spacings, the sheets of the pour unit (`sheets_along`, `sheet_rows`, `back_sheet_rows`), the tie rows through both faces (`tie_rows`), the tie rating (`tie_swl`), the wind and the soil bearing (`q_soil`). With `"design_units": "in"`, the lengths listed in `IN_KEYS` of `scripts/design.py` are in inches.
+1. Change the values in `design` of the project file: the placing conditions (`T_c`, `R`, `Cc`), the design pressure (`p_design`), the member sizes (`stud`, `waler`, `sb`, `kicker`, `pad`), the spacings, the sheets of the placement (`sheets_along`, `sheet_rows`, `back_sheet_rows`), the tie rows through both faces (`tie_rows`), the tie rating (`tie_swl`), the wind and the soil bearing (`q_soil`). With `"design_units": "in"`, the lengths listed in `IN_KEYS` of `scripts/design.py` are in inches.
 2. The counts of studs, walers, ties, strongbacks, cleats and hold-downs follow from the unit and the spacings, and the splices from the stock length (`stock_len_ft`). The labels of the figures in `figures_text` of the project file are written for the design, so correct the ones that name a changed size or spacing.
 3. Run `rebuild.py` after every change of geometry, because `check.py` finds clashes that the drawing does not show, such as a tie running a few millimetres into a waler. It stops with a message when the design pressure is below what ACI 347R-14 gives for the placing conditions, and it ends with exit code 1 when a ratio passes 1.00, when two components clash or when a component reaches into the concrete.
 4. Look at the section figure before reporting. The checks do not see a label that covers another, or a kicker that lands in the wrong place.
 5. Correct the line about the design in the root `README.md` when its numbers change. The design note rewrites itself.
 
-## Another wall, or another pour
+## Another wall, or another placement
 
-The scripts build one pour unit on a straight stretch of wall. For another wall, write a project file for it in a new folder at the root, from the keys in `scripts/project.py`, and say what has to be adapted instead of promising the same result. The method assumes:
+The scripts build one placement on a straight stretch of wall. For another wall, write a project file for it in a new folder at the root, from the keys in `scripts/project.py`, and say what has to be adapted instead of promising the same result. The method assumes:
 
 - A stem, a footing and an excavated ground, each one element of the source model, named by entity number in `elements`. Entity numbers change when a file is rebuilt, so check each with `grep -n '^#NUMBER=' FILE.ifc` first.
 - A unit that starts at `origin` in `site`, on the exposed face at the top of footing, on a straight stretch of wall with one footing level, along `direction`. `forms.py` prints the straightness of the stretch as "frame resid".
 - A section with a vertical exposed face, a battered back face and a corbel over a 45 degree chamfer, which `Site` in `forms.py` measures from the stem's mesh.
 - Ground with a bench in front and a cut slope behind, on which `geometry()` in `design.py` sets the feet of the kickers at the offsets in `site`.
 
-A shorter pour of the same wall takes the same spacings with fewer rows, because the check is made for the tallest pour.
+A shorter placement of the same wall takes the same spacings with fewer rows, because the check is made for the tallest placement.
 
 ## IFC spatial structure of the forms
 
-The forms are elements of the wall they hold, so they sit in the wall's Work area, named as skill ifc-element-naming says (rules 4 and 5): in the wall's own IFC building, with a storey for each face of the wall and a sub-storey of the face for each pour. The two faces go up at different times, so the storeys keep them apart for a schedule or a 4D model. This skill adds only which face an element belongs to and which kickers stand near a lane.
+The forms are elements of the wall they hold, so they sit in the wall's Work area, named as skill ifc-element-naming says (rules 4 and 5): in the wall's own IFC building, with a storey for each face of the wall and a sub-storey of the face for each placement. The two faces go up at different times, so the storeys keep them apart for a schedule or a 4D model. This skill adds only which face an element belongs to and which kickers stand near a lane.
 
 ### The structure
 
@@ -100,8 +102,8 @@ In the building that holds the wall:
 
 - A storey "Back face", for the form on the back face of the wall, the heel side.
 - A storey "Front face", for the form on the front face, the exposed face.
-- Under each face, a sub-storey for each pour, such as "Pour 1". A design of one pour has one.
-- In the front face's pour, a zone for the kickers near the lane, named for the place in words, such as "Within 12 ft of the northbound lane" (section below).
+- Under each face, a sub-storey for each placement, such as "Placement 1". A design of one placement has one.
+- In the front face's placement, a zone for the kickers near the lane, named for the place in words, such as "Within 12 ft of the northbound lane" (section below).
 
 Name each form element by its Object, with "Wall form" before it, as rule 7 of skill ifc-element-naming says for an element that is itself a resource: "Wall form stud 2x6", "Wall form kicker". The kind of element is its Object and its IFC class, not a storey: the IFC Type panel turns studs or kickers off by class (skill ifc-layer-structure-type).
 
@@ -123,9 +125,9 @@ Run the scripts from the root of the repository.
 
 1. Export from the model, read only, an index of the form elements: for each element its GlobalId, Name, storey, site, world centre and building.
 2. `python -I .claude/skills/caltrans-wall-spec/scripts/split_inner_outer.py INDEX.json FACE.npy SITE OUT.json` writes each element's side: "inner" is the back face, "outer" the front face. FACE.npy is the wall's front face line, rows [x, y, z, top, s], and SITE is the name of the site that holds the wall.
-3. In one change that one undo takes back, give the wall's building the two face storeys and their pour sub-storeys, and move the elements to them, looking each up by its GlobalId. Adding an element to a storey moves it out of its old one. Stop if a storey of that name already exists in the wall's building.
-4. For the kickers, export the 8 world corners of each kicker part of the front face in the same way, save the lane's surface as an `.npz` of `verts` and `faces`, and run `python -I .claude/skills/caltrans-wall-spec/scripts/kickers_near_lane.py CORNERS.json LANE.npz 12 OUT.json`. Then, in one change, make the zone in the front face's pour and assign those parts to it.
-5. Read back the element count of each face's pour and of the zone, and check that the building or storey the forms came from holds none.
+3. In one change that one undo takes back, give the wall's building the two face storeys and their placement sub-storeys, and move the elements to them, looking each up by its GlobalId. Adding an element to a storey moves it out of its old one. Stop if a storey of that name already exists in the wall's building.
+4. For the kickers, export the 8 world corners of each kicker part of the front face in the same way, save the lane's surface as an `.npz` of `verts` and `faces`, and run `python -I .claude/skills/caltrans-wall-spec/scripts/kickers_near_lane.py CORNERS.json LANE.npz 12 OUT.json`. Then, in one change, make the zone in the front face's placement and assign those parts to it.
+5. Read back the element count of each face's placement and of the zone, and check that the building or storey the forms came from holds none.
 
 Leave the old building or storey of the forms, now empty, in place; deleting it is a separate change.
 

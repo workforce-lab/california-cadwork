@@ -4,7 +4,7 @@
 
 1. Typical section at a strongback, with a detail of the form build-up, the design pressure and
    the demand/capacity ratios. Drawn from the same element list that is written to the IFC.
-2. Two rendered views of the whole pour unit on the wall (own z-buffer renderer; matplotlib's 3D
+2. Two rendered views of the whole placement on the wall (own z-buffer renderer; matplotlib's 3D
    axes cannot hide surfaces correctly).
 
 The drawing method is here. The labels of one wall, their places and the figure titles come from
@@ -186,7 +186,7 @@ def section(out):
     px.text(p + 3, 2.4, "%.0f kPa\n(%s psf)\nbelow %.2f m\nof head" % (p, format(p / 0.04788, ",.0f"), des["head_full"]), fontsize=8.3, va="center", ha="left", color=INK, linespacing=1.25)
     px.text(3, zk + 1.05, "liquid head,\n%.2f kN/m3\nx depth" % gam, fontsize=7.8, va="center", ha="left", color=INK2, linespacing=1.25)
     px.text(p + 4, zk - 0.95, "full head would\nreach %.0f kPa\nat the base:\nnot designed for" % (gam * tw), fontsize=7.4, va="top", ha="left", color=MUTED, linespacing=1.25)
-    px.text(1, tw + 0.10, "top of pour", fontsize=7.6, color=INK2, va="bottom")
+    px.text(1, tw + 0.10, "top of concrete", fontsize=7.6, color=INK2, va="bottom")
     px.text(0, -0.45, "ACI 347R-14, walls placed\nmore than 4.2 m high:\nCc %.1f, Cw %.1f, concrete at\n%.0f deg C, %.1f m/h, slump\n175 mm or less, internal\nvibration only" % (P["Cc"], P["Cw"], P["T_c"], P["R"]), fontsize=7.6, color=INK2, va="top", linespacing=1.3)
 
     # ---- bottom strip: detail, design basis, demand/capacity
@@ -405,7 +405,7 @@ def scene(prods, s0, s1, ylim):
             add_poly([np.array([gs_[i], gy_[j], Z[i, j]]), np.array([gs_[i], gy_[j + 1], Z[i, j + 1]]),
                       np.array([gs_[i], gy_[j + 1], zb_]), np.array([gs_[i], gy_[j], zb_])], cs)
     add_mesh(PRJ["elements"]["footing"], hexrgb("#d9dadb"))  # footing
-    add_mesh(PRJ["elements"]["stem"], hexrgb("#d9dadb"))     # stem (all pours)
+    add_mesh(PRJ["elements"]["stem"], hexrgb("#d9dadb"))     # stem (all placements)
     quads = [(0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5)]
     bedges = [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)]
     for e, L in zip(el, LOC):

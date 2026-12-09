@@ -1,4 +1,4 @@
-"""Shared geometry helpers: frame of the pour unit on the wall, and mesh sampling."""
+"""Shared geometry helpers: frame of the placement on the wall, and mesh sampling."""
 import os, sys, pickle
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +26,7 @@ def top_z(mesh, q):
     return float(z.max())
 
 # Unit frame: origin = front (exposed) face of the stem at the top of footing, at the start of the
-# pour unit; the project file gives it ("site": "origin"), with the direction of the wall there
+# placement; the project file gives it ("site": "origin"), with the direction of the wall there
 # ("site": "direction") and the length of straight wall to fit the frame to ("site": "frame_length").
 PRJ = project.load()
 SITE = PRJ["site"] if PRJ else None

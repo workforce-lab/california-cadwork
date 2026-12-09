@@ -60,7 +60,7 @@ def rng(face, key):
     return (min(v), max(v))
 n_groups = len(F.GROUPS)
 n_psets = len({F.pset_key(e) for e in el})
-n_guids = len(el) + 6 + 4 * 2 + 1 + n_groups + 2 + 2 * n_psets   # project, site, building, 3 aggregations; per face its storey, its pour, their aggregation and the containment; the context containment; a material per kind; context 2; per property set 2
+n_guids = len(el) + 6 + 4 * 2 + 1 + n_groups + 2 + 2 * n_psets   # project, site, building, 3 aggregations; per face its storey, its placement, their aggregation and the containment; the context containment; a material per kind; context 2; per property set 2
 
 # values for the format strings of the project file
 V = dict(ifc=IFC, src=SRC, length=zones["length"], Lu=Lu, Hf=Hf, O0=site["O"][0], O1=site["O"][1], O2=site["O"][2], tow0=tw0, tow1=tw1,
@@ -82,7 +82,7 @@ w("Status: a preliminary design for teaching. No registered engineer has checked
 w("")
 w("![Typical section of the wall forms](%s)" % PRJ["figures"]["section"])
 w("")
-w("![The pour unit on the wall and ground of the source model](%s)" % PRJ["figures"]["view3d"])
+w("![The placement on the wall and ground of the source model](%s)" % PRJ["figures"]["view3d"])
 w("")
 w("## The wall, as the model has it")
 w("")
@@ -92,7 +92,7 @@ for b in NOTE["wall"]:
     w(b.format(**V))
 w("- The exposed face of the stem is vertical. The back face is battered. The stem is %.0f mm thick at the base and %.0f mm under the corbel, "
   "and the corbel at the top is %.0f mm wide and %.0f mm high over a 45 degree chamfer." % (site["B0"] * 1000, site["NECK_Y"] * 1000, site["CORB_Y"] * 1000, site["CORB_DROP"] * 1000))
-w("- The footing under the pour unit is %.2f m wide and %.2f m thick, with a toe of %.2f m in front of the exposed face, a heel of %.2f m behind the stem, and a key." % (
+w("- The footing under the placement is %.2f m wide and %.2f m thick, with a toe of %.2f m in front of the exposed face, a heel of %.2f m behind the stem, and a key." % (
     site["HEEL"] - site["TOE"], -site["FT_BOT"], -site["TOE"], site["HEEL"] - site["B0"]))
 w("- The footing steps down %s, so the stem height changes along the wall:" % times(len(zones["zones"]) - 1))
 w("")
@@ -103,9 +103,9 @@ for z in zones["zones"]:
 w("")
 w(NOTE["ground"].format(**V))
 w("")
-w("## The pour unit")
+w("## The placement")
 w("")
-w(("The file holds the forms of one pour, %.2f m long: %s plywood sheets along the wall and %s up, a form %.2f m high. " % (
+w(("The file holds the forms of one placement, %.2f m long: %s plywood sheets along the wall and %s up, a form %.2f m high. " % (
     Lu, NUM[P["sheets_along"]], NUM[P["sheet_rows"]], Hf)) + NOTE["unit"].format(**V))
 w("")
 w("| Component | Size | Spacing | Pieces in the unit |")
@@ -141,7 +141,7 @@ for size, q in sorted(lumber.items(), key=lambda kv: (NOM[kv[0]][0], NOM[kv[0]][
     bf = NOM[size][0] * NOM[size][1] / 12.0 * q["L"] / 0.3048
     w("| %s | %d | %.0f m | %.0f |" % (size, q["n"], q["L"], bf))
 w("")
-w("The pour itself is %.0f m3 of concrete. At the design rate of %.1f m/h it takes about %.0f hours." % (vol_conc, P["R"], twm / P["R"]))
+w("The placement itself is %.0f m3 of concrete. At the design rate of %.1f m/h it takes about %.0f hours." % (vol_conc, P["R"], twm / P["R"]))
 w("")
 w("## Design basis")
 w("")
@@ -153,7 +153,7 @@ w("| Lateral pressure of fresh concrete | %.1f kPa from the equation, %.0f kPa u
 w("| Chemistry coefficient Cc | %.1f: a blend with less than 40 percent fly ash and no retarder, or Type I, II or III cement with a retarder | ACI 347R-14, Table 4.2.2.1a(b), read. The mix is an assumption |" % P["Cc"])
 w("| Unit weight coefficient Cw | %.1f, for concrete of 2,240 to 2,400 kg/m3; unit weight taken as %.2f kN/m3 | ACI 347R-14, Table 4.2.2.1a(c), read |" % (P["Cw"], P["gamma_c"]))
 w("| Concrete temperature T and placing rate R | %.0f deg C and %.1f m/h | assumptions; the table below gives the rate for other cases |" % (P["T_c"], P["R"]))
-w("| Limits of the pressure equation | slump of 175 mm or less, internal vibration no deeper than 1.2 m. With self-consolidating concrete or pumping from the base the form takes the full liquid head, %.0f kPa at the base of the tallest pour, plus 25 percent when pumped | ACI 347R-14, Table 4.2.2.1b and 4.2.2.4, read |" % des["hydrostatic_at_base"])
+w("| Limits of the pressure equation | slump of 175 mm or less, internal vibration no deeper than 1.2 m. With self-consolidating concrete or pumping from the base the form takes the full liquid head, %.0f kPa at the base of the tallest placement, plus 25 percent when pumped | ACI 347R-14, Table 4.2.2.1b and 4.2.2.4, read |" % des["hydrostatic_at_base"])
 w("| Wind on the form | %.2f kPa (20 psf), either direction | assumption; ACI 347R-14, 4.2.3.1, asks for not less than 0.72 kPa, read |" % P["wind"])
 w("| Minimum bracing load | 1.5 kN/m of wall at the top of the form. Wind governs: %.0f kN m/m against %.0f kN m/m about the base | ACI 347R-14, 4.2.3.3, read |" % (des["M_base_wind"], des["M_base_min"]))
 w("| Wind taken together with placing | %.2f kPa | assumption |" % P["wind_pour"])
@@ -166,7 +166,7 @@ w("| Soil under the kicker pads | %.0f kPa (1,500 psf) allowable | assumption, t
 w("")
 w("## The check")
 w("")
-w("Demand over capacity, for the tallest pour (%.2f m). A ratio of 1.00 is the limit. The last column is the second check against the older Caltrans stresses." % P["H_pour_max"])
+w("Demand over capacity, for the tallest placement (%.2f m). A ratio of 1.00 is the limit. The last column is the second check against the older Caltrans stresses." % P["H_pour_max"])
 w("")
 w("| Component | Check | Demand | Capacity | Ratio | Capacity from | Older Caltrans ratio |")
 w("|---|---|---|---|---|---|---|")
@@ -176,7 +176,7 @@ for r in des["rows"]:
 w("")
 w("How each demand is found:")
 w("")
-w("- Pressure: liquid head for the top %.2f m of the pour, then %.0f kPa down to the footing. One face takes %.0f kN per metre of wall." % (des["head_full"], des["p"], des["F_lat"]))
+w("- Pressure: liquid head for the top %.2f m of the placement, then %.0f kPa down to the footing. One face takes %.0f kN per metre of wall." % (des["head_full"], des["p"], des["F_lat"]))
 w("- Sheathing, studs and walers are continuous over three or more spans: M = w L^2 / 10, V = 0.6 w L less the load within the member depth of the support, deflection w L^4 / (145 E I) against L/360. "
   "The sheathing also takes its shear deflection, by the APA equation.")
 w("- A tie carries the pressure on %.0f by %.0f mm: %.1f kN." % (P["waler_s"] * 1000, P["tie_s"] * 1000, des["T_tie"]))
@@ -204,7 +204,7 @@ w("")
 w("## What the check found")
 w("")
 hd = des["hd"]
-w("- The pressure stays at %.0f kPa only while the placing rate is held. At full liquid head the base of the tallest pour would see %.0f kPa, more than %s what the forms are built for. "
+w("- The pressure stays at %.0f kPa only while the placing rate is held. At full liquid head the base of the tallest placement would see %.0f kPa, more than %s what the forms are built for. "
   "So: no self-consolidating concrete, no pumping from the base, and the rate of the table above." % (
       des["p"], des["hydrostatic_at_base"], times(int(des["hydrostatic_at_base"] / des["p"]))))
 w("- The battered back form floats. Fresh concrete pushes it up with %.1f kN per metre of wall, and one face of form weighs %.1f kN/m. "
@@ -230,10 +230,10 @@ w("## The IFC file")
 w("")
 w("`%s` is IFC 4.3 (IFC4X3_ADD2), in metres, in the frame of `%s`, with the same IfcMapConversion. It was written as text by `forms.py` of the skill `caltrans-wall-spec`; no CAD program was involved." % (IFC, SRC))
 w("")
-w("- The %d components are in the wall's building, \"%s\", in a storey for each face of the wall, \"%s\" and \"%s\", each with the sub-storey \"%s\". The IFC Structure panel of the cadwork BIM Viewer turns each face or pour off; the IFC Type panel turns each kind of component off by its class." % (
+w("- The %d components are in the wall's building, \"%s\", in a storey for each face of the wall, \"%s\" and \"%s\", each with the sub-storey \"%s\". The IFC Structure panel of the cadwork BIM Viewer turns each face or placement off; the IFC Type panel turns each kind of component off by its class." % (
     len(el), L_["building"], F.FACE_STOREY["back"], F.FACE_STOREY["front"], F.POUR_STOREY))
 w("- The form ties and top spreaders are with the front face, the form set second, which closes the wall. This is a choice of the method, not a rule from a source.")
-w("- The building also holds a copy of the stem and footing of this pour, so that the file reads on its own. Turn them off with the IfcWall and IfcFooting lights of the IFC Type panel when the file is shown together with the source model.")
+w("- The building also holds a copy of the stem and footing of this placement, so that the file reads on its own. Turn them off with the IfcWall and IfcFooting lights of the IFC Type panel when the file is shown together with the source model.")
 w("- Classes: the sheathing is IfcPlate (SHEET). Everything else is IfcMember: STUD for studs and cleats, PLATE for sole plates, MEMBER for walers, strongbacks and spreaders, BRACE for kickers and lacing, TIEBAR for ties and hold-downs, and USERDEFINED for pads (SILL PAD) and stakes (STAKE).")
 w("- Each component carries the property set %s: component, size, material, spacing, the design pressure and wind, the governing demand/capacity ratio and its check, and the status." % L_["pset"])
 w("- Each GlobalId is derived from the component's place in the build, so a rebuild keeps the GlobalIds as long as the layout stays the same.")
