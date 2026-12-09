@@ -7,6 +7,8 @@ description: Rebuild the Primavera P6 report "SR-08 Goodson Schedule Report - So
 
 v0.2, 2 December 2026
 
+**The report is an output, not an input.** It lists the float that P6 worked out from P6's own durations and logic. A plan that gets its durations from production has to run its own CPM and report its own float. Never copy this report's float into a plan, an IFC file or a 4D model. Note added 8 December 2026: the RW3 plan of 3 December 2026 copied it.
+
 This skill rebuilds P6 report **SR-08 Goodson Schedule Report - Sort by TF, ES** without opening P6:
 
 - **Content:** every activity in the project. No WBS grouping and no filter.

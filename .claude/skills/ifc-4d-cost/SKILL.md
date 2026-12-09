@@ -5,7 +5,9 @@ description: "Put a construction schedule and its costs into an IFC model (4D an
 
 # IFC 4D and cost
 
-v0.1, 3 December 2026
+v0.2, 8 December 2026
+
+**Correction, 8 December 2026: the TF-ES report is an output, not an input.** Total float comes out of a schedule's durations and logic, and the TF-ES report (skill `goodson-tfes`) only sorts P6's float. Take only the network logic from P6: the activities and their links. Get each duration from production, from the limiting crew or resource (for a wall, for example, one placement a work day). Then run the CPM on those durations, and report the float that comes out. Never copy float or durations from P6, or from a TF-ES report, into the plan. The scripts of v0.1 don't do this yet: `p6_tasks.py` reads P6's dates and float, and the steps below keep P6's durations. Until the scripts are changed, label their dates and float as P6's, not the plan's. The RW3 plan of 3 December 2026 made both mistakes, so its float is wrong (see `records/merced_sr99_rw3/scripts/README.md`).
 
 A schedule says when work happens, a model says what gets built, and an estimate says what it costs. Kept apart, nobody can see whether the sequence makes sense on the ground or where the money goes in time. This skill joins them: each activity's elements and cost go into the IFC file as IFC4 process and cost entities, long elements are cut into the pieces built on each work day, and a page plays the build beside the early and late cost curves.
 
