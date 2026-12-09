@@ -64,7 +64,7 @@ n_guids = len(el) + 6 + 4 * 2 + 1 + n_groups + 2 + 2 * n_psets   # project, site
 
 # values for the format strings of the project file
 V = dict(ifc=IFC, src=SRC, length=zones["length"], Lu=Lu, Hf=Hf, O0=site["O"][0], O1=site["O"][1], O2=site["O"][2], tow0=tw0, tow1=tw1,
-         H=P["H_pour_max"], bench=-site["bench"], slope_inv=1 / site["slope"], n_el=len(el),
+         H=P["H_placement_max"], bench=-site["bench"], slope_inv=1 / site["slope"], n_el=len(el),
          kick_back_upper_C=kick["back upper"]["C"], stopend=des["F_lat"] * sec_area / twm)
 
 W = []
@@ -156,7 +156,7 @@ w("| Concrete temperature T and placing rate R | %.0f deg C and %.1f m/h | assum
 w("| Limits of the pressure equation | slump of 175 mm or less, internal vibration no deeper than 1.2 m. With self-consolidating concrete or pumping from the base the form takes the full liquid head, %.0f kPa at the base of the tallest placement, plus 25 percent when pumped | ACI 347R-14, Table 4.2.2.1b and 4.2.2.4, read |" % des["hydrostatic_at_base"])
 w("| Wind on the form | %.2f kPa (20 psf), either direction | assumption; ACI 347R-14, 4.2.3.1, asks for not less than 0.72 kPa, read |" % P["wind"])
 w("| Minimum bracing load | 1.5 kN/m of wall at the top of the form. Wind governs: %.0f kN m/m against %.0f kN m/m about the base | ACI 347R-14, 4.2.3.3, read |" % (des["M_base_wind"], des["M_base_min"]))
-w("| Wind taken together with placing | %.2f kPa | assumption |" % P["wind_pour"])
+w("| Wind taken together with placing | %.2f kPa | assumption |" % P["wind_placement"])
 w("| Sheathing | Plyform Class I, 3/4 in, face grain across supports: I = 0.199 in4/ft, KS = 0.455 in3/ft, Ib/Q = 7.187 in2/ft; Fb = 1,930 psi, rolling shear 72 psi, E = 1,650,000 psi, Ee = 1,500,000 psi | APA Form V345, read |")
 w("| Lumber | Douglas Fir-Larch No. 2. Stresses of the NDS with a load duration factor of 1.25 for concrete pressure and 1.6 for wind | Caltrans Falsework Manual 5-2.03 (September 2023), read: timber stresses follow the NDS, as Standard Specifications 48-2.02B(3)(b) specifies, with 1.25 for a load of about 7 days. The NDS 2018 values themselves are recalled |")
 w("| Shear in beams | uniform load within the beam depth of the support is left out | Caltrans Falsework Manual 5-2.04C and NDS 3.4.3, read in the manual |")
@@ -166,7 +166,7 @@ w("| Soil under the kicker pads | %.0f kPa (1,500 psf) allowable | assumption, t
 w("")
 w("## The check")
 w("")
-w("Demand over capacity, for the tallest placement (%.2f m). A ratio of 1.00 is the limit. The last column is the second check against the older Caltrans stresses." % P["H_pour_max"])
+w("Demand over capacity, for the tallest placement (%.2f m). A ratio of 1.00 is the limit. The last column is the second check against the older Caltrans stresses." % P["H_placement_max"])
 w("")
 w("| Component | Check | Demand | Capacity | Ratio | Capacity from | Older Caltrans ratio |")
 w("|---|---|---|---|---|---|---|")
@@ -208,7 +208,7 @@ w("- The pressure stays at %.0f kPa only while the placing rate is held. At full
   "So: no self-consolidating concrete, no pumping from the base, and the rate of the table above." % (
       des["p"], des["hydrostatic_at_base"], times(int(des["hydrostatic_at_base"] / des["p"]))))
 w("- The battered back form floats. Fresh concrete pushes it up with %.1f kN per metre of wall, and one face of form weighs %.1f kN/m. "
-  "The hold-downs to the footing take the difference: %.1f kN each at %.2f m while the concrete is placed." % (des["uplift_back"], des["fw"], hd["T_back_pour"], P["hd_s"]))
+  "The hold-downs to the footing take the difference: %.1f kN each at %.2f m while the concrete is placed." % (des["uplift_back"], des["fw"], hd["T_back_placement"], P["hd_s"]))
 w("- A kicker that pushes also lifts. In the design wind the kickers lift an empty form by %.1f kN/m on the exposed face, so that face has hold-downs too." % hd["up_k_front"])
 w("- Wind sizes the bracing, not the minimum load of ACI. The strongbacks are two %s because %.2f m of form cantilevers above the upper kicker." % (P["sb"], Hf - P["h2"]))
 if rng("front", "Lup")[1] > P["stock_len_ft"] * 12 * D.IN:
@@ -231,7 +231,7 @@ w("")
 w("`%s` is IFC 4.3 (IFC4X3_ADD2), in metres, in the frame of `%s`, with the same IfcMapConversion. It was written as text by `forms.py` of the skill `caltrans-wall-spec`; no CAD program was involved." % (IFC, SRC))
 w("")
 w("- The %d components are in the wall's building, \"%s\", in a storey for each face of the wall, \"%s\" and \"%s\", each with the sub-storey \"%s\". The IFC Structure panel of the cadwork BIM Viewer turns each face or placement off; the IFC Type panel turns each kind of component off by its class." % (
-    len(el), L_["building"], F.FACE_STOREY["back"], F.FACE_STOREY["front"], F.POUR_STOREY))
+    len(el), L_["building"], F.FACE_STOREY["back"], F.FACE_STOREY["front"], F.PLACEMENT_STOREY))
 w("- The form ties and top spreaders are with the front face, the form set second, which closes the wall. This is a choice of the method, not a rule from a source.")
 w("- The building also holds a copy of the stem and footing of this placement, so that the file reads on its own. Turn them off with the IfcWall and IfcFooting lights of the IFC Type panel when the file is shown together with the source model.")
 w("- Classes: the sheathing is IfcPlate (SHEET). Everything else is IfcMember: STUD for studs and cleats, PLATE for sole plates, MEMBER for walers, strongbacks and spreaders, BRACE for kickers and lacing, TIEBAR for ties and hold-downs, and USERDEFINED for pads (SILL PAD) and stakes (STAKE).")

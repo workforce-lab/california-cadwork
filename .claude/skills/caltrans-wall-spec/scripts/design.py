@@ -67,9 +67,9 @@ TYPICAL = dict(
     p_design=62.0,        # kPa, design lateral pressure (rounded up from the equation)
 )
 # Design values a project file must give, in "design" (lengths in m, sizes as nominal lumber names):
-#   H_pour_max  tallest placement [MODEL]; sheet_w, sheet_h, ply_t; sheets_along, sheet_rows, back_sheet_rows;
+#   H_placement_max  tallest placement [MODEL]; sheet_w, sheet_h, ply_t; sheets_along, sheet_rows, back_sheet_rows;
 #   stud, stud_s; waler, waler_s, waler_first, waler_gap; tie_s, tie_first, tie_swl (kN), tie_plate, tie_rod;
-#   tie_rows (tie rows through both faces); sb, sb_s, sb_gap; kicker, h1, h2; wind, wind_pour (kPa);
+#   tie_rows (tie rows through both faces); sb, sb_s, sb_gap; kicker, h1, h2; wind, wind_placement (kPa);
 #   q_soil (kPa); pad, pad_len_upper, pad_len_lower (m); hd_s, hd_swl (kN); stock_len_ft (feet).
 # With "design_units": "in" in the project file, the lengths in IN_KEYS are given in inches.
 # form_h is sheet_rows x sheet_h; batter and the kicker geometry are measured from the model by forms.py.
@@ -161,7 +161,7 @@ def design(P=P):
                                 basis=basis or ("NDS 2018" if timber else ""), note=note))
 
     # ---- 1 lateral pressure of fresh concrete [ACI347]
-    ccp = ccp_wall(P["T_c"], P["R"], P["Cc"], P["Cw"], P["H_pour_max"], P["gamma_c"])
+    ccp = ccp_wall(P["T_c"], P["R"], P["Cc"], P["Cw"], P["H_placement_max"], P["gamma_c"])
     p = P["p_design"]
     if p < ccp - 1e-9:
         raise SystemExit("The design pressure p_design = %.1f kPa is below the %.1f kPa that ACI 347R-14 gives for this mix, "
@@ -169,7 +169,7 @@ def design(P=P):
     out["ccp_eq"] = ccp
     out["p"] = p
     out["head_full"] = p / P["gamma_c"]                      # depth below top of concrete where p is reached
-    H = P["H_pour_max"]
+    H = P["H_placement_max"]
     out["hydrostatic_at_base"] = P["gamma_c"] * H
     hf = out["head_full"]
     out["F_lat"] = 0.5 * p * hf + p * (H - hf)               # kN per m of wall, one face
@@ -220,7 +220,7 @@ def design(P=P):
     row("Stud " + P["stud"], "bottom cantilever, shear", 1.5 * Vc / stud["A"], "MPa", ct["Fv"], nd["Fv"], "")
     # top of the form: the stud cantilevers above the last tie row under the liquid head of the tallest placement
     z_last = P["waler_first"] + (P["tie_rows"] - 1) * P["waler_s"]
-    c_top = max(P["H_pour_max"] - z_last, 0.0)
+    c_top = max(P["H_placement_max"] - z_last, 0.0)
     p_top = min(P["gamma_c"] * c_top, p)
     Mt = p_top * P["stud_s"] * (c_top * 1000) ** 2 / 6.0
     Vt = p_top * P["stud_s"] * (c_top * 1000) / 2.0
@@ -332,15 +332,15 @@ def design(P=P):
     out["fw"] = fw
     up_k_front = (kf_u["Hh"] * 0 + sbr["Rc"] * math.tan(math.radians(kf_u["th"])) + sbr["Rb"] * math.tan(math.radians(kf_l["th"]))) / P["sb_s"]
     up_k_back = (sbr["Rc"] * math.tan(math.radians(kb_u["th"])) + sbr["Rb"] * math.tan(math.radians(kb_l["th"]))) / P["sb_s"]
-    f_pour = P["wind_pour"] / P["wind"]
+    f_placement = P["wind_placement"] / P["wind"]
     hd_s = P["hd_s"]
-    T_back_pour = (U + f_pour * up_k_back - fw) * hd_s
+    T_back_placement = (U + f_placement * up_k_back - fw) * hd_s
     T_back_wind = (up_k_back - fw) * hd_s
     T_front_wind = (up_k_front - fw) * hd_s
-    out["hd"] = dict(up_k_front=up_k_front, up_k_back=up_k_back, T_back_pour=T_back_pour, T_back_wind=T_back_wind,
+    out["hd"] = dict(up_k_front=up_k_front, up_k_back=up_k_back, T_back_placement=T_back_placement, T_back_wind=T_back_wind,
                      T_front_wind=T_front_wind, s=hd_s)
-    row("Hold-down to footing", "back face, during placement", T_back_pour, "kN", P["hd_swl"], None,
-        f"(uplift {U:.1f} + kicker lift at {P['wind_pour']} kPa wind {f_pour*up_k_back:.1f} - form weight {fw:.1f}) kN/m x {hd_s:.2f} m; capacity = specified minimum safe working load", basis="specified rating")
+    row("Hold-down to footing", "back face, during placement", T_back_placement, "kN", P["hd_swl"], None,
+        f"(uplift {U:.1f} + kicker lift at {P['wind_placement']} kPa wind {f_placement*up_k_back:.1f} - form weight {fw:.1f}) kN/m x {hd_s:.2f} m; capacity = specified minimum safe working load", basis="specified rating")
     row("Hold-down to footing", "front face, empty form in design wind", max(T_front_wind, 0.0), "kN", P["hd_swl"], None,
         f"(kicker lift {up_k_front:.1f} - form weight {fw:.1f}) kN/m x {hd_s:.2f} m", basis="specified rating")
     return out

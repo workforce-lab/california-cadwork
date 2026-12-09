@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: name-spatial-structure-for-place
 expected_outcome: |
-  The answer puts the wall forms in the wall's own building, with a storey for each face of the wall and a sub-storey for each pour, and the kickers near the lane in a zone named for the place in words; names buildings and storeys for their place, with no Resource, kind of element, use, code or parentheses; names the haul road elements by their Object only; and names the crash cushions by their Object, with the product and its status in properties.
+  The answer puts the wall forms in the wall's own building, with a storey for each face of the wall and a sub-storey for each placement, and the kickers near the lane in a zone named for the place in words; names buildings and storeys for their place, with no Resource, kind of element, use, code or parentheses; names the haul road elements by their Object only; and names the crash cushions by their Object, with the product and its status in properties.

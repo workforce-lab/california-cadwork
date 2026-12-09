@@ -25,7 +25,7 @@
 
   "design_units": "in",
   "design": {
-    "H_pour_max": 8.53,
+    "H_placement_max": 8.53,
     "sheet_w": 96, "sheet_h": 48, "ply_t": 0.75,
     "sheets_along": 6, "sheet_rows": 7, "back_sheet_rows": 6,
     "stud": "2x6", "stud_s": 8,
@@ -33,7 +33,7 @@
     "tie_s": 24, "tie_first": 12, "tie_swl": 30.0, "tie_plate": 5, "tie_rod": 0.5, "tie_rows": 13,
     "sb": "2x12", "sb_s": 96, "sb_gap": 5.5,
     "kicker": "6x6", "h1": 120, "h2": 240,
-    "wind": 0.96, "wind_pour": 0.24,
+    "wind": 0.96, "wind_placement": 0.24,
     "q_soil": 72.0,
     "pad": "6x12", "pad_len_upper": 1.2192, "pad_len_lower": 0.6096,
     "hd_s": 48, "hd_swl": 20.0,
@@ -42,9 +42,9 @@
 
   "labels": {
     "ifc_project": "MER99 RW3 wall forms",
-    "ifc_project_description": "Wall forms (falsework) for one stem pour of Retaining Wall 3, in the frame of {src}",
+    "ifc_project_description": "Wall forms (falsework) for one stem placement of Retaining Wall 3, in the frame of {src}",
     "building": "Retaining Wall 3 NB east",
-    "building_description": "One typical stem pour, {Lu:.2f} m long, at the tallest clean section of RW3",
+    "building_description": "One typical stem placement, {Lu:.2f} m long, at the tallest clean section of RW3",
     "context_stem": "Retaining wall stem",
     "context_footing": "Retaining wall footing",
     "application": "rw3_wall_forms (text-authored IFC, no CAD round trip)",
@@ -65,11 +65,11 @@
     "section": {
       "window": [-9.7, 7.7, -2.40, 9.75],
       "pressure_xmax": 92,
-      "title": "Retaining Wall 3 (NB east): wall forms for the tallest stem pour, typical section",
-      "subtitle": "MER99 corridor model. One {Lu:.2f} m pour unit after the first footing step; section at a strongback, looking up-station (north-west).",
+      "title": "Retaining Wall 3 (NB east): wall forms for the tallest stem placement, typical section",
+      "subtitle": "MER99 corridor model. One {Lu:.2f} m placement unit after the first footing step; section at a strongback, looking up-station (north-west).",
       "dimensions": {"height_y": -7.05, "grid_y": [-0.70, -1.25], "foot_z": [-1.93, -2.25], "origin_line_z": [-0.55, -2.32]},
       "notes_not_designed": [
-        "Not designed here: stop-ends at the ends of the pour (about {stopend:.0f} kN each), work platform,",
+        "Not designed here: stop-ends at the ends of the placement (about {stopend:.0f} kN each), work platform,",
         "    guardrail, form liner for the cobblestone texture."
       ],
       "items": [
@@ -92,17 +92,17 @@
         {"kind": "label", "text": "Pads 6x12 benched into the cut slope,\ntwo 2x4 stakes behind each", "at": [5.30, 1.10], "to": [9.55, 4.40], "ha": "left"},
         {"kind": "label", "text": "Sole plate 2x6 and hold-down rods at 1.22 m\nto anchors in the footing, 20 kN or more each", "at": [0.99, 0.22], "to": [5.6, -1.25], "ha": "center"},
         {"kind": "text", "text": "Footing {ft_w:.2f} x {ft_t:.2f} m, cast first", "at": [1.2, -0.25], "ha": "center", "va": "center", "fontsize": 7.6, "color": "INK2", "zorder": 31},
-        {"kind": "text", "text": "Top of form {Hf:.2f} m\nTop of pour {tw:.2f} m", "at": [0.2, 9.42], "ha": "center", "va": "center", "fontsize": 8.3, "color": "INK", "zorder": 31, "linespacing": 1.25},
+        {"kind": "text", "text": "Top of form {Hf:.2f} m\nTop of placement {tw:.2f} m", "at": [0.2, 9.42], "ha": "center", "va": "center", "fontsize": 8.3, "color": "INK", "zorder": 31, "linespacing": 1.25},
         {"kind": "text", "text": "Exposed face (ramp side)", "at": [-6.2, 9.40], "ha": "center", "va": "center", "fontsize": 9.5, "color": "INK2", "style": "italic"},
         {"kind": "text", "text": "Fill side (SR 99 mainline)", "at": [7.9, 9.40], "ha": "center", "va": "center", "fontsize": 9.5, "color": "INK2", "style": "italic"}
       ]
     },
     "views": {
-      "title": "RW3 wall forms: the pour unit as written to the IFC ({n_el} components), on the wall and ground of the corridor model",
+      "title": "RW3 wall forms: the placement unit as written to the IFC ({n_el} components), on the wall and ground of the corridor model",
       "views": [
         {"azimuth": -38, "elevation": 24, "title": "Exposed face (ramp side): kickers to pads on the excavated bench",
          "notes": [
-           {"text": "14.63 m pour unit,\nforms 8.53 m high", "at": [[0.62, 0], -0.3, [1, 0]], "offset": [40, -110]},
+           {"text": "14.63 m placement unit,\nforms 8.53 m high", "at": [[0.62, 0], -0.3, [1, 0]], "offset": [40, -110]},
            {"text": "footing step:\nthe unit starts here", "at": [0.0, -0.2, [1, 0]], "offset": [-150, -70]},
            {"text": "RW3 stem continues", "at": [[1, 4.5], 0.2, 8.1], "offset": [40, -80]},
            {"text": "excavated bench", "at": [[0.55, 0], -8.6, -0.45], "offset": [-60, 60]},
@@ -123,19 +123,19 @@
   "note": {
     "title": "RW3 wall forms",
     "version": "v0.1, 30 November 2026",
-    "intro": "Wall forms for the stem of Retaining Wall 3 (RW3) of the MER99 corridor model: the falsework that holds the fresh concrete of one stem pour.",
+    "intro": "Wall forms for the stem of Retaining Wall 3 (RW3) of the MER99 corridor model: the falsework that holds the fresh concrete of one stem placement.",
     "model_lead_extra": " The contract plans, `Contract_Plans_Merced_Rte_99.pdf`, are named where they add a fact.",
     "wall": [
       "- RW3 is the building \"Retaining Wall 3 NB east\". Its stem is the element \"NB retaining wall new\", GlobalId `1VkYhYBzP5he5oBHdiNsSb` (#7390), and its footing is \"NB retaining wall footing new\", GlobalId `1$REUiTPb67xnr_k7MXT4k` (#8832).",
       "- The plans call RW3 a Type 1 retaining wall, 304.202 m long, on the \"RW3\" layout line from station 21+06.000 to 24+08.202 (sheet R-11, PDF page 176). The exposed face takes an architectural surface, a cobblestone texture in stained concrete (retaining wall details, PDF page 205). The stem element of the model is {length:.0f} m long along its exposed face, longer than the plans' RW3. The forms follow the model."
     ],
     "ground": "- The ground around the wall is the excavated ground of the model, the element \"SR 99 NB terrain\" (#384518). In front of the exposed face it is a flat bench, {bench:.2f} m below the top of footing and more than 8 m wide. Behind the heel it is a cut slope of 1 : {slope_inv:.2f} in the 1950 embankment, about 4 m high.",
-    "unit": "The unit starts at the first footing step, at the point ({O0:.3f}, {O1:.3f}, {O2:.3f}) on the exposed face at the top of footing, and runs north-west along the wall, which is straight there. The stem is {tow0:.2f} m tall at the start of the unit and {tow1:.2f} m at its end, the tallest stretch of clean, straight wall. The check below is made for a pour of {H:.2f} m, the tallest stem in the model, so the same forms serve every pour of RW3 with fewer rows.",
+    "unit": "The unit starts at the first footing step, at the point ({O0:.3f}, {O1:.3f}, {O2:.3f}) on the exposed face at the top of footing, and runs north-west along the wall, which is straight there. The stem is {tow0:.2f} m tall at the start of the unit and {tow1:.2f} m at its end, the tallest stretch of clean, straight wall. The check below is made for a placement of {H:.2f} m, the tallest stem in the model, so the same forms serve every placement of RW3 with fewer rows.",
     "findings": [
       "- The kickers on the fill side stand on the cut slope of the old embankment. That slope has not been checked for the kicker thrust of {kick_back_upper_C:.0f} kN per kicker."
     ],
     "not_designed": [
-      "- The stop-ends (bulkheads) at the two ends of the pour. Each takes about {stopend:.0f} kN at full height.",
+      "- The stop-ends (bulkheads) at the two ends of the placement. Each takes about {stopend:.0f} kN at full height.",
       "- The work platform, its brackets and guardrail, and access.",
       "- The form liner for the cobblestone texture, and the weep holes.",
       "- The anchors in the footing, the plate washers and the nailing: the check gives the forces they have to carry.",

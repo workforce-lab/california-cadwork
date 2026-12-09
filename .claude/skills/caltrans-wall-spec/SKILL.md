@@ -5,9 +5,9 @@ description: "Design, rebuild and check job-built wall forms (falsework) for a C
 
 # Caltrans wall spec
 
-v1.2, 8 December 2026
+v1.3, 8 December 2026
 
-Call a placing of concrete a placement, as the concrete specification does, never a "pour". Code names such as `H_pour_max` and `wind_pour` keep their old spelling so that existing project files still work.
+Call a placing of concrete a placement. Section 51-1.03D of the 2026 Caltrans Standard Specifications is titled "Placing Concrete" and says "Place and consolidate concrete". Write placement in prose and in code: the project keys are `H_placement_max`, `wind_placement` and `placement_storey`. A project file written before v1.3 with `H_placement_max` or `wind_placement` must have those keys renamed.
 
 Wall forms hold the fresh concrete of a retaining wall stem until it can stand. Forms drawn without their loads, or a pressure quoted without its source, give the user a model and numbers that nobody can check, and a tall form that fails does so with people beside it. This skill holds the spec for job-built wall forms on a Caltrans retaining wall, each rule with its source, the scripts that build a design of the forms for one placement of a wall in an IFC model, and which face, placement and zone of the wall's IFC spatial structure each form element goes in.
 

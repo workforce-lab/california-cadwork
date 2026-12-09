@@ -2,7 +2,7 @@ schema_version: "1.1"
 name: wall-schedule-and-costs
 expected_outcome: |
   The answer uses the skill's scripts to read A100, A110 and A120 from schedule.xml, cuts the footing into 5 pieces,
-  the wall stem into four 10 m pours on work days 1 to 4 of A110 (9 to 12 March 2027 on early dates), and the barrier
+  the wall stem into four 10 m placements on work days 1 to 4 of A110 (9 to 12 March 2027 on early dates), and the barrier
   into 3 pieces with its rule reaching station 10+44 where the barrier ends, writes the schedule and the costs into a
   copy of model.ifc that differs only by added lines and the unit assignment, reports a total of 14,300 USD with the
   800 USD of mobilization outside the curves, and builds the 4D page.

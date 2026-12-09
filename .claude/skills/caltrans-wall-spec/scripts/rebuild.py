@@ -84,7 +84,7 @@ def main():
     for line in chk.splitlines():
         if line.startswith(("clashing pairs", "elements intruding", "IFC entities", "GlobalIds")):
             print(line)
-    print("design pressure %.0f kPa (equation gives %.1f); placements up to %.2f m" % (d["design"]["p"], d["design"]["ccp_eq"], d["P"]["H_pour_max"]))
+    print("design pressure %.0f kPa (equation gives %.1f); placements up to %.2f m" % (d["design"]["p"], d["design"]["ccp_eq"], d["P"]["H_placement_max"]))
     print("largest demand/capacity ratio: %.2f (%s, %s; capacity from %s)" % (worst["r_p"], worst["group"], worst["item"], worst["basis"]))
     print("second check, older Caltrans stresses: %.2f (%s, %s)" % (second["r_l"], second["group"], second["item"]))
     over = [r for r in rows if r["r_p"] > 1.0 + 1e-9]

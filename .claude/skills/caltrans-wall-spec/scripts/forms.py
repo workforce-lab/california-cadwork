@@ -398,7 +398,7 @@ GROUPS = {   # style name, material, colour of each kind of component
 # The spatial structure is the Work area (skill ifc-element-naming, rules 4 and 5): a storey for each face of the wall,
 # a sub-storey for each placement, each named for its place. The kind of component is its class, not a storey.
 FACE_STOREY = {"front": LAB.get("front_face_storey", "Front face"), "back": LAB.get("back_face_storey", "Back face")}
-POUR_STOREY = LAB.get("pour_storey", "Placement 1")
+PLACEMENT_STOREY = LAB.get("placement_storey", "Placement 1")
 WITH_FRONT = ("Wall form tie", "Wall form top spreader")   # set with the front face, which closes the wall
 
 def face_of(site, el):
@@ -449,13 +449,13 @@ def write_ifc(path, site, M, meta, psets, crs):
             % (guid("building"), oh, LAB["building"], LAB["building_description"].format(Lu=meta["Lu"]), p_bld))
     e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-proj"), oh, proj, site_e))
     e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-site"), oh, site_e, bld))
-    faces, pours, st_pl = {}, {}, {}
+    faces, placements, st_pl = {}, {}, {}
     for key in ("back", "front"):
         p_face = placement(p_bld)
         faces[key] = e("IFCBUILDINGSTOREY('%s',%s,'%s','',$,%s,$,'',.ELEMENT.,0.)" % (guid("storey-" + key), oh, FACE_STOREY[key], p_face))
         st_pl[key] = placement(p_face)
-        pours[key] = e("IFCBUILDINGSTOREY('%s',%s,'%s','',$,%s,$,'',.PARTIAL.,0.)" % (guid("storey-" + key + "-pour"), oh, POUR_STOREY, st_pl[key]))
-        e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-" + key), oh, faces[key], pours[key]))
+        placements[key] = e("IFCBUILDINGSTOREY('%s',%s,'%s','',$,%s,$,'',.PARTIAL.,0.)" % (guid("storey-" + key + "-placement"), oh, PLACEMENT_STOREY, st_pl[key]))
+        e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-" + key), oh, faces[key], placements[key]))
     e("IFCRELAGGREGATES('%s',%s,$,$,%s,(%s))" % (guid("agg-bld"), oh, bld, ",".join(faces.values())))
     styles = {}
     for key, (nm, mat, col) in GROUPS.items():
@@ -536,7 +536,7 @@ def write_ifc(path, site, M, meta, psets, crs):
                      % (guid("ctx-footing"), oh, LAB["context_footing"], SRC_FILE, site.prods[FOOT_ID]["guid"], lp, pds)))
     by_group["context"] = ctx_ids
     for key, ids in by_face.items():
-        e("IFCRELCONTAINEDINSPATIALSTRUCTURE('%s',%s,$,$,(%s),%s)" % (guid("cont-" + key), oh, ",".join(ids), pours[key]))
+        e("IFCRELCONTAINEDINSPATIALSTRUCTURE('%s',%s,$,$,(%s),%s)" % (guid("cont-" + key), oh, ",".join(ids), placements[key]))
     # the context copy is the wall itself, so it sits in the wall's building, not in a face
     e("IFCRELCONTAINEDINSPATIALSTRUCTURE('%s',%s,$,$,(%s),%s)" % (guid("cont-context"), oh, ",".join(ctx_ids), bld))
     for key, ids in by_group.items():

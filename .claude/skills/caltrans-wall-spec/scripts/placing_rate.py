@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--rate", type=float, default=D.P["R"])
     ap.add_argument("--cc", type=float, default=D.P["Cc"])
     ap.add_argument("--cw", type=float, default=D.P["Cw"])
-    ap.add_argument("--height", type=float, default=D.P.get("H_pour_max"))
+    ap.add_argument("--height", type=float, default=D.P.get("H_placement_max"))
     a = ap.parse_args()
     if a.height is None:
         ap.error("give --height, or --project with the project file of the wall")

@@ -5,7 +5,7 @@ FILE_NAME('','2026-12-02T23:33:48',(''),(''),'','cadwork Informatik CI AG - Lexo
 FILE_SCHEMA(('IFC4X3_ADD2'));
 ENDSEC;
 DATA;
-#1= IFCPROJECT('2998MGenfGcflWIhCKXx8E',#7,'MER99 RW3 wall forms','Wall forms (falsework) for one stem pour of Retaining Wall 3, in the frame of merced_sr99_lexo_ifc43_preliminary_r2.ifc',$,$,$,(#12),#11);
+#1= IFCPROJECT('2998MGenfGcflWIhCKXx8E',#7,'MER99 RW3 wall forms','Wall forms (falsework) for one stem placement of Retaining Wall 3, in the frame of merced_sr99_lexo_ifc43_preliminary_r2.ifc',$,$,$,(#12),#11);
 #2= IFCPERSON($,'unknown','user',$,$,$,$,$);
 #3= IFCORGANIZATION($,'unknown','organization',$,$);
 #4= IFCPERSONANDORGANIZATION(#2,#3,$);
