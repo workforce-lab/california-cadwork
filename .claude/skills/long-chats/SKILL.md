@@ -5,7 +5,7 @@ description: "Use whenever a chat may be getting long: many turns, long tool res
 
 # Long chats
 
-v0.9, 11 December 2026
+v0.10, 11 December 2026
 
 This skill holds the rule for a chat that is getting long.
 
@@ -13,7 +13,7 @@ This skill holds the rule for a chat that is getting long.
 
 - The app compresses a chat when the chat's context reaches the compression point. The context is everything the model reads on a request: the instructions (the system prompt, the tool list and the skill list), the user's messages, the agent's replies and tool calls, the tool results, and the agent's thinking. In a chat of 28 November 2026, the instructions alone held about 136,000 tokens before the user's first message.
 - The context moves in both directions. A tool result adds as much as it holds: a whole web page, file or spreadsheet adds much, and a folder listing or a short answer adds little. The app can also clear old tool results: on 28 November 2026 a chat fell from 470,938 tokens to 367,071 after a pause of three hours.
-- The agent has no token count in view, so its own estimate of a chat is a guess. On 28 November 2026 the agent's estimate of a chat's text stood near 300,000 tokens when the app compressed that chat.
+- The agent has no token count in view, so its own estimate of a chat is a guess. On 28 November 2026 the agent's estimate of a chat's text, without the instructions, stood near 300,000 tokens when the app compressed that chat.
 - The number of tool calls is not a test of closeness to compression, because we use tools by default. Do not judge a chat's length by counting tool calls.
 
 ## How long is long
@@ -21,8 +21,8 @@ This skill holds the rule for a chat that is getting long.
 - The window is the context window of the model in use, measured in tokens, the units in which a model counts text. The system prompt names the model, and Anthropic's Help Center gives the models' windows in chat.
 - The compression point is the session's auto-compact window times its compaction percent. A cloud session sets the percent itself (Claude Code documentation, "Use Claude Code in the cloud," Manage context). Read both values from the shell with `printenv CLAUDE_AUTOCOMPACT_PCT_OVERRIDE CLAUDE_CODE_AUTO_COMPACT_WINDOW`; when the second is empty, the auto-compact window is the model's window. On 28 November 2026 the percent was 80 and the window 1,000,000 tokens, so the compression point was 800,000 tokens.
 - Estimate at the start of each reply that calls tools, then every five requests, and in every request once the chat is long. On 28 November 2026 a chat grew by about 141,000 tokens in five requests and by at least 248,000 tokens in one reply, so one estimate a reply is not enough.
-- A chat is long when its context passes 300,000 tokens. In one practitioner's sessions on Opus 5 and Opus 5.5, one of five rules broke in 17 percent of cases below 150,000 tokens of context and in 39 percent above 300,000, while three rules showed no clear change (Moraru, 4 October 2026). Below 300,000 tokens, the chat is not long, however many turns or tool calls it has had.
-- The stop line is the compression point less 150,000 tokens: 650,000 tokens on the numbers of 28 November 2026. The 150,000 tokens leave room to write the prompt for the new chat.
+- A chat is long when its context passes 300,000 tokens. In one practitioner's sessions on Opus 5 and Opus 5.5, the share of cases in which one of five rules broke rose from 21 percent just below 300,000 tokens of context to 39 percent above it, while three rules showed no clear change (Moraru, 4 October 2026). Below 300,000 tokens, the chat is not long, however many turns or tool calls it has had.
+- The stop line is 650,000 tokens on the numbers of 28 November 2026: it leaves room before compression to write the prompt for the new chat.
 - The agent cannot count the context's tokens, so it estimates them at one token per 2.5 characters, counting the instructions it can see and the chat's text. The estimate is no measurement: a chat is long when the estimate passes 300,000 tokens.
 
 ## The rule
