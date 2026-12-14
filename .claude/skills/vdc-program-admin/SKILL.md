@@ -5,7 +5,7 @@ description: "Use whenever the work touches administering a Virtual Design and C
 
 # VDC program admin
 
-v0.89, 14 December 2026
+v0.90, 14 December 2026
 
 ## The two VDC programs
 
@@ -111,6 +111,25 @@ References for this section:
 - NTNU. BA6280. https://www.ntnu.edu/studies/courses/BA6280
 - VDC Norway. VDC-sertifisering. https://www.vdcnorway.org/vdc-sertifisering/
 - Stanford Workforce Lab. Program. https://workforce-lab.stanford.edu/program
+
+## The curriculum
+
+Each VDC program has its own curriculum. It fills in the five general VDC concepts below, and the program teaches it by project-based learning (PBL).
+
+- **BIM (Building Information Modeling):** digital modeling of built environments and systems.
+- **PPM (Project Production Management):** lean, flow-based project planning and control.
+- **ICE (Integrated Concurrent Engineering):** collaborative, parallel design processes.
+- **Measurable metrics:** tracking controllable factors tied to outcomes.
+- **Project objectives:** social and environmental performance goals.
+
+Each program hires its own lecturers and teaching assistants to cover the topics of its introductory workshop, and develops its own presentation slides, course labs and handouts, as any course series does.
+
+The project-based learning that the programs use was developed by Dr. Renate Fruchter, Director of the Project Based Learning Laboratory (PBL Lab) in Civil and Environmental Engineering at Stanford. The PBL Lab began its research and curriculum development in 1993.
+
+References for this section:
+- Stanford PBL Lab. Home. https://pbl.stanford.edu/
+- Stanford PBL Lab. People. https://pbl.stanford.edu/People.html
+- CIFE. Stanford Virtual Design and Construction brochure, Learning Objectives and Program Outline, which name BIM, project production models, Integrated Concurrent Engineering, and production goals for safety, quality, schedule, cost and sustainability. https://cife.stanford.edu/sites/g/files/sbiybj18746/files/media/file/stanford-virtual-design-construction-brochure.pdf
 
 ## Sources of role players
 
