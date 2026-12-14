@@ -5,7 +5,7 @@ description: "Use whenever the work touches administering a Virtual Design and C
 
 # VDC program admin
 
-v0.90, 14 December 2026
+v0.91, 13 December 2026
 
 ## The two VDC programs
 
@@ -186,7 +186,7 @@ References:
   - **Mentor:** the local minimum wage, for example $18.70 an hour in Palo Alto in 2026.
   - **Team coach:** the prevailing wage for the coach's trade, for example in Santa Clara County $70.31 an hour for a laborer and $147.73 an hour for an inside wireman.
 - Super mentor programs differ by program. Examples:
-  - **S4CA:** S4CA maintains a super mentor group.
+  - **S4CA:** S4CA maintains a super mentor pool of Silicon Valley educators, many of them skilled professional educators. The educators in the pool are available to other VDC programs as super mentors. S4CA's super mentor program is available to super mentors from VDC programs anywhere in the world, to refresh them on the year's topics and on mentoring.
     - **Parts:** five months of super mentor work with role players, and an optional one-day program of guest lectures in June, which runs only in a year it is funded.
     - **Module:** an optional new topic each year, which role players bring to the super mentors as questions.
     - **Target:** a couple dozen super mentors updated with the year's module by June.
