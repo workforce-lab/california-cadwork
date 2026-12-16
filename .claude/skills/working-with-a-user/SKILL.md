@@ -5,7 +5,7 @@ description: "The root skill of this repository: the rules for an agent's work w
 
 # Working with a user
 
-v0.2, 2 December 2026
+v0.3, 15 December 2026
 
 This is the root skill of the repository's baseline for an agent's work with its user. The user is the person the agent works with in the chat, such as a student working on the model. Where the repository's files speak of the author or the instructor, they mean the person who wrote the repository; that person is the user only when that person is the one in the chat.
 
@@ -13,7 +13,7 @@ Load this skill before the first reply in every session. AGENTS.md imports it, s
 
 ## The skills it loads
 
-These skills are in `.claude/skills/` of this repository. Load each one when its work comes up, as it says here, and not before.
+These skills are in the repository PA-DATA-GP/core-skills, https://github.com/PA-DATA-GP/core-skills. Load each one when its work comes up, as it says here, and not before.
 
 - **ooda-loop.** Before an action: an edit to a file, a push, a draft, or an answer the user will act on. It sets the order of the work: observe the record, orient in a discussion with the user until the two reach a consensus, decide between competing motions, act, and read back the result, one phase to a post, with a tracking method for the open items.
 - **making-it-explicit.** Before reporting work, such as a file made, a file used, a rule applied or a check run. It gives the rules for saying what a fact commits the agent to.
