@@ -5,7 +5,7 @@ description: "The entry point for any work whose files include a Primavera P6 sc
 
 # P6 entry point
 
-v0.1, 2 December 2026
+v0.2, 16 December 2026
 
 Load this skill when the work's files include a Primavera P6 schedule. It holds no method of its own. It says how to get the schedule and which skill fits the work.
 
@@ -17,6 +17,10 @@ The skills read a schedule from its P6 XML export. Take the XML from the reposit
 
 1. **goodson-tfes.** Make the TFES report, P6 report SR-08 Goodson Schedule Report sorted by total float and then early start, from the P6 XML, as HTML, PDF and CSV.
 2. **cpm-float-blocks.** Read the schedule by its float from the same P6 XML: early and late dates, total and free float, and the float blocks and their fragments. It is the reasoning on the TFES report, so make the report first.
+
+## Optional dependency
+
+- The scheduling skills in the public repository csfarrell3/claude-skills (https://github.com/csfarrell3/claude-skills, MIT license) cover CPM scheduling and project controls. They are optional: load scheduling/xer-data-analyzer only when reading a P6 XER export, and scheduling/critical-path-analyst only when analyzing the critical path.
 
 ## Check before acting
 

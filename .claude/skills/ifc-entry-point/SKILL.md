@@ -5,7 +5,7 @@ description: "The entry point for any work whose files include an IFC file (.ifc
 
 # IFC entry point
 
-v0.1, 2 December 2026
+v0.2, 16 December 2026
 
 Load this skill when the work's files include an IFC file. It holds no method of its own. It says which skill fits the work, so that an agent loads the IFC skills the work needs and no others.
 
@@ -21,6 +21,10 @@ Load this skill when the work's files include an IFC file. It holds no method of
 ## Editing an IFC file
 
 Edit and push an IFC file of this repository as AGENTS.md says: as text, line by line. A save through an IFC library rewrites every line, and git can then no longer show or merge the change.
+
+## Optional dependency
+
+- The ifc skill in the public repository nbharathik/ifc-skills (https://github.com/nbharathik/ifc-skills, skills/ifc, MIT license) queries, checks and edits IFC building models. It is optional: load it only when the task is to query or edit an IFC model directly.
 
 ## Check before acting
 

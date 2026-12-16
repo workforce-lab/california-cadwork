@@ -5,7 +5,7 @@ description: Rebuild the Primavera P6 report "SR-08 Goodson Schedule Report - So
 
 # Goodson TF-ES report from a P6 XML
 
-v0.2, 2 December 2026
+v0.3, 16 December 2026
 
 **The report is an output, not an input.** It lists the float that P6 worked out from P6's own durations and logic. A plan that gets its durations from production has to run its own CPM and report its own float. Never copy this report's float into a plan, an IFC file or a 4D model. Note added 8 December 2026: the RW3 plan of 3 December 2026 copied it.
 
@@ -97,3 +97,7 @@ If one of these shows up and the numbers look off, run the P6 comparison above.
 ## Test data
 
 `assets/SR-08 Goodson Schedule Report - Sort by TF, ES.erp` is the original P6 report definition. Import it into another P6 database with Tools → Reports → Reports → right-click → Import.
+
+## Optional dependency
+
+- The scheduling skills in the public repository csfarrell3/claude-skills (https://github.com/csfarrell3/claude-skills, MIT license) cover CPM scheduling and project controls. They are optional: load scheduling/xer-data-analyzer only when reading a P6 XER export, and scheduling/critical-path-analyst only when analyzing the critical path.

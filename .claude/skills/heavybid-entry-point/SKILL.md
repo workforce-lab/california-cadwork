@@ -5,7 +5,7 @@ description: "The entry point for any work whose files include a HeavyBid estima
 
 # HeavyBid entry point
 
-v0.1, 2 December 2026
+v0.2, 16 December 2026
 
 Load this skill when the work's files include a HeavyBid estimate. It holds no method of its own. It says how to get the estimate's data and which skill uses it.
 
@@ -19,6 +19,10 @@ No skill reads a HeavyBid file itself yet. These skills take values from an esti
 
 - **ifc-element-naming** and **working-with-a-bimster.** The Action and the Resource of an element's AROW come from the schedule and the estimate. Where the estimate is not open, they are "none set", never made up.
 - **haul-road.** Its crew hours are recalled rates, to be checked against the contractor's records before use; a HeavyBid estimate is such a record.
+
+## Optional dependency
+
+- The estimating skills in the public repository datadrivenconstruction/DDC_Skills_for_AI_Agents_in_Construction (https://github.com/datadrivenconstruction/DDC_Skills_for_AI_Agents_in_Construction, MIT license) cover cost estimation and bills of quantities. They are optional: load 5_DDC_Innovative/open-construction-estimate only when building an estimate outside HeavyBid.
 
 ## Check before acting
 
