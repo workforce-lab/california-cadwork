@@ -18,6 +18,11 @@ The skill `ifc-4d-cost` in `.claude/skills/` puts the activities and costs of a 
 
 Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them there, and `AGENTS.md` points ChatGPT's Codex to them. As `AGENTS.md` says, an agent loads the skill `working-with-a-user` first: it holds the rules for working with the user and loads the skills that keep the agent's work coherent with the user. Four of those skills, ooda-loop, long-chats, making-it-explicit and prompt-writing, come from the repository PA-DATA-GP/core-skills.
 
+Two Lexocad skills in `.claude/skills/` are untested drafts:
+
+- `lexocad-bridge-falsework` (untested draft): models the timber falsework under a bridge in a Lexocad road model, from a layout an engineer designed.
+- `lexocad-machine-control-landxml` (untested draft): writes and checks the four machine-control LandXML 1.2 files for a road modeled in Lexocad. Its full draft, `SKILL-full-draft-2026-10-25.md`, names scripts that are not in this repository.
+
 ## Origin point of the files (skill origin-point-ifc)
 
 The skill `origin-point-ifc` says how to read a file's origin point from its IfcMapConversion, site and reference elevations. For the IFC files of this repository, treat the origin point as sea level: in each file, z = 0 is elevation zero. Where a file carries an IfcMapConversion, as r2 and the IFC file of the RW3 wall forms do, its orthogonal height is 0; its IfcProjectedCRS is named 'WKT', gives no vertical datum, and in r2 points to a well-known text with an unknown datum (checked on 2 December 2026). So the answer to "Where is the file's origin in relation to sea level?" is "At sea level."
