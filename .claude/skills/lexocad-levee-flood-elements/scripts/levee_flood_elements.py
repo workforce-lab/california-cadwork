@@ -10,7 +10,7 @@ Config (all coordinates in the model's frame, metres; the same frame as the segm
 {
   "site": "name of an existing site, or omit to use the document's active site",
   "levees": [                                   # optional, one entry per levee line
-    {"segments": "levee_bayfront.json",         # levee-crests-from-dem output (p0, p1, top, land)
+    {"segments": "levee_segments.json",         # levee-crests-from-dem output (p0, p1, top, land)
      "building": "<levee name>", "storey": "<reach of the levee>",
      "name": "Levee", "ifc": "IfcWall", "thickness": 0.3, "below_land": 0.3, "color": [165, 160, 150]}
   ],
