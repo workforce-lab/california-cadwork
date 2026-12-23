@@ -1,13 +1,22 @@
 ---
 name: technical-report
-description: "How to develop a technical report on a piece of construction work, such as the plan, schedule and cost of a structure from its model: what the report is, the parts it has after the standard ANSI/NISO Z39.18, what goes in each part, what the work is calculated from, and what stays out. Use this skill whenever the user asks for a technical report, a report of the work, a case study write-up, a report on an element, a wall or a phase, or a report to go in a paper's appendix, and before writing or revising any such report. Use it even when the user says only report, write-up or document the work."
+description: "How to develop a technical report, on a piece of construction work or on a research question, and how it differs from a publication, which is a technical report plus validation. Use this skill whenever the user asks for a technical report, a report of the work, a case study write-up, a report on an element, a wall or a phase, or a report to go in a paper's appendix, and before writing, revising or discussing any such report. Use it even when the user says only report, write-up or document the work. It gives the parts of the report after the standard ANSI/NISO Z39.18, what goes in each part, what the work is calculated from, and what stays out."
 ---
 
 # Technical report
 
-v0.2, 8 December 2026
+v0.3, 23 December 2026
 
-A technical report presents a piece of work so that a reader can check it and repeat it: the scope, the method, the calculations and the results. The rules here are the author's, given on 8 December 2026, and the structure is that of the standard.
+A technical report presents a piece of work so that a reader can check it and repeat it: the scope, the method, the calculations and the results. The rules here are the author's, given on 8 and 23 December 2026, and the structure is that of the standard.
+
+## A technical report and a publication
+
+A publication is a technical report plus validation. The technical report, the validation analysis and the publication are parts of one product, and the publication is the final one. The skill cife-horseshoe, in the repository workforce-lab/scientist-skills, covers the publication, with its validation of power and generality. No skill covers the validation analysis yet.
+
+- **Report; do not claim findings.** Nothing in a technical report has been validated, so it calls none of its results, records or observations a finding. A publication proposes findings and validates them.
+- **Discuss, and say that the discussion is not validated.** The author's view of what the results mean belongs in the discussion. Put it there in place of leaving it out, because the claims of the later publication start there.
+- **Keep what others published, what this work shows and what the author makes of it apart.** They go in the literature review, the results or observations, and the discussion. A reader can then tell a record from a view.
+- **Name the measurement that would test each view.** It is where the validation analysis starts.
 
 ## Who the report is for
 
@@ -24,10 +33,10 @@ The report has three groups of parts:
 - **Front matter:** cover, title page, abstract, table of contents, lists of figures and tables, and a foreword, preface or acknowledgments where they apply.
 - **Body**, in this order:
   - **Summary.** The problem, the method, the main results and the conclusions, short enough to read alone.
-  - **Introduction.** The subject, the purpose and the scope of the work.
+  - **Introduction.** The subject, the purpose and the scope of the work. A report on a research question adds a literature review.
   - **Methods, assumptions and procedures.** What the work was calculated from and how, so that a reader can repeat it.
-  - **Results and discussion.** What the calculations gave, and what the results mean.
-  - **Conclusions.** What the results show.
+  - **Results and discussion.** What the calculations or the observations gave, and then what they mean, marked as not validated.
+  - **Conclusions.** What the results show, within what was calculated or observed. A claim that needs validation stays in the discussion.
   - **Recommendations,** only when the work leads to an action.
   - **References.**
 - **Back matter:** appendices, such as full tables, scripts and long calculations, then the list of symbols and abbreviations, and a glossary where needed.
@@ -37,7 +46,7 @@ A detail that a reader needs only to check the work goes in an appendix, not in 
 ## What the report is about
 
 - The report is about the work and what it found to be right. It is not about what went wrong while the work was done.
-- Every sentence, number, table and figure serves a part of the report. A fact that serves no part is a stray fact, however true; cut it (skill cife-horseshoe, Writing the paper, in the repository workforce-lab/cife-research-method-skills).
+- Every sentence, number, table and figure serves a part of the report. A fact that serves no part is a stray fact, however true; cut it (skill cife-horseshoe, Writing the paper).
 - The hours each step takes go in the report, because the technician needs them to plan the prep and to reproduce the work.
 - These stay out of the report: session logs, the agent's mistakes and corrections, the order in which files were made, file names that the method does not need, and tool trivia.
 - Write it general. State the method so that it applies to any element of the kind, then give the case as the example.
@@ -70,7 +79,8 @@ These rules hold for every calculation in the report:
 ## Check before handing it over
 
 - The body has the parts of the standard, in order, and recommendations only if the work leads to an action.
-- Every result traces to an input named in the methods.
+- Every result traces to an input named in the methods, and none is called a finding.
+- Each view stands in the discussion, which says that it is not validated.
 - No duration, float, date or amount was copied from a schedule, a float report or a bid; each was calculated.
 - A technician could prep the experiment from the report alone: the inputs, the tools, the steps in order, the hours of each step, and the finished set are all given.
 - The report does not say how the experiment is conducted; that is the protocol's.
