@@ -5,12 +5,12 @@ description: The first two steps each time Lexocad is opened with Claude - conne
 
 # Open Lexocad: connect the MCP, then update
 
-v0.3, 31 December 2026. Tested once, on Windows 10 with Lexocad 31, build 28.0.0.50168. The connection worked. The update was seen as far as the download; see Limits.
+v0.4, 31 December 2026. Tested once, on Windows 10 with Lexocad 31: connected, updated from build 28.0.0.50168 to 28.0.0.50362, and connected again.
 
 Do these two steps each time Lexocad is opened, before other work:
 
 1. **Connect** the MCP connector, so that Claude can reach the open window.
-2. **Update** Lexocad. Do it before a model is open, because the update replaces the program. If Lexocad restarts, connect again.
+2. **Update** Lexocad. Do it before a model is open, because the update ends with a restart. The restart turns the connector off, so connect again after it.
 
 ## Step 1: connect
 
@@ -41,9 +41,12 @@ When pressing the icon by UI Automation, expect the `Invoke` call to time out: i
 3. Choose **Help > Update cadwork...**. The agent can press it by UI Automation; it is not in the list that `list_dialogs` gives.
 4. Windows asks for administrator permission. The user answers this at the computer, because an agent cannot and should not. Tell the user before step 3, so that someone is there. The program that starts is `ci_start.exe`, signed by Cadwork Informatik CI AG.
 5. If the prompt waits too long, Lexocad shows "Update not possible. Do you want to use the internal update?" In the test, the details said that a file expected from `ci_start.exe` did not exist. The user clicked through the prompts, and Lexocad's own window "Update Lexocad" then opened and showed "Downloading files" with a percentage.
-6. Let the download finish. Do not click Cancel. The agent can see that the window is still open with `list_open_dialogs`, where it is `UpdateDialog`.
-7. Check the result: call `lexocad_info` again, or read the version of `Lexocad.exe` on disk. The update is done only when the build number has changed. A finished prompt or download does not show it. If the number is the same, say so.
-8. If Lexocad restarted, do step 1 again.
+6. Stay with the download. Do not click Cancel. Check every minute or so with `list_open_dialogs`, where the window is `UpdateDialog`, and read each new window that appears. Do not watch only the build number: it does not change until Lexocad restarts, so an agent that watches only the number waits forever while Lexocad waits for an answer.
+7. When the download is finished, Lexocad asks to accept the update and then to restart. Accept, after any open model is saved.
+8. Restart Lexocad: close it, then start it again. Closing alone installs nothing. The update installs at the next start, and in the test that took a few seconds.
+9. At that start, Lexocad stops at its logo with a small window, "Update successful. New Version:". Click **OK**. Until then Lexocad does not finish opening, and the Ai icon cannot be pressed. The connector is off at this point, so the agent has to look at the window with a picture, not with the Lexocad tools.
+10. Do step 1 again. The restart turns the connector off.
+11. Check the result: call `lexocad_info` again. The update is done only when the build number has changed. If the number is the same, say so.
 
 ## When the Lexocad tools are not in the chat
 
@@ -58,6 +61,7 @@ The registration this command is meant to make was in use in the test; the comma
 ## Limits
 
 - The connector listened on 127.0.0.1, so it takes connections from the same computer only. A cloud session cannot reach it.
-- Whether the connector starts by itself the next time Lexocad opens was not tested. Check the port each time.
-- What Lexocad does after the download was not yet seen when this was written: whether it asks for permission again, closes, or restarts. Its updater holds a message asking to close programs that are still running, and `lexocad-python-mcp.exe`, the AI connection, may be one of them.
+- The connector did not start by itself when Lexocad was opened again. Turn it on each time.
+- The user, not the agent, clicked through the first prompts and accepted the update, so their exact wording is not recorded here.
+- The updater holds a message asking to close programs that are still running. It did not appear in the test, although `lexocad-python-mcp.exe` was running.
 - What Lexocad shows when there is no newer build was not seen.
