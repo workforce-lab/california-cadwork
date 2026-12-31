@@ -5,7 +5,7 @@ description: Connects Claude to an open Lexocad window through Lexocad's own MCP
 
 # Connect Lexocad's MCP
 
-v0.1, 31 December 2026. The steps worked once, on Windows 10 with Lexocad 31, build 28.0.0.50168.
+v0.2, 31 December 2026. The steps worked once, on Windows 10 with Lexocad 31, build 28.0.0.50168.
 
 Two things have to be true, and they fail separately:
 
@@ -17,7 +17,7 @@ So Lexocad tools in the chat do not show that the open window is connected. Test
 ## Steps for the user
 
 1. Open Lexocad.
-2. Click **MCP Connector**. Look for it under the Help menu at the top of the window. Windows reports it as a toolbar button, next to the News button, and not as an entry in the Help menu's list.
+2. Click the **Ai** icon near the right end of the top toolbar, below the version number. To its right are the undo and redo arrows, the green **?** help icon and the red News bell. The name of the button is MCP Connector. It is not in the list of the Help menu.
 3. In the window "Lexocad Python MCP Connector", click **Start**. The window closes, and the connector is on.
 
 The same window has a row of AI apps under "Step 1: Select AI" and says to restart the AI app after selecting one. When the Lexocad tools are already in the chat, skip both: Start alone was enough. The Microsoft 365 Copilot sign-in is not needed for Claude.
@@ -27,7 +27,7 @@ The same window has a row of AI apps under "Step 1: Select AI" and says to resta
 If the agent can run commands on the user's computer, do the work instead of asking the user to find the button.
 
 1. Check that Lexocad is open: `Get-Process Lexocad`. If it is not, start `Lexocad.exe` from the `lexocad.x64` folder of the cadwork installation, such as `C:\Program Files\cadwork.dir\EXE_31\lexocad.x64`.
-2. Check the port: `Get-NetTCPConnection -LocalPort 8765 -State Listen`. If the Lexocad process owns it, the connector is on. If nothing listens, press **MCP Connector**, then **Start**. With Windows UI Automation, find the button by its name, "MCP Connector".
+2. Check the port: `Get-NetTCPConnection -LocalPort 8765 -State Listen`. If the Lexocad process owns it, the connector is on. If nothing listens, press the **Ai** icon (MCP Connector), then **Start**. With Windows UI Automation, find the button by its name, "MCP Connector".
 3. Test the connection: call `lexocad_function` with the name `list_open_dialogs`. A list, even an empty one, means the window is connected. The error "Dialogs exist only in the open Lexocad window, not headless" means it is not.
 
 When pressing the button by UI Automation, expect the `Invoke` call to time out: it does not return while the connector window is open. The press has still worked. Look for the new window before pressing again. UI Automation listed no controls in that window, so a picture of the window was used to find Start.
