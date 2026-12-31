@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The jargon shared by the people who model, schedule and estimate construction with cadwork and Lexocad
+     (the skill percipuum, section Repository lists, in PA-DATA-GP/core-skills). member-strength is a term's
+     starting strength for a member of the field, 0 to 3. A new user starts every term at 0. -->
+<percipua repository="california-cadwork" field="Building information modeling with cadwork and Lexocad" updated="2026-12-13">
+  <term name="cadwork" member-strength="3">
+    <meaning>The Swiss software company in Basel that makes Lexocad, the cadwork BIM Viewer and its own modeling programs, which are also named cadwork.</meaning>
+    <source>https://cadwork.com/; .claude/skills/ifc-element-naming/SKILL.md; .claude/skills/ifc-layer-structure-type/SKILL.md</source>
+  </term>
+  <term name="Lexocad" member-strength="3">
+    <meaning>cadwork's 3D modeling program for construction contractors and civil works, which imports IFC files and exports IFC 4.3.</meaning>
+    <source>https://lexocad.com/; .claude/skills/ifc-layer-structure-type/SKILL.md</source>
+  </term>
+  <term name="BIM" member-strength="3">
+    <meaning>Building information modeling, and the model it makes: a digital model of a facility in which each element carries its data, such as its type, quantity and properties.</meaning>
+    <source>Kunz, J., and Fischer, M. (2012). Virtual Design and Construction: Themes, Case Studies and Implementation Suggestions. CIFE Working Paper 097.</source>
+  </term>
+  <term name="IFC" member-strength="3">
+    <meaning>Industry Foundation Classes: the open file format, ISO 16739, for exchanging building information models between programs, in versions such as IFC 2x3, IFC4 and IFC 4.3.</meaning>
+    <source>buildingSMART International, IFC: https://technical.buildingsmart.org/standards/ifc/; .claude/skills/ifc-entry-point/SKILL.md</source>
+  </term>
+  <term name="element" member-strength="2">
+    <meaning>One physical part of a model, such as a wall, a slab or a K-rail section, stored in the IFC file with its IFC class, its Name, its geometry and its properties.</meaning>
+    <source>.claude/skills/ifc-element-naming/SKILL.md</source>
+  </term>
+  <term name="4D model" member-strength="2">
+    <meaning>A 3D model linked to the construction schedule, so that the model shows what is built at each date.</meaning>
+    <source>.claude/skills/ifc-4d-cost/SKILL.md</source>
+  </term>
+  <term name="5D model" member-strength="2">
+    <meaning>A 4D model that also carries the work's costs, so that it shows the money spent by each date, as early and late cost S-curves.</meaning>
+    <source>.claude/skills/ifc-4d-cost/SKILL.md</source>
+  </term>
+  <term name="HeavyBid" member-strength="2">
+    <meaning>HCSS's estimating program for heavy civil construction. Its estimate, read from its CSV exports, gives the applied resources, crews and production rates behind a schedule activity or a model element.</meaning>
+    <source>.claude/skills/heavybid-entry-point/SKILL.md; https://www.hcss.com/</source>
+  </term>
+  <term name="AROW" member-strength="1">
+    <meaning>Action, Resource, Object, Work area: the schema for naming an element. Its Object is the element's IFC class and Name, its Work area is its place in the model's spatial structure, and its Action and Resource come from the schedule and the estimate.</meaning>
+    <source>Mourgues, C., Fischer, M., and Kunz, J. (2008). Method to Produce Field Instructions from Product &amp; Process Models for Cast-In-Place Concrete Operations. CIFE Working Paper 110; .claude/skills/ifc-element-naming/SKILL.md</source>
+  </term>
+  <term name="BIMster" member-strength="1">
+    <meaning>The person who builds and reviews a building information model with the agent, and who knows what the model's elements are.</meaning>
+    <source>.claude/skills/working-with-a-bimster/SKILL.md</source>
+  </term>
+  <term name="storey" member-strength="2">
+    <meaning>A level of an IFC model's spatial structure, under the site and the building, that holds elements. In this repository's models a storey names a part of a place, such as a lane, a wall face or a concrete placement.</meaning>
+    <source>.claude/skills/ifc-element-naming/SKILL.md</source>
+  </term>
+  <term name="SuperBloc" member-strength="2">
+    <meaning>The single element that Lexocad makes when it imports an IFC file into a new document; it holds the whole file but none of the file's own elements.</meaning>
+    <source>.claude/skills/ifc-layer-structure-type/SKILL.md</source>
+  </term>
+  <term name="Civil 3D" member-strength="3">
+    <meaning>Autodesk's civil engineering design program, whose road corridor models can be exported to IFC.</meaning>
+    <source>https://www.autodesk.com/products/civil-3d/; .claude/skills/ifc-element-from-triangles/SKILL.md</source>
+  </term>
+  <term name="station and offset" member-strength="3">
+    <meaning>The place of a point along a road: its station is its distance along the alignment, the road's reference line, and its offset is its distance to the left or right of that line.</meaning>
+    <source>.claude/skills/origin-point-ifc/SKILL.md</source>
+  </term>
+  <term name="placement" member-strength="2">
+    <meaning>In concrete work, one continuous placing of fresh concrete into its forms, such as one section of a wall's stem. In an IFC file, the position of an element or a site.</meaning>
+    <source>.claude/skills/caltrans-wall-spec/SKILL.md; .claude/skills/origin-point-ifc/SKILL.md</source>
+  </term>
+  <term name="work unit" member-strength="1">
+    <meaning>The piece of an element built in one work day, such as one placement of a wall, sized from the production of the limiting crew or resource; in the IFC file, a task nested under its schedule activity.</meaning>
+    <source>.claude/skills/ifc-4d-cost/SKILL.md</source>
+  </term>
+  <term name="Caltrans" member-strength="3">
+    <meaning>The California Department of Transportation, which builds and runs the state's highways and publishes the standard plans, specifications and manuals for work on them.</meaning>
+    <source>https://dot.ca.gov/; .claude/skills/k-rail/SKILL.md</source>
+  </term>
+  <term name="K-rail" member-strength="3">
+    <meaning>Caltrans Temporary Railing (Type K): a temporary barrier of precast concrete sections of the New Jersey safety shape, joined end to end by a pin through steel loops.</meaning>
+    <source>Caltrans, Standard Plans, 2024 edition; .claude/skills/k-rail/SKILL.md</source>
+  </term>
+  <term name="MASH" member-strength="2">
+    <meaning>AASHTO's Manual for Assessing Safety Hardware: the crash-test standard under which barriers, crash cushions and end treatments are tested and approved.</meaning>
+    <source>AASHTO, Manual for Assessing Safety Hardware, second edition, 2016; .claude/skills/k-rail/SKILL.md</source>
+  </term>
+  <term name="crash cushion" member-strength="2">
+    <meaning>A device at the exposed end of a barrier that absorbs the energy of a vehicle that hits it, such as an array of sand-filled modules.</meaning>
+    <source>Caltrans, Standard Plans, 2024 edition, sheet T2; .claude/skills/k-rail/SKILL.md</source>
+  </term>
+  <term name="falsework" member-strength="2">
+    <meaning>In Caltrans's definition, the temporary structures that support a permanent structure while it is built. Wall forms, which hold fresh concrete, are formwork, though users sometimes call them falsework.</meaning>
+    <source>Caltrans, Falsework Manual, section 1-1.01; .claude/skills/caltrans-wall-spec/SKILL.md</source>
+  </term>
+  <term name="haul road" member-strength="3">
+    <meaning>A temporary road that the contractor builds by cut, fill or both so that trucks and machines can reach the work, and removes when the work is done.</meaning>
+    <source>.claude/skills/haul-road/SKILL.md</source>
+  </term>
+  <term name="P6" member-strength="3">
+    <meaning>Oracle Primavera P6, the scheduling program whose XML export, P6 XML, the schedule skills read.</meaning>
+    <source>.claude/skills/p6-entry-point/SKILL.md</source>
+  </term>
+  <term name="TFES report" member-strength="2">
+    <meaning>The Primavera P6 report SR-08, Goodson Schedule Report, which lists every activity sorted by total float (TF), then by early start (ES), with its original duration and its early and late dates.</meaning>
+    <source>.claude/skills/goodson-tfes/SKILL.md</source>
+  </term>
+  <term name="CPM" member-strength="3">
+    <meaning>The critical path method: scheduling a project as a network of activities linked by logic, from which each activity's early and late dates and float are computed.</meaning>
+    <source>.claude/skills/cpm-float-blocks/SKILL.md</source>
+  </term>
+  <term name="critical path" member-strength="3">
+    <meaning>The longest chain of linked activities through the schedule, whose activities have zero total float, so a delay to any of them delays the finish.</meaning>
+    <source>.claude/skills/cpm-float-blocks/SKILL.md</source>
+  </term>
+  <term name="early and late dates" member-strength="3">
+    <meaning>For each activity, the earliest dates it can start and finish given its logic, from the forward pass, and the latest dates it can start and finish without moving the project's finish, from the backward pass.</meaning>
+    <source>.claude/skills/cpm-float-blocks/SKILL.md</source>
+  </term>
+  <term name="total float" member-strength="3">
+    <meaning>The number of working days, on an activity's own calendar, that the activity can slip before it moves the project's finish, or the must-finish date when there is one.</meaning>
+    <source>.claude/skills/cpm-float-blocks/SKILL.md</source>
+  </term>
+  <term name="free float" member-strength="3">
+    <meaning>The number of working days that an activity can slip before it moves the early date of any activity that follows it.</meaning>
+    <source>.claude/skills/cpm-float-blocks/SKILL.md</source>
+  </term>
+  <term name="negative float" member-strength="3">
+    <meaning>Total float below zero: the schedule misses a constraint date or the must-finish date by that many working days.</meaning>
+    <source>.claude/skills/goodson-tfes/SKILL.md; .claude/skills/constraints-to-baseline/SKILL.md</source>
+  </term>
+  <term name="float block" member-strength="2">
+    <meaning>All the activities that share one total float value, named by it: block 5 is every activity with 5 days of total float, and block 0 is the critical work.</meaning>
+    <source>.claude/skills/cpm-float-blocks/SKILL.md</source>
+  </term>
+  <term name="fragment" member-strength="1">
+    <meaning>A set of activities tied to one another by logic, a piece of the schedule's network. Within a float block, a fragment is a group of the block's activities linked among themselves, so a block can hold one fragment or several.</meaning>
+    <source>.claude/skills/cpm-float-blocks/SKILL.md</source>
+  </term>
+  <term name="fragnet" member-strength="2">
+    <meaning>The term of delay analysis for a fragment: a set of activities tied to one another by logic, a piece of a schedule's network.</meaning>
+    <source>.claude/skills/cpm-float-blocks/SKILL.md</source>
+  </term>
+  <term name="plan level" member-strength="1">
+    <meaning>One of the three levels in which a construction plan is built: level 1, Bluesky; level 2, Constraints, with the constraints on how the project is built added but not solved; and level 3, Baseline.</meaning>
+    <source>.claude/skills/plan-levels/SKILL.md</source>
+  </term>
+  <term name="Bluesky" member-strength="1">
+    <meaning>The level 1 plan: the project's activities as if nothing constrained how the project is built.</meaning>
+    <source>.claude/skills/plan-levels/SKILL.md</source>
+  </term>
+  <term name="Baseline" member-strength="2">
+    <meaning>The level 3 plan: the plan that solves the constraints on how the project is built to meet the owner's objectives, and that goes with the bid.</meaning>
+    <source>.claude/skills/plan-levels/SKILL.md</source>
+  </term>
+  <term name="constraint milestone" member-strength="1">
+    <meaning>A milestone in a level 2 schedule that stands for one constraint, such as the end of a bird nesting season or a traffic window, and carries it as a date constraint tied into the logic.</meaning>
+    <source>.claude/skills/constraints-to-baseline/SKILL.md</source>
+  </term>
+</percipua>
