@@ -18,6 +18,8 @@ The skill `ifc-4d-cost` in `.claude/skills/` puts the activities and costs of a 
 
 Skills for Claude and ChatGPT are in `.claude/skills/`. Claude Code finds them there, and `AGENTS.md` points ChatGPT's Codex to them. As `AGENTS.md` says, an agent loads the skill `working-with-a-user` first: it holds the rules for working with the user and loads the skills that keep the agent's work coherent with the user. Those skills, california-grammar, ooda-loop, long-chats, making-it-explicit and prompt-writing, come from the repository PA-DATA-GP/core-skills.
 
+The skill `lexocad-connect-mcp` in `.claude/skills/` connects Claude to an open Lexocad window: open Lexocad, click MCP Connector, then click Start.
+
 Two Lexocad skills in `.claude/skills/` are untested drafts:
 
 - `lexocad-bridge-falsework` (untested draft): models the timber falsework under a bridge in a Lexocad road model, from a layout an engineer designed.
