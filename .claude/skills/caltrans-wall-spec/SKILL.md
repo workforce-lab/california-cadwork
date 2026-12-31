@@ -5,7 +5,7 @@ description: "Design, rebuild and check job-built wall forms (falsework) for a C
 
 # Caltrans wall spec
 
-v1.3, 8 December 2026
+v1.4, 31 December 2026
 
 Call a placing of concrete a placement. Section 51-1.03D of the 2026 Caltrans Standard Specifications is titled "Placing Concrete" and says "Place and consolidate concrete". Write placement in prose and in code: the project keys are `H_placement_max`, `wind_placement` and `placement_storey`. A project file written before v1.3 with `H_placement_max` or `wind_placement` must have those keys renamed.
 
@@ -117,7 +117,7 @@ Name each form element by its Object, with "Wall form" before it, as rule 7 of s
 
 ### Kickers within 12 ft of a lane
 
-Caltrans's Standard Specifications require K-rail wherever falsework stands within 12 ft of the edge of a traffic lane; the skill k-rail gives the source and the K-rail itself. Take the kicker parts whose box comes within 12 ft (3.658 m) of the lane's edge, or onto the lane, by the 8 world corners of each part's box, and put them in the zone. Find the lane by its Name in the model, and name the zone for the lane in words, not by a code. The selection is part by part, so a kicker's foot can be in the zone while some of its lacing is not.
+Under Caltrans's Standard Specifications, falsework less than 12 ft from the edge of a traffic lane gets a temporary barrier if the Engineer, Caltrans's resident engineer for the contract, orders it. The skill k-rail gives the source, the barrier that the project may use, and the clear area width that the barrier keeps to falsework. Take the kicker parts whose box comes within 12 ft (3.658 m) of the lane's edge, or onto the lane, by the 8 world corners of each part's box, and put them in the zone. Find the lane by its Name in the model, and name the zone for the lane in words, not by a code. The selection is part by part, so a kicker's foot can be in the zone while some of its lacing is not.
 
 ### Steps
 

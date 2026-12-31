@@ -36,7 +36,7 @@ TYPICAL = dict(
     cut_slope=1.0,      # horizontal per vertical
     fill_slope=1.5,     # horizontal per vertical
     clear_feet=1.2,     # m from the wall-side edge to any front kicker foot
-    clear_krail=0.6,    # m from the K-rail's wall-side base edge
+    clear_krail=2.44,   # m (8 ft) from the K-rail's wall-side base edge: the largest clear area width of K-rail; skill k-rail gives the smaller ones
     cut_clip=0.5,       # m beyond the wall-side edge where the cut slope is clipped
     grade_max=0.07,
 )
