@@ -24,7 +24,7 @@ Every action ends by printing the build, whether the connector is on, and each o
 
 Run `connect`. It opens Lexocad if it is closed, presses the **Ai** icon, then **Start**, and checks that the connector is on.
 
-**By hand:** click the **Ai** icon near the right end of the top toolbar, just left of the undo arrow. Its name is MCP Connector, and it is not in the Help menu. In the window that opens, click **Start**. The window closes, and the icon turns from gray to color, which shows that the connector is on. While it is on, the window has **Stop** in place of **Start**. A chat that already has the Lexocad tools can go on at once, and needs nothing under "Step 1: Select AI".
+**By hand:** open Lexocad from the Windows Start menu. Click the **Ai** icon near the right end of the top toolbar, just left of the undo arrow. Its name is MCP Connector, and it is not in the Help menu. In the window that opens, click **Start**. The window closes, and the icon turns from gray to color, which shows that the connector is on. While it is on, the window has **Stop** in place of **Start**. A chat that already has the Lexocad tools can go on at once, and needs nothing under "Step 1: Select AI".
 
 Then call the tool `lexocad_function` with the name `lexocad_info`:
 
@@ -47,7 +47,7 @@ Then call the tool `lexocad_function` with the name `lexocad_info`:
 4. Run `restart`. The update is installed only when Lexocad starts again. Until then the build stays the old one, although the download is finished. At that start Lexocad stops at its logo with the window "Update successful. New Version:". Press **OK**, then run `connect`.
 5. Call `lexocad_info` again. The update is done when `version` has changed. If it has not changed, say so, and run `status` to see whether a window still waits.
 
-**By hand:** save any open model first, with **File > Save As**. Choose **Help > Update cadwork...**. Answer Windows' permission prompt with Yes when it names Cadwork Informatik CI AG, and the other windows as in the table. Close Lexocad, open it again, and click **OK** in the window "Update successful", which holds Lexocad at its logo until then. Compare the version at the top right of the window with the one before. If it has not changed, look in the taskbar for a window that still waits for an answer. Then do step 1 again.
+**By hand:** save any open model first, with **File > Save As**. Choose **Help > Update cadwork...**. Answer Windows' permission prompt with Yes when it names Cadwork Informatik CI AG, and the other windows as in the table. Close Lexocad and open it again, unless it has restarted by itself. Click **OK** in the window "Update successful", which holds Lexocad at its logo until then. Compare the version at the top right of the window with the one before. If it has not changed, look in the taskbar for a window that still waits for an answer. Then do step 1 again.
 
 ## Unsaved work
 
