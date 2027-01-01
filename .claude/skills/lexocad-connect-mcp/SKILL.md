@@ -28,7 +28,7 @@ Run `connect`. It opens Lexocad if it is closed, presses the **Ai** icon, then *
 
 Then call the tool `lexocad_function` with the name `lexocad_info`:
 
-- `exePath` ends in `Lexocad.exe` when the tools work in the open window. When it ends in `python.exe`, the connector is off, and they work in a hidden, "headless" Lexocad. The tools answer in both cases, so an answer alone does not show a connection.
+- `exePath` ends in `Lexocad.exe` when the tools work in the open window. When it ends in `python.exe`, the connector is off, and they work in a hidden, "headless" Lexocad, which does not hold the user's open model. The message "Dialogs exist only in the open Lexocad window, not headless" also means that the connector is off. The tools answer in both cases, so an answer alone does not show a connection.
 - `version` is the build, such as 28.0.0.50362. Lexocad shows the same build at the top right of its window, as "Version 31 (0362)". Keep it, to compare after the update.
 
 ## Step 2: update
@@ -47,7 +47,7 @@ Then call the tool `lexocad_function` with the name `lexocad_info`:
 4. Run `restart`. The update is installed only when Lexocad starts again. Until then the build stays the old one, although the download is finished. At that start Lexocad stops at its logo with the window "Update successful. New Version:". Press **OK**, then run `connect`.
 5. Call `lexocad_info` again. The update is done when `version` has changed. If it has not changed, say so, and run `status` to see whether a window still waits.
 
-**By hand:** save any open model first, with **File > Save As**. Choose **Help > Update cadwork...**. Answer Windows' permission prompt with Yes when it names Cadwork Informatik CI AG, and the other windows as in the table. Close Lexocad, open it again, and click **OK** in the window "Update successful", which holds Lexocad at its logo until then. Compare the version at the top right of the window with the one before, then do step 1 again.
+**By hand:** save any open model first, with **File > Save As**. Choose **Help > Update cadwork...**. Answer Windows' permission prompt with Yes when it names Cadwork Informatik CI AG, and the other windows as in the table. Close Lexocad, open it again, and click **OK** in the window "Update successful", which holds Lexocad at its logo until then. Compare the version at the top right of the window with the one before. If it has not changed, look in the taskbar for a window that still waits for an answer. Then do step 1 again.
 
 ## Unsaved work
 
