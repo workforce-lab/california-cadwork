@@ -5,7 +5,7 @@ description: "Lay out, model and cost a temporary haul road for construction acc
 
 # Haul road
 
-v1.1, 2 December 2026
+v1.2, 31 December 2026
 
 A haul road is a temporary road that the contractor builds so that trucks and machines can reach the work: concrete mixer trucks, dump trucks, material handlers, flatbed trucks with panels, possibly a semi. It is formed by cut, by fill or by both, and taken out when the work is done. This skill gives the method to lay it out, model it and estimate its crew and cost, and the facts on surfacing, compaction and equipment with their sources. A number with no source is marked as a choice of the agent or as recalled.
 
@@ -32,7 +32,7 @@ The steps below are for a road beside a wall, the case the scripts serve. For a 
 2. **Width.** Set by input 4; 4.3 m is the agent's typical choice for one-way truck traffic. Keep it the same to the end.
 3. **Length.** Run the road from the work to the lane where the trucks enter. Past the wall's end, carry the guide edge straight on along the last segment of the wall face.
 4. **The end at the lane.** End the road at the lane's edge. Do not run it under the lane or across it. Where the road reaches the lane, its top is the lane's surface, so that it merges into the lane. `haul_road.py` does this by cutting the pavement, the cut and the fill with a tall prism over the lane's footprint and a 40 m band on the lane side of the lane's edge.
-5. **Room to the K-rail.** Measure the room from the road's wall-side edge to the K-rail clearance line, 0.6 m from the K-rail's wall-side base edge (the 0.6 m is the agent's choice). `room_to_krail.py` prints it at stations along the wall. Where the room is less than the road's width, the K-rail stands across the road; opening the K-rail there is a decision for the user and the traffic plan, not for the layout.
+5. **Room to the K-rail.** Measure the room from the road's wall-side edge to the K-rail clearance line. The line stands off the K-rail's wall-side base edge by the clear area width that skill k-rail gives for the way the K-rail is held and for the drop, the slope or the object behind it. The script's 2.44 m (8 ft) is the largest width of the K-rail row of that table, so it holds when these are not known; set `clear_krail` in the project file when they are. No machine or material stays inside the line when no one is working. `room_to_krail.py` prints the room at stations along the wall. Where the room is less than the road's width, the K-rail stands across the road; opening the K-rail there is a decision for the user and the traffic plan, not for the layout.
 
 ## Profile and cross-section
 
@@ -45,7 +45,7 @@ The steps below are for a road beside a wall, the case the scripts serve. For a 
 | Cross fall | 2 percent toward the K-rail | recalled |
 | Surfacing thickness | 0.30 m | the agent's choice |
 | Cut slope | 1:1, clipped 0.5 m beyond the wall-side edge | recalled; clip is the agent's choice |
-| Fill slope | 1.5:1, clipped 0.6 m short of the K-rail | recalled; clip is the agent's choice |
+| Fill slope | 1.5:1, clipped at the K-rail clearance line of step 5 | recalled; the clearance is from skill k-rail |
 | Ground with no modelled surface | flat at `datum_z` of the project file | an assumption of the project |
 
 Width, surfacing, cross fall, slopes, clearances, cut clip and grade are `TYPICAL` in `scripts/haul_project.py`, and `design` of a project file overrides them. Some values are fixed in the scripts and a project file cannot change them: the 2.44 m bin of the feet, the 40 m band of the lane cutter, and the 0.2 m below ground. Say so when a road needs another value.
