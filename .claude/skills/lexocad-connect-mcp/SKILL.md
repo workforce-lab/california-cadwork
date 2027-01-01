@@ -5,7 +5,7 @@ description: Opens Lexocad for work with Claude by turning on its MCP connector 
 
 # Open Lexocad: connect the MCP, then update
 
-v0.5, 31 December 2026
+v0.6, 31 December 2026
 
 Do these two steps each time Lexocad is opened, before other work:
 
@@ -33,21 +33,23 @@ Then call the tool `lexocad_function` with the name `lexocad_info`:
 
 ## Step 2: update
 
-1. Tell the user what is coming. Windows asks for administrator permission for `ci_start.exe`, from Cadwork Informatik CI AG, and only the user can answer that, at the computer. After the download Lexocad is closed and opened again.
+1. Tell the user what is coming, because the update cannot finish without them. Windows asks for administrator permission, once or twice, for programs from Cadwork Informatik CI AG, and only the user can answer that, at the computer. After the download Lexocad is closed and opened again.
 2. Run `update`. It presses **Help > Update cadwork...**.
-3. Answer each window with `press -Window "TITLE" -Button "NAME"`. Between windows run `wait`, which returns when a window changes, or after 50 seconds. Go on until no window is left.
+3. Answer each window with `press -Window "TITLE" -Button "NAME"`. Between windows run `wait`. It returns at once when a window asks something, and otherwise when something changes, or after 50 seconds. Go on until no window and no permission prompt is left. They come in this order:
 
    | Window | Answer |
    |---|---|
-   | Windows' permission prompt | Leave it to the user and go on. The next window comes within seconds, while the prompt still waits. |
-   | "Update not possible. Do you want to use the internal update?" | **Yes**. Lexocad then downloads the update itself. |
+   | Windows' permission prompt for `ci_start.exe` | Leave it to the user and go on. Lexocad waits 30 seconds for it. |
+   | "Update not possible. Do you want to use the internal update?" | **Yes**. It comes when the permission was not given in the 30 seconds. Lexocad then updates itself. |
+   | "Update Lexocad", with "Do you want to make an update ?" | **Yes**. |
+   | A second permission prompt, right after that | The update stops here until the user clicks Yes at the computer. Tell them so, and run `wait`. The connector goes on working in the meantime. |
    | "Update Lexocad", with "Downloading files" | Run `wait` again. Do not press Cancel. |
-   | A question to accept the update, or to restart | Accept it. |
+   | A question to restart | Accept it. |
 
 4. Run `restart`. The update is installed only when Lexocad starts again. Until then the build stays the old one, although the download is finished. At that start Lexocad stops at its logo with the window "Update successful. New Version:". Press **OK**, then run `connect`.
 5. Call `lexocad_info` again. The update is done when `version` has changed. If it has not changed, say so, and run `status` to see whether a window still waits.
 
-**By hand:** save any open model first, with **File > Save As**. Choose **Help > Update cadwork...**. Answer Windows' permission prompt with Yes when it names Cadwork Informatik CI AG, and the other windows as in the table. Close Lexocad and open it again, unless it has restarted by itself. Click **OK** in the window "Update successful", which holds Lexocad at its logo until then. Compare the version at the top right of the window with the one before. If it has not changed, look in the taskbar for a window that still waits for an answer. Then do step 1 again.
+**By hand:** save any open model first, with **File > Save As**. Choose **Help > Update cadwork...**. Answer each of Windows' permission prompts with Yes when it names Cadwork Informatik CI AG, and the other windows as in the table. Close Lexocad and open it again, unless it has restarted by itself. Click **OK** in the window "Update successful", which holds Lexocad at its logo until then. Compare the version at the top right of the window with the one before. If it has not changed, look in the taskbar for a window that still waits for an answer. Then do step 1 again.
 
 ## Unsaved work
 
@@ -66,5 +68,5 @@ For another app, click its icon in the connector window, under "Step 1: Select A
 ## Limits
 
 - The connector listens on 127.0.0.1, so a cloud session cannot reach it.
-- Tested on Windows 10 with Lexocad 31 in English. The update ran once, before this script existed, and the user answered some of its windows. The script's own `update` ran to the end only against a stand-in program with the same windows, not against cadwork's updater.
-- Not seen: what comes when the permission is given in time, the exact words of the questions to accept and to restart, and what Lexocad shows when there is no newer build. Read the window and answer from its text.
+- Tested on Windows 10 with Lexocad 31 in English. The update ran to the end once, before this script existed, and the user answered some of its windows. The script's own `update` has run against cadwork's updater up to the second permission prompt, and to the end only against a stand-in program with the same windows.
+- Not seen: what comes when the first permission is given within the 30 seconds, the exact words of the question to restart, and what Lexocad shows when there is no newer build. Read the window and answer from its text.

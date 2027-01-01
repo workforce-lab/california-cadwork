@@ -5,8 +5,9 @@ Works Lexocad's windows from outside, so it also works while the MCP connector i
   connect   opens Lexocad if it is closed, presses the Ai icon and Start, and checks the port
   update    presses Help > Update cadwork... and shows what opens
   press     presses a button by its name:  press -Window "Update not possible" -Button Yes
-  wait      returns when a window or its buttons change, a permission prompt comes or goes,
-            the build changes or Lexocad ends, and after -Seconds at the latest
+  wait      returns at once when a window asks something. Otherwise it returns when a window or its
+            buttons change, a permission prompt comes or goes, the build changes or Lexocad ends,
+            and after -Seconds at the latest
   restart   asks Lexocad to close, opens it again and connects
 
 Lexocad closes without a question even when it holds unsaved work that Claude made in it. So
@@ -81,7 +82,7 @@ function Get-Build {
   $path = (Get-App).Path; if (-not $path) { $path = Find-Exe }
   if ($path) { (Get-Item $path -ErrorAction SilentlyContinue).VersionInfo.ProductVersion }
 }
-function Test-Prompt { [bool](Get-Process consent -ErrorAction SilentlyContinue) }
+function Get-PromptCount { @(Get-Process consent -ErrorAction SilentlyContinue).Count }
 function Test-Connector {
   $app = Get-App
   $app -and [bool](Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Where-Object OwningProcess -eq $app.Id)
@@ -133,7 +134,8 @@ function Show-Status {
   $app = Get-App
   if ($app) { "Lexocad: running, process $($app.Id), build $(Get-Build)" } else { "Lexocad: not running, build on disk $(Get-Build)" }
   "Connector: $(if (Test-Connector) { "on, port $Port" } else { 'off' })"
-  "Windows permission prompt: $(if (Test-Prompt) { 'WAITING. Only the user can answer it, at the computer' } else { 'none' })"
+  $prompts = Get-PromptCount
+  "Windows permission prompts: $(if ($prompts) { "$prompts WAITING. Only the user can answer, at the computer" } else { 'none' })"
   [void](New-Item -ItemType Directory -Force $Pictures); $i = 0
   foreach ($w in Get-Windows) {
     $line = "Window: `"$($w.Title)`"$(if ($w.Main) { ', the main window' } elseif ($w.App -ne 'Lexocad') { " of $($w.App)" })"
@@ -192,7 +194,8 @@ switch ($Do) {
     Stop-IfUnsaved
     if (-not (Press 'Help' '' 5)) { Stop-With 'Found no Help menu.' 1 }
     if (-not (Press 'Update cadwork...' '' 5)) { Stop-With 'Found no "Update cadwork..." in the Help menu.' 1 }
-    $asked = Wait-For 30 { Get-Question }
+    # Lexocad gives the user 30 seconds for Windows' permission, and asks about its internal update after that.
+    $asked = Wait-For 45 { Get-Question }
     Stop-With 'Pressed Help > Update cadwork...' $(if ($asked) { 2 } else { 0 })
   }
   'press' {
@@ -202,7 +205,9 @@ switch ($Do) {
     Stop-With "Found no `"$Button`"$where." 1
   }
   'wait' {
-    $mark = { (@(Get-Windows | ForEach-Object { "$($_.Handle) $($_.Title) $(if (-not $_.Main) { @(Get-Parts $_ 'Button') -join ',' })" }) + "$(Test-Prompt) $(Get-Build) $([bool](Get-App))") -join '|' }
+    # A question that came between two commands is there already. A download shows only Cancel, so it does not count.
+    if (Get-Question | Where-Object { @(Get-Parts $_ 'Button') -notmatch '^&?Cancel$' }) { Stop-With 'A window waits for an answer.' 2 }
+    $mark = { (@(Get-Windows | ForEach-Object { "$($_.Handle) $($_.Title) $(if (-not $_.Main) { @(Get-Parts $_ 'Button') -join ',' })" }) + "$(Get-PromptCount) $(Get-Build) $([bool](Get-App))") -join '|' }
     $first = & $mark
     # Look twice, because a window that is busy for a moment shows no buttons.
     $changed = Wait-For $Seconds { if ((& $mark) -ne $first) { Start-Sleep -Milliseconds 800; (& $mark) -ne $first } }
