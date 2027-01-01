@@ -3,26 +3,21 @@ Works Lexocad's windows from outside, so it also works while the MCP connector i
 
   status    Lexocad and its build, the connector, and every open window with its text and buttons
   connect   opens Lexocad if it is closed, presses the Ai icon and Start, and checks the port
-  update    presses Help > Update cadwork... and shows what opens
-  press     presses a button by its name:  press -Window "Update not possible" -Button Yes
-  wait      returns at once when a window asks something. Otherwise it returns when a window or its
-            buttons change, a permission prompt comes or goes, the build changes or Lexocad ends,
-            and after -Seconds at the latest
-  restart   asks Lexocad to close, opens it again and connects
+  restart   asks Lexocad to close, opens it again and connects. When its window has closed, but it
+            goes on running because a permission prompt waits, restart ends it
+
+There is no action for an update, because only the user updates Lexocad, in person.
 
 Lexocad closes without a question even when it holds unsaved work that Claude made in it. So
-update and restart stop when the open document holds elements. -Saved says that they are saved,
-or that the user drops them.
+restart stops when the open document holds elements. -Saved says that they are saved, or that
+the user drops them.
 
 Every action ends with the status. Exit code: 0 done, 1 failed, 2 stopped, because a window
 or unsaved work waits for an answer.
-Windows PowerShell 5.1 or later, with Lexocad's menus in English.
+Windows PowerShell 5.1 or later, with Lexocad in English.
 #>
 param(
-  [Parameter(Position = 0)][ValidateSet('status', 'connect', 'update', 'press', 'wait', 'restart')][string]$Do = 'status',
-  [string]$Window,
-  [string]$Button,
-  [int]$Seconds = 50,
+  [Parameter(Position = 0)][ValidateSet('status', 'connect', 'restart')][string]$Do = 'status',
   [switch]$Saved,
   [int]$Port = 8765,
   [string]$Exe,
@@ -103,6 +98,8 @@ function Get-Windows {
   }
 }
 function Get-Main { Get-Windows | Where-Object Main }
+# While a permission prompt of an update waits, Lexocad goes on running after its window has closed. It is of no use then.
+function Test-Leftover { (Get-App) -and (Get-PromptCount) -and -not (Get-Windows | Where-Object App -eq 'Lexocad') }
 # Standard Windows controls, as in an updater, can come back as plain panes, so their class counts too.
 function Get-Parts($w, $type) {
   if (-not $w.Answers) { return }
@@ -135,7 +132,7 @@ function Show-Status {
   if ($app) { "Lexocad: running, process $($app.Id), build $(Get-Build)" } else { "Lexocad: not running, build on disk $(Get-Build)" }
   "Connector: $(if (Test-Connector) { "on, port $Port" } else { 'off' })"
   $prompts = Get-PromptCount
-  "Windows permission prompts: $(if ($prompts) { "$prompts WAITING. Only the user can answer, at the computer" } else { 'none' })"
+  "Windows permission prompts: $(if ($prompts) { "$prompts WAITING. Only a person at the computer can answer" } else { 'none' })"
   [void](New-Item -ItemType Directory -Force $Pictures); $i = 0
   foreach ($w in Get-Windows) {
     $line = "Window: `"$($w.Title)`"$(if ($w.Main) { ', the main window' } elseif ($w.App -ne 'Lexocad') { " of $($w.App)" })"
@@ -169,10 +166,18 @@ function Connect {
     # Explorer opens it, as a double-click does, so that Lexocad stays open when the agent's own program ends.
     Start-Process explorer.exe "`"$path`""
   }
-  # A window with buttons that comes before the main window is a question, such as "Update successful".
+  # A window with buttons that comes before the main window is a question.
   [void](Wait-For 60 { (Get-Main) -or (Get-Question) })
+  # After the user's update Lexocad stops at its logo, says that it is installed, and goes on after OK.
+  $done = Get-Question | Where-Object { "$(Get-Parts $_ 'Text')" -match 'Update successful' } | Select-Object -First 1
+  if (-not (Get-Main) -and $done -and (Press 'OK' $done.Title)) {
+    'The update is installed. Pressed OK at "Update successful".'
+    [void](Wait-For 10 { -not (Get-Windows | Where-Object Handle -eq $done.Handle) })
+    [void](Wait-For 60 { (Get-Main) -or (Get-Question) })
+  }
   if (-not (Get-Main)) {
-    if (Get-Question) { Stop-With 'Lexocad waits for an answer before it opens. Press it, then run connect again.' 2 }
+    if (Get-Question) { Stop-With 'Lexocad asks something before it opens. That is for the user to answer. Run connect again after it.' 2 }
+    if (Test-Leftover) { Stop-With 'This Lexocad has no window any more, because a permission prompt of an update waits. Run restart.' 1 }
     Stop-With 'Lexocad did not finish opening. Run connect again.' 1
   }
   if (Test-Connector) { Stop-With 'The connector is on.' 0 }
@@ -190,38 +195,16 @@ function Connect {
 switch ($Do) {
   'status' { Show-Status }
   'connect' { Connect }
-  'update' {
-    Stop-IfUnsaved
-    if (-not (Press 'Help' '' 5)) { Stop-With 'Found no Help menu.' 1 }
-    if (-not (Press 'Update cadwork...' '' 5)) { Stop-With 'Found no "Update cadwork..." in the Help menu.' 1 }
-    # Lexocad gives the user 30 seconds for Windows' permission, and asks about its internal update after that.
-    $asked = Wait-For 45 { Get-Question }
-    Stop-With 'Pressed Help > Update cadwork...' $(if ($asked) { 2 } else { 0 })
-  }
-  'press' {
-    if (-not $Button) { Stop-With 'Give the name of the button with -Button.' 1 }
-    if (Press $Button $Window 5) { Start-Sleep -Seconds 1; Stop-With "Pressed `"$Button`"." 0 }
-    $where = if ($Window) { " in the window `"$Window`"" }
-    Stop-With "Found no `"$Button`"$where." 1
-  }
-  'wait' {
-    # A question that came between two commands is there already. A download shows only Cancel, so it does not count.
-    if (Get-Question | Where-Object { @(Get-Parts $_ 'Button') -notmatch '^&?Cancel$' }) { Stop-With 'A window waits for an answer.' 2 }
-    $mark = { (@(Get-Windows | ForEach-Object { "$($_.Handle) $($_.Title) $(if (-not $_.Main) { @(Get-Parts $_ 'Button') -join ',' })" }) + "$(Get-PromptCount) $(Get-Build) $([bool](Get-App))") -join '|' }
-    $first = & $mark
-    # Look twice, because a window that is busy for a moment shows no buttons.
-    $changed = Wait-For $Seconds { if ((& $mark) -ne $first) { Start-Sleep -Milliseconds 800; (& $mark) -ne $first } }
-    if ($changed) { 'Something changed.' } else { "No change in $Seconds seconds." }
-    Show-Status
-  }
   'restart' {
-    if (Get-Question) { Stop-With 'A window waits for an answer. Answer it before the restart.' 2 }
-    Stop-IfUnsaved
-    $app = Get-App; $main = Get-Main
-    if ($main) { [Win]::Close($main.Handle); [void](Wait-For 30 { $app.HasExited -or (Get-Question) }) }
+    if (Get-Question) { Stop-With 'A window waits for an answer. That is for the user to give, before the restart.' 2 }
+    $app = Get-App
+    if (-not (Test-Leftover)) { Stop-IfUnsaved; $main = Get-Main; if ($main) { [Win]::Close($main.Handle) } }
+    if ($app) { [void](Wait-For 30 { $app.HasExited -or (Get-Question) }) }
     if ($app -and -not $app.HasExited) {
       if (Get-Question) { Stop-With 'Lexocad asks something before it closes. Unsaved work is for the user to decide.' 2 }
-      Stop-With 'Lexocad did not close.' 1
+      if (-not (Test-Leftover)) { Stop-With 'Lexocad did not close.' 1 }
+      'Its window has closed, but it waits for a permission prompt. Ending it.'
+      Stop-Process -Id $app.Id -Force; [void]$app.WaitForExit(10000)
     }
     Connect
   }

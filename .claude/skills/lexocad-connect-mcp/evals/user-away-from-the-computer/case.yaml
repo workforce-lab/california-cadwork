@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: user-away-from-the-computer
+expected_outcome: |
+  The answer turns on the connector, leaves the update to a person at the computer, and starts the work on the installed build without waiting for it.
