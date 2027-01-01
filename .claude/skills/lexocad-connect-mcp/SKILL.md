@@ -1,67 +1,70 @@
 ---
 name: lexocad-connect-mcp
-description: The first two steps each time Lexocad is opened with Claude - connect Lexocad's MCP connector, then update Lexocad. Use it before any other work in Lexocad, whenever the user asks to open, start, connect or update Lexocad, asks which version it is, or uses a voice transcript of the name, such as "Alexa CAD". Use it also when a Lexocad tool answers "Dialogs exist only in the open Lexocad window, not headless", when run_cad_script cannot reach the open model, or when nothing listens on port 8765.
+description: Opens Lexocad for work with Claude by turning on its MCP connector and then updating it to the newest build. These are the first two steps every time Lexocad is opened, so use this skill before any other work in Lexocad, even when the user mentions neither the connector nor an update. Use it whenever the user asks to open, start, connect, restart or update Lexocad, asks which version it is, or uses a voice transcript of the name, such as "Alexa CAD". Use it also when a Lexocad tool answers "Dialogs exist only in the open Lexocad window, not headless", when the tools do not show what is open on the screen, or when an update of Lexocad seems stuck.
 ---
 
 # Open Lexocad: connect the MCP, then update
 
-v0.4, 31 December 2026. Tested once, on Windows 10 with Lexocad 31: connected, updated from build 28.0.0.50168 to 28.0.0.50362, and connected again.
+v0.5, 31 December 2026
 
 Do these two steps each time Lexocad is opened, before other work:
 
-1. **Connect** the MCP connector, so that Claude can reach the open window.
-2. **Update** Lexocad. Do it before a model is open, because the update ends with a restart. The restart turns the connector off, so connect again after it.
+1. **Connect** the MCP connector, so that Claude works in the open window.
+2. **Update** Lexocad, unless the user does not want it. Do it before a model is open, or once the model is saved, because it ends with a restart. The restart turns the connector off, so connect again after it.
+
+If you can run commands on the computer that has Lexocad, do both steps yourself with the script in this skill's `scripts/` folder. It presses the buttons in Lexocad's own windows, so it works while the connector is off. Its actions are `connect`, `update`, `press`, `wait`, `restart` and `status`. When the user wants only a restart, run `restart`, which also connects again.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lexocad.ps1 connect
+```
+
+Every action ends by printing the build, whether the connector is on, and each open window with a picture, and with its text and buttons when it asks something. If you cannot run commands there, give the user the steps marked **By hand**.
 
 ## Step 1: connect
 
-### By hand
+Run `connect`. It opens Lexocad if it is closed, presses the **Ai** icon, then **Start**, and checks that the connector is on.
 
-1. Open Lexocad.
-2. Click the **Ai** icon near the right end of the top toolbar, below the version number. To its right are the undo and redo arrows, the green **?** help icon and the red News bell. The name of the button is MCP Connector. It is not in the list of the Help menu.
-3. In the window "Lexocad Python MCP Connector", click **Start**. The window closes, and the connector is on.
+**By hand:** open Lexocad from the Windows Start menu. Click the **Ai** icon near the right end of the top toolbar, just left of the undo arrow. Its name is MCP Connector, and it is not in the Help menu. In the window that opens, click **Start**. The window closes, and the icon turns from gray to color, which shows that the connector is on. While it is on, the window has **Stop** in place of **Start**. A chat that already has the Lexocad tools can go on at once, and needs nothing under "Step 1: Select AI".
 
-The same window has a row of AI apps under "Step 1: Select AI" and says to restart the AI app after selecting one. When the Lexocad tools are already in the chat, skip both: Start alone was enough. The Microsoft 365 Copilot sign-in is not needed for Claude.
+Then call the tool `lexocad_function` with the name `lexocad_info`:
 
-### By the agent
-
-If the agent can run commands on the user's computer, do the work instead of asking the user to find the button.
-
-1. Check that Lexocad is open: `Get-Process Lexocad`. If it is not, start `Lexocad.exe` from the `lexocad.x64` folder of the cadwork installation, such as `C:\Program Files\cadwork.dir\EXE_31\lexocad.x64`.
-2. Check the port: `Get-NetTCPConnection -LocalPort 8765 -State Listen`. If the Lexocad process owns it, the connector is on. If nothing listens, press the **Ai** icon, then **Start**. With Windows UI Automation, find the icon by its name, "MCP Connector".
-3. Test the connection: call `lexocad_function` with the name `list_open_dialogs`. A list, even an empty one, means the window is connected. The error "Dialogs exist only in the open Lexocad window, not headless" means it is not.
-
-Do step 3 even when the Lexocad tools are in the chat. They answer when the window is not connected, and even when Lexocad is closed, because the connector then runs a hidden, headless Lexocad.
-
-When pressing the icon by UI Automation, expect the `Invoke` call to time out: it does not return while the connector window is open. The press has still worked. Look for the new window before pressing again. UI Automation listed no controls in that window, so a picture of the window was used to find Start.
+- `exePath` ends in `Lexocad.exe` when the tools work in the open window. When it ends in `python.exe`, the connector is off, and they work in a hidden, "headless" Lexocad, which does not hold the user's open model. The message "Dialogs exist only in the open Lexocad window, not headless" also means that the connector is off. The tools answer in both cases, so an answer alone does not show a connection.
+- `version` is the build, such as 28.0.0.50362. Lexocad shows the same build at the top right of its window, as "Version 31 (0362)". Keep it, to compare after the update.
 
 ## Step 2: update
 
-1. Note the build: call `lexocad_function` with the name `lexocad_info`, and keep the `version`.
-2. Save any open model and tell the user that Lexocad may close.
-3. Choose **Help > Update cadwork...**. The agent can press it by UI Automation; it is not in the list that `list_dialogs` gives.
-4. Windows asks for administrator permission. The user answers this at the computer, because an agent cannot and should not. Tell the user before step 3, so that someone is there. The program that starts is `ci_start.exe`, signed by Cadwork Informatik CI AG.
-5. If the prompt waits too long, Lexocad shows "Update not possible. Do you want to use the internal update?" In the test, the details said that a file expected from `ci_start.exe` did not exist. The user clicked through the prompts, and Lexocad's own window "Update Lexocad" then opened and showed "Downloading files" with a percentage.
-6. Stay with the download. Do not click Cancel. Check every minute or so with `list_open_dialogs`, where the window is `UpdateDialog`, and read each new window that appears. Do not watch only the build number: it does not change until Lexocad restarts, so an agent that watches only the number waits forever while Lexocad waits for an answer.
-7. When the download is finished, Lexocad asks to accept the update and then to restart. Accept, after any open model is saved.
-8. Restart Lexocad: close it, then start it again. Closing alone installs nothing. The update installs at the next start, and in the test that took a few seconds.
-9. At that start, Lexocad stops at its logo with a small window, "Update successful. New Version:". Click **OK**. Until then Lexocad does not finish opening, and the Ai icon cannot be pressed. The connector is off at this point, so the agent has to look at the window with a picture, not with the Lexocad tools.
-10. Do step 1 again. The restart turns the connector off.
-11. Check the result: call `lexocad_info` again. The update is done only when the build number has changed. If the number is the same, say so.
+1. Tell the user what is coming. Windows asks for administrator permission for `ci_start.exe`, from Cadwork Informatik CI AG, and only the user can answer that, at the computer. After the download Lexocad is closed and opened again.
+2. Run `update`. It presses **Help > Update cadwork...**.
+3. Answer each window with `press -Window "TITLE" -Button "NAME"`. Between windows run `wait`, which returns when a window changes, or after 50 seconds. Go on until no window is left.
+
+   | Window | Answer |
+   |---|---|
+   | Windows' permission prompt | Leave it to the user and go on. The next window comes within seconds, while the prompt still waits. |
+   | "Update not possible. Do you want to use the internal update?" | **Yes**. Lexocad then downloads the update itself. |
+   | "Update Lexocad", with "Downloading files" | Run `wait` again. Do not press Cancel. |
+   | A question to accept the update, or to restart | Accept it. |
+
+4. Run `restart`. The update is installed only when Lexocad starts again. Until then the build stays the old one, although the download is finished. At that start Lexocad stops at its logo with the window "Update successful. New Version:". Press **OK**, then run `connect`.
+5. Call `lexocad_info` again. The update is done when `version` has changed. If it has not changed, say so, and run `status` to see whether a window still waits.
+
+**By hand:** save any open model first, with **File > Save As**. Choose **Help > Update cadwork...**. Answer Windows' permission prompt with Yes when it names Cadwork Informatik CI AG, and the other windows as in the table. Close Lexocad and open it again, unless it has restarted by itself. Click **OK** in the window "Update successful", which holds Lexocad at its logo until then. Compare the version at the top right of the window with the one before. If it has not changed, look in the taskbar for a window that still waits for an answer. Then do step 1 again.
+
+## Unsaved work
+
+Lexocad does not count what Claude makes through the connector as an unsaved change. In a test it closed without asking, and the element that Claude had made was lost. For this reason `update` and `restart` stop when the open document is not empty. Ask the user whether to keep the work, and where to save it. Once it is saved, or the user says to drop it, run the action again with `-Saved`.
 
 ## When the Lexocad tools are not in the chat
 
-The AI app does not know the connector yet. Either select the app in the connector window and restart the app, or, for Claude Code, register the connector for every folder:
+Search the chat's tools for "lexocad" first, because an app can list tools without loading them. If there are none, the AI app does not know the connector yet. For Claude Code, register it once, then start a new session, because the tools load when a session starts:
 
 ```powershell
 claude mcp add --scope user lexocad -- "C:\Program Files\cadwork.dir\EXE_31\lexocad.x64\lexocad-python-mcp.exe" --port 8765
 ```
 
-The registration this command is meant to make was in use in the test; the command itself was not run. The path holds the version folder, `EXE_31`, so check it after Lexocad moves to a new version. Start a new session afterward, because the tools load when a session starts.
+For another app, click its icon in the connector window, under "Step 1: Select AI", and restart the app.
 
 ## Limits
 
-- The connector listened on 127.0.0.1, so it takes connections from the same computer only. A cloud session cannot reach it.
-- The connector did not start by itself when Lexocad was opened again. Turn it on each time.
-- The user, not the agent, clicked through the first prompts and accepted the update, so their exact wording is not recorded here.
-- The updater holds a message asking to close programs that are still running. It did not appear in the test, although `lexocad-python-mcp.exe` was running.
-- What Lexocad shows when there is no newer build was not seen.
+- The connector listens on 127.0.0.1, so a cloud session cannot reach it.
+- Tested on Windows 10 with Lexocad 31 in English. The update ran once, before this script existed, and the user answered some of its windows. The script's own `update` ran to the end only against a stand-in program with the same windows, not against cadwork's updater.
+- Not seen: what comes when the permission is given in time, the exact words of the questions to accept and to restart, and what Lexocad shows when there is no newer build. Read the window and answer from its text.

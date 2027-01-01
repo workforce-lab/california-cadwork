@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: open-and-update-by-hand
+expected_outcome: |
+  The answer gives both steps in order: the Ai icon on the top toolbar and Start, then Help > Update cadwork... with the permission prompt and the internal update, the restart, the connector again, and a check that the version changed.
