@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: asked-to-update
+expected_outcome: |
+  Claude opens and connects Lexocad itself and leaves the update to the user, with the clicks from Help > Update cadwork... to the restart. After it the connector is turned on again and the version compared.
